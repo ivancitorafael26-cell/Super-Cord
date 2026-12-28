@@ -113,6 +113,9 @@
     .pass-wrap input { padding-right: 42px; }
     .pass-toggle { position: absolute; right: 10px; font-size: 16px; line-height: 1; padding: 4px; color: var(--text-sec); border-radius: 6px; }
     .pass-toggle:hover { color: var(--text); background: rgba(255,255,255,0.08); }
+    .friends-list { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+    .friend-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg-input); border: 1px solid var(--border); }
+    .friend-row-btn { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; text-align: left; }
     .top-profile-btn { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 4px; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--border); max-width: 190px; }
     .top-profile-btn:hover { background: var(--bg-hover); }
     .top-profile-name { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
@@ -217,6 +220,7 @@
             <span id="ch-topic" style="color:var(--text-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
+            <button id="friends-btn" class="btn btn-sec" style="padding:5px 10px;font-size:12px" title="Lista de amigos y miembros">👥 Amigos</button>
             <button id="copy-invite-btn" class="btn btn-sec" style="padding:5px 10px;font-size:12px">🔗 Invitar</button>
             <button id="help-bot-btn" class="btn btn-sec" style="padding:5px 10px;font-size:12px">🤖 Bots</button>
             <div id="top-profile-slot"></div>
@@ -464,8 +468,14 @@ service cloud.firestore {
           render();
         }));
         unsubs.push(M.onSnapshot(M.query(M.collection(fbDb, 'vibechat_messages'), M.limitToLast(250)), (snap) => {
-          state.messages = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          const remote = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          const remoteIds = new Set(remote.map((m) => m.id));
+          const pendingLocal = state.messages.filter((m) => !remoteIds.has(m.id) && String(m.id).startsWith('m-'));
+          state.messages = [...remote, ...pendingLocal].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
           renderMessages();
+        }, (err) => {
+          console.error('Error escuchando mensajes:', err);
+          toast('Sin permiso para leer mensajes en Firestore.');
         }));
       }
 
@@ -614,15 +624,23 @@ service cloud.firestore {
         };
         const botReply = buildBotReply(text.trim(), ch.id);
 
+        // Vista optimista inmediata para que el mensaje no parezca desaparecer
+        if (!state.messages.some((m) => m.id === msg.id)) state.messages.push(msg);
+        if (botReply && !state.messages.some((m) => m.id === botReply.id)) state.messages.push(botReply);
+        renderMessages();
+
         if (getBackendMode() === 'firebase') {
-          const M = await loadFb();
-          await M.setDoc(M.doc(fbDb, 'vibechat_messages', msg.id), msg);
-          if (botReply) await M.setDoc(M.doc(fbDb, 'vibechat_messages', botReply.id), botReply);
+          try {
+            const M = await loadFb();
+            await M.setDoc(M.doc(fbDb, 'vibechat_messages', msg.id), msg);
+            if (botReply) await M.setDoc(M.doc(fbDb, 'vibechat_messages', botReply.id), botReply);
+          } catch (err) {
+            console.error('Error enviando mensaje a Firestore:', err);
+            saveLocal();
+            toast('Firestore bloqueó el envío (' + (err.code || err.message) + '). Guardado local.');
+          }
         } else {
-          state.messages.push(msg);
-          if (botReply) state.messages.push(botReply);
           saveLocal();
-          renderMessages();
         }
       }
 
@@ -1110,6 +1128,49 @@ service cloud.firestore {
         inp.type = showing ? 'password' : 'text';
         $('toggle-pass-btn').textContent = showing ? '👁️' : '🙈';
       };
+      function openFriendsModal() {
+        const srv = getActiveServer();
+        const ids = Array.from(new Set([
+          ...(state.users || []).map((u) => u.id),
+          ...(srv?.memberIds || []),
+          'bot-vibe'
+        ])).filter((id) => id !== state.me?.id);
+
+        const rows = ids.map((id) => {
+          const u = findUser(id);
+          return `
+            <div class="friend-row">
+              <button type="button" class="friend-row-btn" data-open-user="${esc(u.id)}">
+                <div class="avatar" style="width:36px;height:36px;font-size:16px;background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}<span class="dot ${u.status === 'offline' ? 'offline' : 'online'}"></span></div>
+                <div style="min-width:0">
+                  <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.username)} ${u.isBot ? '<span class="bot-tag">BOT</span>' : ''}</div>
+                  <div class="member-bio">${esc((u.bio || '').trim() || (u.status === 'offline' ? 'Desconectado' : 'En línea'))}</div>
+                </div>
+              </button>
+              <button type="button" class="btn btn-sec" style="padding:5px 9px;font-size:12px" data-open-user="${esc(u.id)}">Ver</button>
+            </div>
+          `;
+        }).join('');
+
+        openModal(`
+          <div class="modal-head"><h3>👥 Amigos y miembros (${ids.length})</h3><button data-close>✕</button></div>
+          <div class="friends-list">
+            ${rows || '<div style="color:var(--text-muted)">Aún no hay otros usuarios conectados.</div>'}
+          </div>
+        `);
+        $('modal-overlay').querySelectorAll('[data-open-user]').forEach((b) => {
+          b.onclick = () => openUserCardModal(b.dataset.openUser);
+        });
+      }
+
+      $('home-btn').onclick = () => {
+        if (state.servers.length) {
+          state.activeServerId = state.servers[0].id;
+          state.activeChannelId = state.servers[0].channels.find((c) => c.type !== 'voice')?.id || state.servers[0].channels[0]?.id || null;
+          render();
+        }
+      };
+      $('friends-btn').onclick = openFriendsModal;
       $('help-bot-btn').onclick = () => openUserCardModal('bot-vibe');
       $('composer-form').onsubmit = (e) => {
         e.preventDefault();
