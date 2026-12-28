@@ -312,7 +312,8 @@
       }
 
       function renderAvatarHtml(u) {
-        if (u && u.avatarImage) return `<img src="${esc(u.avatarImage)}" alt="${esc(u.username || 'Avatar')}" />`;
+        const img = u && typeof u.avatarImage === 'string' ? u.avatarImage.trim() : '';
+        if (img) return `<img src="${esc(img)}" alt="${esc(u.username || 'Avatar')}" />`;
         return esc((u && u.avatarEmoji) || '🎧');
       }
 
@@ -439,7 +440,12 @@ service cloud.firestore {
       };
 
       const saveSession = (user) => {
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ id: user.id, username: user.username, mode: getBackendMode() }));
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+          id: user.id,
+          username: user.username,
+          avatarImage: user.avatarImage || '',
+          mode: getBackendMode()
+        }));
       };
 
       const clearSession = () => {
@@ -512,6 +518,14 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
 
       function render() {
         if (!state.me) return;
+        const meIdx = state.users.findIndex((u) => u.id === state.me.id);
+        if (meIdx >= 0) {
+          if (state.me.avatarImage && !state.users[meIdx].avatarImage) {
+            state.users[meIdx].avatarImage = state.me.avatarImage;
+          } else if (state.users[meIdx].avatarImage && !state.me.avatarImage) {
+            state.me.avatarImage = state.users[meIdx].avatarImage;
+          }
+        }
         $('auth-screen').classList.add('hidden');
         $('main-app').classList.remove('hidden');
         const srv = getActiveServer();
@@ -943,14 +957,17 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
           <div class="modal-head"><h3>Mi cuenta y descripción</h3><button data-close>✕</button></div>
           <form id="f-profile">
             <div class="field"><label>Nombre de usuario</label><input id="pf-name" value="${esc(state.me.username || '')}" required maxlength="24" /></div>
-            <div class="field"><label>Personajes rápidos</label>
-              <div class="char-grid">
-                ${CHARACTERS.map((c) => `<button type="button" class="char-card" data-pchar="${esc(c.id)}"><span style="font-size:22px">${c.emoji}</span><span>${c.name}</span></button>`).join('')}
+            <div class="field">
+              <label>Foto de perfil</label>
+              <div class="gallery-row">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                  <img id="pf-img-thumb" class="gallery-thumb ${nextImg ? '' : 'hidden'}" src="${esc(nextImg)}" alt="Vista previa" />
+                  <span id="pf-img-label" style="font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nextImg ? 'Foto lista desde galería.' : 'Sin foto seleccionada'}</span>
+                </div>
+                <button type="button" id="pf-gallery-btn" class="gallery-btn">Elegir Galería</button>
               </div>
-            </div>
-            <div class="field"><label>Emoji de avatar</label><input id="pf-emoji" value="${esc(state.me.avatarEmoji || '🎧')}" maxlength="4" /></div>
-            <div class="field"><label>Subir foto / imagen</label><input id="pf-img" type="file" accept="image/*" />
-              ${nextImg ? `<button type="button" id="pf-clear-img" class="btn btn-sec" style="margin-top:6px;padding:4px 9px;font-size:12px">Quitar Foto Y Usar Emoji</button>` : ''}
+              <input id="pf-img" type="file" accept="image/*" class="hidden" />
+              ${nextImg ? `<button type="button" id="pf-clear-img" class="btn btn-sec" style="margin-top:8px;padding:5px 10px;font-size:12px">Quitar Foto</button>` : ''}
             </div>
             <div class="field">
               <label>Descripción / Sobre mí</label>
@@ -959,25 +976,39 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
             <button type="submit" class="btn btn-primary btn-full">Guardar Cambios</button>
           </form>
         `);
-        $('modal-overlay').querySelectorAll('[data-pchar]').forEach((b) => {
-          b.onclick = () => {
-            const ch = CHARACTERS.find((x) => x.id === b.dataset.pchar);
-            if (!ch) return;
-            nextImg = '';
-            $('pf-emoji').value = ch.emoji;
-            state.me.avatarColor = ch.color;
-          };
-        });
-        $('pf-img').onchange = async (e) => { nextImg = await readImageFile(e.target.files?.[0], 240); };
+        if ($('pf-gallery-btn')) $('pf-gallery-btn').onclick = () => $('pf-img').click();
+        $('pf-img').onchange = async (e) => {
+          nextImg = await readImageFile(e.target.files?.[0], 240);
+          const th = $('pf-img-thumb');
+          if (nextImg) {
+            if (th) { th.src = nextImg; th.classList.remove('hidden'); }
+            if ($('pf-img-label')) $('pf-img-label').textContent = 'Foto lista desde galería.';
+          } else {
+            if (th) th.classList.add('hidden');
+            if ($('pf-img-label')) $('pf-img-label').textContent = 'Sin foto seleccionada';
+          }
+        };
         const clr = $('pf-clear-img');
-        if (clr) clr.onclick = () => { nextImg = ''; toast('Foto quitada'); };
+        if (clr) clr.onclick = () => {
+          nextImg = '';
+          const th = $('pf-img-thumb');
+          if (th) { th.src = ''; th.classList.add('hidden'); }
+          if ($('pf-img-label')) $('pf-img-label').textContent = 'Sin foto seleccionada';
+          clr.remove();
+          toast('Foto quitada');
+        };
         $('f-profile').onsubmit = async (e) => {
           e.preventDefault();
           const newName = $('pf-name').value.trim();
-          const newEmoji = $('pf-emoji').value.trim() || '🎧';
           const newBio = $('pf-bio').value.trim();
           if (!newName) return toast('El nombre no puede estar vacío');
-          const patch = { username: newName, avatarEmoji: newEmoji, avatarImage: nextImg, bio: newBio, avatarColor: state.me.avatarColor || '#5865f2' };
+          const patch = {
+            username: newName,
+            avatarImage: nextImg,
+            avatarEmoji: nextImg ? '' : (state.me.avatarEmoji || '🎧'),
+            bio: newBio,
+            avatarColor: state.me.avatarColor || '#5865f2'
+          };
           state.me = { ...state.me, ...patch };
           if (getBackendMode() === 'firebase') {
             const M = await loadFb();
@@ -1037,6 +1068,7 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
           const found = state.users.find((u) => u.id === sess.id || u.username.toLowerCase() === (sess.username || '').toLowerCase());
           if (found) {
             state.me = found;
+            if (!state.me.avatarImage && sess.avatarImage) state.me.avatarImage = sess.avatarImage;
             state.activeServerId = state.servers[0].id;
             state.activeChannelId = state.servers[0].channels[0].id;
             render();
@@ -1150,8 +1182,9 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
                 id: 'u-' + Date.now().toString(36),
                 username: name,
                 passwordHash: passHash,
-                avatarColor: colors[Math.floor(Math.random() * colors.length)],
-                avatarEmoji: emojis[Math.floor(Math.random() * emojis.length)],
+                avatarColor: regAvatarData ? '#5865f2' : (regSelectedChar?.color || colors[Math.floor(Math.random() * colors.length)]),
+                avatarEmoji: regSelectedChar?.emoji || emojis[Math.floor(Math.random() * emojis.length)],
+                avatarImage: regAvatarData || '',
                 status: 'online'
               };
               state.users.push(u);
