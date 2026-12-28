@@ -254,14 +254,12 @@
             <span id="ch-topic" style="color:var(--text-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
-            <button id="copy-invite-btn" class="btn btn-sec" style="padding:5px 10px;font-size:12px">🔗 Invitar</button>
-            <button id="help-bot-btn" class="btn btn-sec" style="padding:5px 10px;font-size:12px">🤖 Bots</button>
             <div id="top-profile-slot"></div>
           </div>
         </header>
         <div id="messages-list" class="messages"></div>
         <div class="composer-wrap">
-          <form id="composer-form" class="composer">
+          <form id="composer-form" class="composer" style="position:relative">
             <input id="msg-input" placeholder="Enviar mensaje a #general (prueba /help, /dado 20, /trivia)" autocomplete="off" />
             <button type="submit" class="btn btn-primary" style="padding:7px 14px">Enviar</button>
           </form>
@@ -638,7 +636,7 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
                 ${u.isBot || m.isBot ? '<span class="bot-tag">BOT</span>' : ''}
                 <span class="msg-time">${time}</span>
               </div>
-              <div>${esc(m.content)}</div>
+              ${m.content ? `<div>${esc(m.content)}</div>` : ''}
               ${m.embed ? `<div class="embed"><strong>${esc(m.embed.title)}</strong><div style="margin-top:4px;color:var(--text-sec)">${esc(m.embed.desc)}</div></div>` : ''}
             </div>
           </div>`;
@@ -659,7 +657,7 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
           content: text.trim(),
           createdAt: Date.now()
         };
-        const botReply = buildBotReply(text.trim(), ch.id);
+        const botReply = text.trim() ? buildBotReply(text.trim(), ch.id) : null;
 
         // Vista optimista inmediata para que el mensaje no parezca desaparecer
         if (!state.messages.some((m) => m.id === msg.id)) state.messages.push(msg);
@@ -954,7 +952,21 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
       function openProfileModal() {
         let nextImg = state.me.avatarImage || '';
         openModal(`
-          <div class="modal-head"><h3>Mi cuenta y descripción</h3><button data-close>✕</button></div>
+          <div class="modal-head" style="gap:10px;flex-wrap:wrap">
+            <h3>Mi cuenta y descripción</h3>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button type="button" id="pf-delete-account-btn" class="btn btn-danger" style="padding:6px 11px;font-size:12px">Borrar cuenta</button>
+              <button data-close>✕</button>
+            </div>
+          </div>
+          <div id="pf-delete-confirm" class="err hidden" style="margin-bottom:12px">
+            <div style="font-weight:700;margin-bottom:6px">¿Seguro que quieres borrar tu cuenta permanentemente?</div>
+            <div style="font-size:12px;margin-bottom:8px">Se eliminará tu usuario, sesión y participación en servidores locales/Firebase.</div>
+            <div style="display:flex;gap:8px;justify-content:flex-end">
+              <button type="button" id="pf-delete-cancel" class="btn btn-sec" style="padding:5px 10px;font-size:12px">Cancelar</button>
+              <button type="button" id="pf-delete-confirm-btn" class="btn btn-danger" style="padding:5px 10px;font-size:12px">Sí, borrar cuenta</button>
+            </div>
+          </div>
           <form id="f-profile">
             <div class="field"><label>Nombre de usuario</label><input id="pf-name" value="${esc(state.me.username || '')}" required maxlength="24" /></div>
             <div class="field">
@@ -997,6 +1009,62 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
           clr.remove();
           toast('Foto quitada');
         };
+        const delBtn = $('pf-delete-account-btn');
+        const delBox = $('pf-delete-confirm');
+        const delCancel = $('pf-delete-cancel');
+        const delConfirm = $('pf-delete-confirm-btn');
+        if (delBtn && delBox) {
+          delBtn.onclick = () => delBox.classList.toggle('hidden');
+        }
+        if (delCancel && delBox) {
+          delCancel.onclick = () => delBox.classList.add('hidden');
+        }
+        if (delConfirm) {
+          delConfirm.onclick = async () => {
+            const targetId = state.me?.id;
+            if (!targetId) return;
+            try {
+              if (getBackendMode() === 'firebase') {
+                const M = await loadFb();
+                await M.deleteDoc(M.doc(fbDb, 'vibechat_users', targetId));
+                for (const s of state.servers) {
+                  if ((s.memberIds || []).includes(targetId)) {
+                    await M.updateDoc(M.doc(fbDb, 'vibechat_servers', s.id), {
+                      memberIds: M.arrayRemove(targetId)
+                    });
+                  }
+                }
+                if (fbAuth?.currentUser) {
+                  try { await M.deleteUser(fbAuth.currentUser); } catch {}
+                }
+              } else {
+                state.users = state.users.filter((u) => u.id !== targetId);
+                state.messages = state.messages.filter((m) => m.authorId !== targetId);
+                state.servers.forEach((s) => {
+                  s.memberIds = (s.memberIds || []).filter((id) => id !== targetId);
+                  s.channels.forEach((c) => {
+                    if (Array.isArray(c.voiceUsers)) {
+                      c.voiceUsers = c.voiceUsers.filter((id) => id !== targetId);
+                    }
+                  });
+                });
+                saveLocal();
+              }
+              stopListeners();
+              clearSession();
+              state.me = null;
+              state.inVoice = null;
+              $('modal-overlay').classList.add('hidden');
+              $('main-app').classList.add('hidden');
+              $('auth-screen').classList.remove('hidden');
+              showHeroLanding();
+              toast('Cuenta borrada');
+            } catch (err) {
+              toast('No se pudo borrar la cuenta: ' + (err.message || err));
+            }
+          };
+        }
+
         $('f-profile').onsubmit = async (e) => {
           e.preventDefault();
           const newName = $('pf-name').value.trim();
