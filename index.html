@@ -91,6 +91,14 @@
     .srv-banner-img { width: 100%; height: 68px; border-radius: 6px; object-fit: cover; margin-bottom: 8px; display: block; }
     .side-scroll { flex: 1; overflow-y: auto; padding: 10px 8px; }
     .cat-title { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 4px; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); }
+    .cat-add-btn { width: 20px; height: 20px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 900; color: var(--text-sec); background: rgba(255,255,255,0.06); }
+    .cat-add-btn:hover { background: var(--brand); color: #fff; }
+    .ch-row { display: flex; align-items: center; gap: 4px; border-radius: 7px; margin-bottom: 2px; }
+    .ch-row:hover .ch-del-btn { opacity: 1; }
+    .ch-del-btn { opacity: 0; padding: 4px 6px; border-radius: 5px; font-size: 11px; color: var(--text-muted); transition: opacity 0.14s, background 0.14s; }
+    .ch-del-btn:hover { background: rgba(242,63,67,0.22); color: #fca5a5; opacity: 1; }
+    .admin-tag { font-size: 9.5px; font-weight: 800; background: rgba(240,178,50,0.22); color: #fde68a; border: 1px solid rgba(240,178,50,0.45); padding: 1px 5px; border-radius: 4px; }
+    .owner-tag { font-size: 9.5px; font-weight: 800; background: rgba(35,165,90,0.22); color: #86efac; border: 1px solid rgba(35,165,90,0.45); padding: 1px 5px; border-radius: 4px; }
     .ch-item { width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px; color: var(--text-sec); font-weight: 600; text-align: left; margin-bottom: 2px; }
     .ch-item:hover { background: rgba(255,255,255,0.06); color: var(--text); }
     .ch-item.active { background: rgba(88,101,242,0.24); color: #fff; }
@@ -104,8 +112,18 @@
     .stage { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .stage-header { height: 52px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); background: rgba(49,51,56,0.95); }
     .messages { flex: 1; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
-    .msg { display: flex; gap: 12px; padding: 6px 8px; border-radius: 8px; }
+    .msg { position: relative; display: flex; gap: 12px; padding: 6px 8px; border-radius: 8px; }
     .msg:hover { background: rgba(0,0,0,0.16); }
+    .msg-actions { position: absolute; top: -10px; right: 10px; display: none; align-items: center; gap: 2px; background: #2b2d31; border: 1px solid var(--border); border-radius: 6px; padding: 2px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); z-index: 10; }
+    .msg:hover .msg-actions, .msg:focus-within .msg-actions { display: flex; }
+    .msg-act-btn { padding: 4px 7px; border-radius: 4px; font-size: 12px; color: var(--text-sec); font-weight: 700; }
+    .msg-act-btn:hover { background: var(--bg-hover); color: var(--text); }
+    .msg-act-btn.danger:hover { background: rgba(242,63,67,0.22); color: #fca5a5; }
+    .msg-edited { font-size: 10.5px; color: var(--text-muted); margin-left: 4px; }
+    .msg-edit-box { margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+    .msg-edit-input { width: 100%; background: var(--bg-input); border: 1px solid var(--brand); border-radius: 8px; padding: 8px 10px; font-size: 13.5px; outline: none; }
+    .msg-edit-hint { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--text-muted); }
+    .msg-edit-hint button { color: #c9d2ff; font-weight: 700; }
     .msg-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
     .msg-author { font-weight: 700; }
     .msg-time { font-size: 11px; color: var(--text-muted); }
@@ -138,6 +156,7 @@
     .modal { width: 100%; max-width: 520px; background: #1e1f26; border: 1px solid var(--border); border-radius: 14px; padding: 20px; max-height: 90vh; overflow-y: auto; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .toasts { position: fixed; top: 14px; right: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 90; }
+    .mention-notif-bar { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #1e1f26; border: 1px solid rgba(240,178,50,0.65); border-left: 4px solid #f0b232; color: #fde68a; padding: 10px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 700; box-shadow: 0 12px 32px rgba(0,0,0,0.55); z-index: 95; display: flex; align-items: center; gap: 10px; max-width: min(92vw, 460px); }
     .toast { background: #1e1f26; border: 1px solid var(--border); border-left: 4px solid var(--brand); padding: 10px 14px; border-radius: 8px; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
 
     .pass-wrap { position: relative; display: flex; align-items: center; }
@@ -487,6 +506,9 @@ service cloud.firestore {
     match /vibechat_messages/{msgId} {
       allow read, write: if request.auth != null;
     }
+    match /vibechat_typing/{typingId} {
+      allow read, write: if request.auth != null;
+    }
   }
 }`;
 
@@ -498,7 +520,9 @@ service cloud.firestore {
         servers: [],
         messages: [],
         activeServerId: null,
-        activeChannelId: null
+        activeChannelId: null,
+        typingMap: {},
+        editingMessageId: null
       };
 
       const $ = (id) => document.getElementById(id);
@@ -585,6 +609,7 @@ service cloud.firestore {
               iconColor: '#5865f2',
               inviteCode: 'CORD-2026',
               ownerId: 'u-sofia',
+              adminIds: ['u-sofia'],
               memberIds: ['u-sofia', 'bot-vibe'],
               channels: [
                 { id: 'ch-gen', name: 'general', type: 'text', topic: 'Chat principal con bots (/help, /dado 20, /trivia)' },
@@ -630,6 +655,7 @@ service cloud.firestore {
             iconImage: '',
             inviteCode: 'CORD-REAL',
             ownerId: state.me.id,
+            adminIds: [state.me.id],
             memberIds: [state.me.id],
             channels: [
               { id: 'ch-general', name: 'general', type: 'text', topic: 'Servidor en vivo en Firebase' },
@@ -660,16 +686,35 @@ service cloud.firestore {
           }
           render();
         }));
+        let initialMsgLoad = true;
         unsubs.push(M.onSnapshot(M.query(M.collection(fbDb, 'vibechat_messages'), M.limitToLast(250)), (snap) => {
+          const prevIds = new Set(state.messages.map((m) => m.id));
           const remote = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           const remoteIds = new Set(remote.map((m) => m.id));
-          const pendingLocal = state.messages.filter((m) => !remoteIds.has(m.id) && String(m.id).startsWith('m-'));
+          const deletedLocalIds = state._deletedMsgIds || new Set();
+          const pendingLocal = state.messages.filter((m) => !remoteIds.has(m.id) && !deletedLocalIds.has(m.id) && String(m.id).startsWith('m-'));
           state.messages = [...remote, ...pendingLocal].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          if (!initialMsgLoad && state.me) {
+            remote.forEach((m) => {
+              if (!prevIds.has(m.id) && m.authorId !== state.me.id) {
+                checkMentionNotification(m);
+              }
+            });
+          }
+          initialMsgLoad = false;
           renderMessages();
         }, (err) => {
           console.error('Error escuchando mensajes:', err);
           toast('Sin permiso para leer mensajes en Firestore.');
         }));
+
+        unsubs.push(M.onSnapshot(M.collection(fbDb, 'vibechat_typing'), (snap) => {
+          state.typingMap = {};
+          snap.docs.forEach((d) => {
+            state.typingMap[d.id] = d.data();
+          });
+          renderTypingBar();
+        }, () => {}));
       }
 
       function updateBadge() {}
@@ -678,6 +723,110 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
       function findUser(id) {
         if (id === 'bot-vibe') return { id: 'bot-vibe', username: 'CordBot', bio: 'Bot de juegos, encuestas, chistes, cálculos y utilidades.', avatarColor: '#5865f2', avatarEmoji: '⚡', avatarImage: '', status: 'online', isBot: true };
         return state.users.find((u) => u.id === id) || { id, username: 'Usuario', bio: 'Sin descripción.', avatarColor: '#5865f2', avatarEmoji: '👤', avatarImage: '', status: 'offline' };
+      }
+
+      function isServerOwner(srv, userId = state.me?.id) {
+        return !!(srv && userId && srv.ownerId === userId);
+      }
+
+      function isServerAdmin(srv, userId = state.me?.id) {
+        if (!srv || !userId) return false;
+        if (srv.ownerId === userId) return true;
+        return Array.isArray(srv.adminIds) && srv.adminIds.includes(userId);
+      }
+
+      async function persistServerUpdate(srv, patch) {
+        Object.assign(srv, patch);
+        if (getBackendMode() === 'firebase') {
+          try {
+            const M = await loadFb();
+            await M.setDoc(M.doc(fbDb, 'vibechat_servers', srv.id), patch, { merge: true });
+          } catch (err) {
+            saveLocal();
+            toast('Error guardando servidor en Firestore: ' + (err.code || err.message));
+          }
+        } else {
+          saveLocal();
+        }
+      }
+
+      async function createChannelInServer(rawName, rawTopic) {
+        const srv = getActiveServer();
+        if (!srv || !isServerAdmin(srv)) return toast('Solo un Admin o Dueño puede crear canales.');
+        const clean = (rawName || '').trim().toLowerCase().replace(/[^a-z0-9áéíóúñ_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28);
+        if (!clean) return toast('Escribe un nombre válido para el canal.');
+        const newCh = {
+          id: 'ch-' + Date.now().toString(36),
+          name: clean,
+          type: 'text',
+          topic: (rawTopic || '').trim().slice(0, 120) || `Canal #${clean}`
+        };
+        const channels = [...(srv.channels || []), newCh];
+        state.activeChannelId = newCh.id;
+        await persistServerUpdate(srv, { channels });
+        render();
+        toast(`Canal #${clean} creado ✅`);
+      }
+
+      async function deleteChannelInServer(channelId) {
+        const srv = getActiveServer();
+        if (!srv || !isServerAdmin(srv)) return toast('Solo un Admin o Dueño puede borrar canales.');
+        const channels = (srv.channels || []).filter((c) => c.id !== channelId);
+        if (!channels.length) return toast('Debe quedar al menos un canal en el servidor.');
+        if (state.activeChannelId === channelId) {
+          state.activeChannelId = channels[0].id;
+        }
+        await persistServerUpdate(srv, { channels });
+        render();
+        toast('Canal eliminado 🗑️');
+      }
+
+      async function toggleAdminRole(userId) {
+        const srv = getActiveServer();
+        if (!srv || !isServerOwner(srv)) return toast('Solo el Dueño puede asignar o quitar Admin.');
+        if (userId === srv.ownerId || userId === 'bot-vibe') return;
+        const current = Array.isArray(srv.adminIds) ? [...srv.adminIds] : [];
+        const exists = current.includes(userId);
+        const nextAdmins = exists ? current.filter((id) => id !== userId) : [...current, userId];
+        await persistServerUpdate(srv, { adminIds: nextAdmins });
+        render();
+        toast(exists ? 'Rol de Admin retirado.' : 'Usuario ascendido a Admin 🛡️');
+      }
+
+      async function deleteUserAccountByAdmin(targetId) {
+        const srv = getActiveServer();
+        const u = findUser(targetId);
+        if (!targetId || targetId === 'bot-vibe' || u.isBot) return;
+        if (!isServerAdmin(srv)) return toast('Solo un Admin o Dueño puede borrar cuentas.');
+        if (srv && srv.ownerId === targetId) return toast('No puedes borrar la cuenta del Dueño.');
+        if (targetId === state.me?.id) return toast('Usa "Borrar cuenta" en Mi cuenta para tu propia cuenta.');
+
+        try {
+          if (getBackendMode() === 'firebase') {
+            const M = await loadFb();
+            await M.deleteDoc(M.doc(fbDb, 'vibechat_users', targetId));
+            for (const s of state.servers) {
+              const nextMembers = (s.memberIds || []).filter((id) => id !== targetId);
+              const nextAdmins = (s.adminIds || []).filter((id) => id !== targetId);
+              if (nextMembers.length !== (s.memberIds || []).length || nextAdmins.length !== (s.adminIds || []).length) {
+                await M.setDoc(M.doc(fbDb, 'vibechat_servers', s.id), { memberIds: nextMembers, adminIds: nextAdmins }, { merge: true });
+              }
+            }
+          } else {
+            state.users = state.users.filter((usr) => usr.id !== targetId);
+            state.messages = state.messages.filter((m) => m.authorId !== targetId);
+            state.servers.forEach((s) => {
+              s.memberIds = (s.memberIds || []).filter((id) => id !== targetId);
+              s.adminIds = (s.adminIds || []).filter((id) => id !== targetId);
+            });
+            saveLocal();
+          }
+          $('modal-overlay').classList.add('hidden');
+          render();
+          toast(`Cuenta de ${u.username} eliminada 🗑️`);
+        } catch (err) {
+          toast('No se pudo borrar la cuenta: ' + (err.code || err.message));
+        }
       }
 
       function render() {
@@ -720,10 +869,25 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
               <div style="font-weight:800;font-size:13px;margin-bottom:3px">${esc(srv.name)}</div>
               <div style="font-size:12px;color:var(--text-sec);line-height:1.35">${esc(srv.description || 'Servidor de SuperCord')}</div>
             </div>
-            <div class="cat-title"><span>Canales de Texto</span></div>
-            ${textChs.map((c) => `<button class="ch-item ${ch && c.id === ch.id ? 'active' : ''}" data-ch="${esc(c.id)}"><span>#</span><span>${esc(c.name)}</span></button>`).join('')}
+            <div class="cat-title">
+              <span>Canales de Texto</span>
+              ${isServerAdmin(srv) ? '<button type="button" id="add-ch-btn" class="cat-add-btn" title="Crear canal">+</button>' : ''}
+            </div>
+            ${textChs.map((c) => `
+              <div class="ch-row">
+                <button class="ch-item ${ch && c.id === ch.id ? 'active' : ''}" data-ch="${esc(c.id)}" style="margin-bottom:0"><span>#</span><span>${esc(c.name)}</span></button>
+                ${isServerAdmin(srv) && textChs.length > 1 ? `<button type="button" class="ch-del-btn" data-del-ch="${esc(c.id)}" title="Borrar canal #${esc(c.name)}">🗑️</button>` : ''}
+              </div>
+            `).join('')}
           `;
           $('channels-scroll').querySelectorAll('[data-ch]').forEach((b) => b.onclick = () => { state.activeChannelId = b.dataset.ch; render(); });
+          if ($('add-ch-btn')) $('add-ch-btn').onclick = openCreateChannelModal;
+          $('channels-scroll').querySelectorAll('[data-del-ch]').forEach((b) => {
+            b.onclick = (ev) => {
+              ev.stopPropagation();
+              deleteChannelInServer(b.dataset.delCh);
+            };
+          });
         }
 
         // Top-right Discord-style profile button
@@ -756,7 +920,11 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
             return `<div class="member-row" data-user-card="${esc(u.id)}" title="Ver perfil de ${esc(u.username)}">
               <div class="avatar" style="width:30px;height:30px;font-size:14px;background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}<span class="dot ${u.status === 'offline' ? 'offline' : 'online'}"></span></div>
               <div style="min-width:0">
-                <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.username)} ${u.isBot ? '<span class="bot-tag">BOT</span>' : ''}</div>
+                <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                  ${esc(u.username)}
+                  ${u.isBot ? '<span class="bot-tag">BOT</span>' : ''}
+                  ${srv && srv.ownerId === u.id ? '<span class="owner-tag">DUEÑO</span>' : (srv && (srv.adminIds || []).includes(u.id) ? '<span class="admin-tag">ADMIN</span>' : '')}
+                </div>
                 ${u.bio ? `<div class="member-bio">${esc(u.bio)}</div>` : ''}
               </div>
             </div>`;
@@ -769,14 +937,88 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         renderMessages();
       }
 
+      async function saveEditedMessage(msgId, newContent) {
+        const trimmed = (newContent || '').trim();
+        state.editingMessageId = null;
+        if (!trimmed) {
+          return deleteMessageById(msgId);
+        }
+        const target = state.messages.find((m) => m.id === msgId);
+        if (!target) return renderMessages();
+        target.content = trimmed;
+        target.editedAt = Date.now();
+        renderMessages();
+        if (getBackendMode() === 'firebase') {
+          try {
+            const M = await loadFb();
+            await M.setDoc(M.doc(fbDb, 'vibechat_messages', msgId), {
+              content: trimmed,
+              editedAt: target.editedAt
+            }, { merge: true });
+          } catch (err) {
+            saveLocal();
+            toast('No se pudo editar en Firestore (' + (err.code || err.message) + ').');
+          }
+        } else {
+          saveLocal();
+        }
+      }
+
+      async function deleteMessageById(msgId) {
+        if (!state._deletedMsgIds) state._deletedMsgIds = new Set();
+        state._deletedMsgIds.add(msgId);
+        if (state.editingMessageId === msgId) state.editingMessageId = null;
+        state.messages = state.messages.filter((m) => m.id !== msgId);
+        renderMessages();
+        if (getBackendMode() === 'firebase') {
+          try {
+            const M = await loadFb();
+            await M.deleteDoc(M.doc(fbDb, 'vibechat_messages', msgId));
+          } catch (err) {
+            saveLocal();
+            toast('No se pudo borrar en Firestore (' + (err.code || err.message) + ').');
+          }
+        } else {
+          saveLocal();
+        }
+      }
+
       function renderMessages() {
         const ch = getActiveChannel();
         if (!ch) return;
+        const srv = getActiveServer();
+        const isOwner = !!(srv && state.me && srv.ownerId === state.me.id);
         const list = state.messages.filter((m) => m.channelId === ch.id);
+        const prevScroll = $('messages-list').scrollTop;
+        const wasNearBottom = ($('messages-list').scrollHeight - $('messages-list').clientHeight - prevScroll) < 120;
+
         $('messages-list').innerHTML = list.map((m) => {
           const u = findUser(m.authorId);
           const time = new Date(m.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          return `<div class="msg">
+          const canEdit = !!(state.me && m.authorId === state.me.id && !m.isBot);
+          const canDelete = !!(state.me && (m.authorId === state.me.id || isServerAdmin(srv)));
+          const isEditing = state.editingMessageId === m.id;
+          const editedTag = m.editedAt ? `<span class="msg-edited" title="Editado">(editado)</span>` : '';
+
+          const actionsHtml = (canEdit || canDelete) ? `
+            <div class="msg-actions">
+              ${canEdit ? `<button type="button" class="msg-act-btn" data-edit-msg="${esc(m.id)}" title="Editar mensaje">✏️ Editar</button>` : ''}
+              ${canDelete ? `<button type="button" class="msg-act-btn danger" data-del-msg="${esc(m.id)}" title="Eliminar mensaje">🗑️ Borrar</button>` : ''}
+            </div>
+          ` : '';
+
+          const bodyHtml = isEditing
+            ? `<div class="msg-edit-box">
+                <input type="text" class="msg-edit-input" data-edit-input="${esc(m.id)}" value="${esc(m.content || '')}" />
+                <div class="msg-edit-hint">
+                  <span>Enter para guardar · Esc para cancelar</span>
+                  <span><button type="button" data-edit-cancel="${esc(m.id)}">Cancelar</button> · <button type="button" data-edit-save="${esc(m.id)}">Guardar</button></span>
+                </div>
+              </div>`
+            : `${m.content ? `<div>${formatMentionsHtml(m.content)}${editedTag}</div>` : ''}`;
+
+          return `<div class="msg" data-msg-id="${esc(m.id)}">
+            ${actionsHtml}
             <button type="button" class="avatar" data-user-card="${esc(u.id)}" style="background:${esc(u.avatarColor || '#5865f2')}" title="Ver perfil de ${esc(u.username)}">${renderAvatarHtml(u)}</button>
             <div style="flex:1;min-width:0">
               <div class="msg-head">
@@ -784,15 +1026,51 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
                 ${u.isBot || m.isBot ? '<span class="bot-tag">BOT</span>' : ''}
                 <span class="msg-time">${time}</span>
               </div>
-              ${m.content ? `<div>${formatMentionsHtml(m.content)}</div>` : ''}
+              ${bodyHtml}
               ${m.embed ? `<div class="embed"><strong>${esc(m.embed.title)}</strong><div style="margin-top:4px;color:var(--text-sec)">${esc(m.embed.desc)}</div></div>` : ''}
             </div>
           </div>`;
         }).join('') || '<div style="color:var(--text-muted);padding:12px">Aún no hay mensajes. ¡Escribe el primero o usa <code>/help</code>!</div>';
+
         $('messages-list').querySelectorAll('[data-user-card]').forEach((el) => {
           el.onclick = () => openUserCardModal(el.dataset.userCard);
         });
-        $('messages-list').scrollTop = $('messages-list').scrollHeight;
+        $('messages-list').querySelectorAll('[data-edit-msg]').forEach((btn) => {
+          btn.onclick = () => {
+            state.editingMessageId = btn.dataset.editMsg;
+            renderMessages();
+            const inp = $('messages-list').querySelector(`[data-edit-input="${CSS.escape(btn.dataset.editMsg)}"]`);
+            if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+          };
+        });
+        $('messages-list').querySelectorAll('[data-del-msg]').forEach((btn) => {
+          btn.onclick = () => deleteMessageById(btn.dataset.delMsg);
+        });
+        $('messages-list').querySelectorAll('[data-edit-cancel]').forEach((btn) => {
+          btn.onclick = () => { state.editingMessageId = null; renderMessages(); };
+        });
+        $('messages-list').querySelectorAll('[data-edit-save]').forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.dataset.editSave;
+            const inp = $('messages-list').querySelector(`[data-edit-input="${CSS.escape(id)}"]`);
+            saveEditedMessage(id, inp ? inp.value : '');
+          };
+        });
+        $('messages-list').querySelectorAll('[data-edit-input]').forEach((inp) => {
+          inp.onkeydown = (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              saveEditedMessage(inp.dataset.editInput, inp.value);
+            } else if (e.key === 'Escape') {
+              e.preventDefault();
+              state.editingMessageId = null;
+              renderMessages();
+            }
+          };
+        });
+        if (wasNearBottom || state.editingMessageId === null) {
+          $('messages-list').scrollTop = $('messages-list').scrollHeight;
+        }
       }
 
       async function sendMessage(text) {
@@ -832,7 +1110,7 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         const cmd = parts[0].toLowerCase();
         const rest = text.trim().slice(parts[0].length).trim();
         if (cmd === '/help') {
-          return { id: 'b-' + Date.now(), channelId, authorId: 'bot-vibe', isBot: true, content: 'Comandos de CordBot:', embed: { title: '⚡ Centro de Comandos', desc: '/dado 20 · /moneda · /trivia · /chiste · /encuesta Pregunta | A | B · /calc 2+2*5 · /ruleta · /hora' }, createdAt: Date.now() + 1 };
+          return { id: 'b-' + Date.now(), channelId, authorId: 'bot-vibe', isBot: true, content: 'Comandos de CordBot:', embed: { title: '⚡ Centro de Comandos', desc: '/dado 20 · /moneda · /trivia · /chiste · /hora' }, createdAt: Date.now() + 1 };
         }
         if (cmd === '/dado') {
           const sides = Math.max(2, parseInt(parts[1], 10) || 20);
@@ -849,27 +1127,7 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
           const jokes = ['¿Por qué el programador se fue de la casa? Porque tenía demasiadas ventanas abiertas.', '—¿Qué hace una abeja en el gimnasio? —¡Zum-ba!'];
           return { id: 'b-' + Date.now(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '😂 Chiste', desc: jokes[Math.floor(Math.random() * jokes.length)] }, createdAt: Date.now() + 1 };
         }
-        if (cmd === '/encuesta') {
-          const segs = rest.split('|').map((s) => s.trim()).filter(Boolean);
-          const q = segs[0] || '¿Qué jugamos hoy?';
-          const opts = segs.slice(1);
-          const list = (opts.length ? opts : ['Sí', 'No']).map((o, i) => `${i + 1}. ${o}`).join(' · ');
-          return { id: 'b-' + Date.now(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: `📊 ${q}`, desc: `Opciones: ${list}` }, createdAt: Date.now() + 1 };
-        }
-        if (cmd === '/calc') {
-          const expr = rest.replace(/[^0-9+\-*/().\s]/g, '');
-          try {
-            const val = Function('"use strict";return (' + (expr || '0') + ')')();
-            return { id: 'b-' + Date.now(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🧮 Calculadora', desc: `${expr} = ${Number.isFinite(val) ? val : 'Error'}` }, createdAt: Date.now() + 1 };
-          } catch {
-            return { id: 'b-' + Date.now(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🧮 Calculadora', desc: 'Expresión inválida.' }, createdAt: Date.now() + 1 };
-          }
-        }
-        if (cmd === '/ruleta') {
-          const opts = rest ? rest.split(',').map((s) => s.trim()).filter(Boolean) : ['Pizza', 'Hamburguesa', 'Tacos'];
-          const pick = opts[Math.floor(Math.random() * opts.length)];
-          return { id: 'b-' + Date.now(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🎡 Ruleta', desc: `Resultado: ${pick}` }, createdAt: Date.now() + 1 };
-        }
+
         if (cmd === '/aviso') {
           const target = parts[1] || 'usuario';
           const reason = parts.slice(2).join(' ') || 'Conducta en el chat';
@@ -877,8 +1135,7 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         }
         if (cmd === '/borrar') {
           const srv = getActiveServer();
-          const isOwner = srv && srv.ownerId === state.me.id;
-          if (!isOwner) {
+          if (!isServerAdmin(srv)) {
             return { id: 'b-' + Date.now(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '⛔ Permiso denegado', desc: 'Solo el creador del servidor puede usar /borrar.' }, createdAt: Date.now() + 1 };
           }
           const lastUserMsg = [...state.messages].reverse().find((m) => m.channelId === channelId && !m.isBot && m.authorId !== 'bot-vibe');
@@ -929,28 +1186,102 @@ let typingTimer = null;
         });
       }
 
+      function showMentionBanner(text) {
+        const existing = document.querySelector('.mention-notif-bar');
+        if (existing) existing.remove();
+        const el = document.createElement('div');
+        el.className = 'mention-notif-bar';
+        el.innerHTML = `<span>🔔</span><span>${esc(text)}</span>`;
+        document.body.appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.remove(); }, 4500);
+      }
+
+      function checkMentionNotification(msg) {
+        if (!msg || !msg.content || !state.me) return;
+        const content = msg.content;
+        const author = findUser(msg.authorId);
+        const authorName = author?.username || 'Alguien';
+        const ch = (getActiveServer()?.channels || []).find((c) => c.id === msg.channelId);
+        const chLabel = ch ? `#${ch.name}` : 'el chat';
+        const meName = (state.me.username || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const mentionedMe = meName && new RegExp(`(^|\\s)@${meName}(\\b|\\s|$)`, 'i').test(content);
+        const mentionedAll = /(^|\s)@(todos|everyone)(\b|\s|$)/i.test(content);
+        if (mentionedMe) {
+          showMentionBanner(`${authorName} te mencionó en ${chLabel}`);
+        } else if (mentionedAll) {
+          showMentionBanner(`${authorName} mencionó a @todos en ${chLabel}`);
+        }
+      }
+
+      let lastTypingSent = 0;
+      async function sendTypingStatus(isTyping) {
+        if (!state.me) return;
+        const ch = getActiveChannel();
+        if (!ch) return;
+        const docId = `${ch.id}_${state.me.id}`;
+        const payload = {
+          channelId: ch.id,
+          userId: state.me.id,
+          username: state.me.username,
+          expiresAt: isTyping ? Date.now() + 4000 : 0
+        };
+        if (!state.typingMap) state.typingMap = {};
+        if (isTyping) {
+          state.typingMap[docId] = payload;
+        } else {
+          delete state.typingMap[docId];
+        }
+        renderTypingBar();
+        if (getBackendMode() === 'firebase') {
+          try {
+            const M = await loadFb();
+            if (isTyping) {
+              await M.setDoc(M.doc(fbDb, 'vibechat_typing', docId), payload);
+            } else {
+              await M.deleteDoc(M.doc(fbDb, 'vibechat_typing', docId));
+            }
+          } catch {}
+        }
+      }
+
       function renderTypingBar() {
         const bar = $('typing-bar');
         if (!bar) return;
-        const active = Date.now() < localTypingUntil && state.me;
-        if (!active) {
+        const ch = getActiveChannel();
+        const now = Date.now();
+        const others = [];
+        if (ch && state.typingMap) {
+          Object.values(state.typingMap).forEach((entry) => {
+            if (entry && entry.channelId === ch.id && entry.expiresAt > now && entry.userId !== state.me?.id) {
+              others.push(entry.username || 'Alguien');
+            }
+          });
+        }
+        if (others.length === 0) {
           bar.classList.add('hidden');
           bar.innerHTML = '';
           return;
         }
+        const label = others.length === 1
+          ? `<strong>${esc(others[0])}</strong> está escribiendo...`
+          : `<strong>${esc(others.slice(0, 2).join(', '))}</strong> están escribiendo...`;
         bar.classList.remove('hidden');
-        bar.innerHTML = `<span class="typing-dots"><span></span><span></span><span></span></span><span><strong>${esc(state.me.username)}</strong> está escribiendo...</span>`;
+        bar.innerHTML = `<span class="typing-dots"><span></span><span></span><span></span></span><span>${label}</span>`;
       }
 
       function triggerLocalTyping() {
         if (!state.me) return;
-        localTypingUntil = Date.now() + 2200;
-        renderTypingBar();
+        const now = Date.now();
+        if (now - lastTypingSent > 1800) {
+          lastTypingSent = now;
+          sendTypingStatus(true);
+        }
         clearTimeout(typingTimer);
         typingTimer = setTimeout(() => {
-          renderTypingBar();
-        }, 2300);
+          sendTypingStatus(false);
+        }, 3200);
       }
+      setInterval(renderTypingBar, 1200);
 
       let mentionIndex = 0;
       let mentionFiltered = [];
@@ -1055,14 +1386,50 @@ let typingTimer = null;
         };
       }
 
+      function openCreateChannelModal() {
+        const srv = getActiveServer();
+        if (!srv || !isServerAdmin(srv)) return toast('Solo un Admin o Dueño puede crear canales.');
+        openModal(`
+          <div class="modal-head"><h3>Crear canal de texto</h3><button data-close>✕</button></div>
+          <form id="f-create-ch">
+            <div class="field">
+              <label>Nombre del canal</label>
+              <input id="ch-name-input" placeholder="ej. anuncios, clips, torneo" maxlength="28" required />
+            </div>
+            <div class="field">
+              <label>Tema / descripción (opcional)</label>
+              <input id="ch-topic-input" placeholder="¿De qué trata este canal?" maxlength="120" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Crear Canal</button>
+          </form>
+        `);
+        $('f-create-ch').onsubmit = (e) => {
+          e.preventDefault();
+          const name = $('ch-name-input').value;
+          const topic = $('ch-topic-input').value;
+          $('modal-overlay').classList.add('hidden');
+          createChannelInServer(name, topic);
+        };
+      }
+
       function openUserCardModal(userId) {
         const u = findUser(userId);
+        const srv = getActiveServer();
+        const targetIsOwner = !!(srv && srv.ownerId === u.id);
+        const targetIsAdmin = !!(srv && (srv.adminIds || []).includes(u.id));
+        const canToggleAdmin = !!(srv && isServerOwner(srv) && !u.isBot && u.id !== srv.ownerId);
+        const canDeleteAcc = !!(srv && isServerAdmin(srv) && !u.isBot && !targetIsOwner && u.id !== state.me?.id);
+
         openModal(`
           <div class="modal-head"><h3>Perfil de usuario</h3><button data-close>✕</button></div>
           <div class="profile-hero">
             <div class="profile-hero-avatar" style="background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}</div>
             <div style="min-width:0">
-              <div style="font-size:18px;font-weight:800">${esc(u.username)} ${u.isBot ? '<span class="bot-tag">BOT</span>' : ''}</div>
+              <div style="font-size:18px;font-weight:800">
+                ${esc(u.username)}
+                ${u.isBot ? '<span class="bot-tag">BOT</span>' : ''}
+                ${targetIsOwner ? '<span class="owner-tag">DUEÑO</span>' : (targetIsAdmin ? '<span class="admin-tag">ADMIN</span>' : '')}
+              </div>
               <div style="font-size:12px;color:var(--text-muted)">${u.status === 'offline' ? 'Desconectado' : 'En línea'}</div>
             </div>
           </div>
@@ -1070,11 +1437,26 @@ let typingTimer = null;
             <label>Descripción</label>
             <div style="background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text-sec)">${esc((u.bio || '').trim() || 'Este usuario aún no escribió una descripción.')}</div>
           </div>
-          ${u.isBot ? `<div class="cmd-chips">${['/help','/dado 20','/moneda','/trivia','/chiste','/encuesta ¿Qué? | A | B','/calc 5+5*2','/ruleta','/hora'].map((c) => `<button type="button" class="cmd-chip" data-cmd="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+          ${(canToggleAdmin || canDeleteAcc) ? `
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              ${canToggleAdmin ? `<button type="button" id="uc-toggle-admin" class="btn btn-sec">${targetIsAdmin ? 'Quitar Admin' : 'Hacer Admin'}</button>` : ''}
+              ${canDeleteAcc ? `<button type="button" id="uc-delete-acc" class="btn btn-danger">Borrar cuenta</button>` : ''}
+            </div>
+          ` : ''}
+          ${u.isBot ? `<div class="cmd-chips">${['/help','/dado 20','/moneda','/trivia','/chiste','/hora'].map((c) => `<button type="button" class="cmd-chip" data-cmd="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
         `);
         $('modal-overlay').querySelectorAll('[data-cmd]').forEach((b) => {
           b.onclick = () => { $('modal-overlay').classList.add('hidden'); sendMessage(b.dataset.cmd); };
         });
+        if ($('uc-toggle-admin')) {
+          $('uc-toggle-admin').onclick = async () => {
+            await toggleAdminRole(u.id);
+            openUserCardModal(u.id);
+          };
+        }
+        if ($('uc-delete-acc')) {
+          $('uc-delete-acc').onclick = () => deleteUserAccountByAdmin(u.id);
+        }
       }
 
       function openProfileModal() {
@@ -1409,9 +1791,6 @@ let typingTimer = null;
         { cmd: '/moneda', args: '', desc: 'Lanza cara o cruz', bot: 'CordBot', icon: '🪙', insert: '/moneda' },
         { cmd: '/trivia', args: '', desc: 'Pregunta rápida de trivia', bot: 'CordBot', icon: '🧠', insert: '/trivia' },
         { cmd: '/chiste', args: '', desc: 'Cuenta un chiste corto', bot: 'CordBot', icon: '😂', insert: '/chiste' },
-        { cmd: '/encuesta', args: 'pregunta | A | B', desc: 'Crea una encuesta rápida', bot: 'CordBot', icon: '📊', insert: '/encuesta ¿Qué jugamos? | Sí | No' },
-        { cmd: '/calc', args: 'expresión', desc: 'Calcula una operación matemática', bot: 'CordBot', icon: '🧮', insert: '/calc 2+2*5' },
-        { cmd: '/ruleta', args: 'op1, op2', desc: 'Elige una opción al azar', bot: 'CordBot', icon: '🎡', insert: '/ruleta Pizza, Tacos, Sushi' },
         { cmd: '/aviso', args: '@user motivo', desc: 'Envía un aviso de moderación', bot: 'ModBot', icon: '🛡️', insert: '/aviso usuario Conducta en el chat' },
         { cmd: '/borrar', args: '', desc: 'Borra el último mensaje (solo dueño)', bot: 'ModBot', icon: '🧹', insert: '/borrar' },
         { cmd: '/hora', args: '', desc: 'Muestra la hora actual', bot: 'CordBot', icon: '🕒', insert: '/hora' }
@@ -1526,10 +1905,13 @@ let typingTimer = null;
         hideSlashMenu();
         $('msg-input').value = '';
         localTypingUntil = 0;
-        renderTypingBar();
+        clearTimeout(typingTimer);
+        sendTypingStatus(false);
         hideMentionMenu();
-        if (state.me?.username && new RegExp(`@${state.me.username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\b`, 'i').test(val)) {
-          toast(`Te mencionaste en #${getActiveChannel()?.name || 'general'}`);
+        if (state.me?.username && new RegExp(`(^|\\s)@${state.me.username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\b|\\s|$)`, 'i').test(val)) {
+          showMentionBanner(`Te mencionaste en #${getActiveChannel()?.name || 'general'}`);
+        } else if (/(^|\s)@(todos|everyone)(\b|\s|$)/i.test(val)) {
+          showMentionBanner(`Mencionaste a @todos en #${getActiveChannel()?.name || 'general'}`);
         }
         sendMessage(val);
       };
