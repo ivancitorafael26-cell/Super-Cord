@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SuperCord</title>
+  <title>SuperCord — v7.1</title>
+  <meta name="supercord-version" content="7.1" />
+  <meta name="supercord-release-rule" content="7.1 -> 7.2 -> ... -> 7.10 (10 releases) -> 8.0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2322c55e'/%3E%3Cpath d='M12 19c0-3.8 3.1-7 7-7h26c3.9 0 7 3.2 7 7v16c0 3.9-3.1 7-7 7H31l-11 9v-9h-1c-3.9 0-7-3.1-7-7V19z' fill='%23ef4444' stroke='%2311121a' stroke-width='2.5'/%3E%3Ccircle cx='23' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='41' cy='27' r='3.4' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -352,6 +354,18 @@
   <script>
     (() => {
       'use strict';
+      const VERSION_INFO = {
+        major: 7,
+        minor: 1,
+        label: '7.1',
+        rule: '7.1 -> 7.2 -> ... -> 7.10 (x10) -> 8.0',
+        nextVersion(currentMajor, currentMinor, tenCountAtMinor10 = 0) {
+          if (currentMinor < 10) return `${currentMajor}.${currentMinor + 1}`;
+          if (tenCountAtMinor10 < 10) return `${currentMajor}.10`;
+          return `${currentMajor + 1}.0`;
+        }
+      };
+      window.SuperCordVersion = VERSION_INFO;
       const FB_KEY = 'supercord_fb_cfg_v1';
       const LOCAL_KEY = 'supercord_local_v1';
       const SESSION_KEY = 'supercord_session_v1';
@@ -1243,23 +1257,15 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
             content: 'Comandos estilo Discord de CordBot:',
             embed: {
               title: '⚡ Centro de Comandos',
-              desc: '/encuesta pregunta | a | b · /dado 20 · /moneda · /trivia · /chiste · /borrar · /hora'
+              desc: '/dado 20 · /moneda · /trivia · /chiste · /8ball · /borrar · /hora'
             },
             createdAt: now
           };
         }
-        if (cmd === '/encuesta') {
-          const payload = text.trim().slice(parts[0].length).trim();
-          const segs = payload.split('|').map((s) => s.trim()).filter(Boolean);
-          const q = segs[0] || '¿Qué hacemos hoy?';
-          const opts = segs.slice(1);
-          const list = opts.length ? opts.map((o, i) => `${i + 1}. ${o}`).join(' · ') : '1. Sí · 2. No';
-          return {
-            id: bid(), channelId, authorId: 'bot-vibe', isBot: true,
-            content: '',
-            embed: { title: `📊 ${q}`, desc: `Opciones: ${list}` },
-            createdAt: now
-          };
+        if (cmd === '/8ball') {
+          const q = text.trim().slice(parts[0].length).trim() || 'Tu pregunta';
+          const ans = ['Sí, definitivamente.', 'Sin duda.', 'Pregúntame más tarde.', 'No cuentes con ello.', 'Todo apunta a que sí.', 'Difícil de decir ahora.'];
+          return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🎱 Bola 8', desc: `${q} → ${ans[Math.floor(Math.random() * ans.length)]}` }, createdAt: now };
         }
         if (cmd === '/dado') {
           const sides = Math.max(2, parseInt(parts[1], 10) || 20);
@@ -1616,7 +1622,7 @@ let typingTimer = null;
               ${canDeleteAcc ? `<button type="button" id="uc-delete-acc" class="btn btn-danger">Borrar cuenta</button>` : ''}
             </div>
           ` : ''}
-          ${u.isBot ? `<div class="cmd-chips">${['/help','/encuesta','/dado 20','/moneda','/trivia','/chiste','/hora'].map((c) => `<button type="button" class="cmd-chip" data-cmd="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+          ${u.isBot ? `<div class="cmd-chips">${['/help','/dado 20','/moneda','/trivia','/chiste','/8ball','/hora'].map((c) => `<button type="button" class="cmd-chip" data-cmd="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
         `);
         $('modal-overlay').querySelectorAll('[data-cmd]').forEach((b) => {
           b.onclick = () => { $('modal-overlay').classList.add('hidden'); sendMessage(b.dataset.cmd); };
@@ -1963,11 +1969,11 @@ let typingTimer = null;
       if ($('help-bot-btn')) $('help-bot-btn').onclick = () => openUserCardModal('bot-vibe');
       const SLASH_COMMANDS = [
         { cmd: '/help', args: '', desc: 'Muestra todos los comandos disponibles', bot: 'CordBot', icon: '⚡', insert: '/help' },
-        { cmd: '/encuesta', args: 'preg | a | b', desc: 'Crea una encuesta rápida estilo Discord', bot: 'CordBot', icon: '📊', insert: '/encuesta ¿Juego hoy? | Sí | No' },
         { cmd: '/dado', args: '[lados]', desc: 'Lanza un dado (por defecto 20)', bot: 'CordBot', icon: '🎲', insert: '/dado 20' },
         { cmd: '/moneda', args: '', desc: 'Lanza cara o cruz', bot: 'CordBot', icon: '🪙', insert: '/moneda' },
         { cmd: '/trivia', args: '', desc: 'Pregunta rápida de trivia', bot: 'CordBot', icon: '🧠', insert: '/trivia' },
         { cmd: '/chiste', args: '', desc: 'Cuenta un chiste corto', bot: 'CordBot', icon: '😂', insert: '/chiste' },
+        { cmd: '/8ball', args: '[pregunta]', desc: 'Bola mágica 8 con respuestas', bot: 'CordBot', icon: '🎱', insert: '/8ball ¿Tendré suerte hoy?' },
         { cmd: '/borrar', args: '', desc: 'Borra el último mensaje (admin/dueño)', bot: 'ModBot', icon: '🧹', insert: '/borrar' },
         { cmd: '/hora', args: '', desc: 'Muestra la hora actual', bot: 'CordBot', icon: '🕒', insert: '/hora' }
       ];
@@ -1984,7 +1990,7 @@ let typingTimer = null;
         if (!inp || !item) return;
         const needsArg = item.insert.includes(' ') && item.cmd !== '/help';
         inp.value = needsArg ? (item.cmd + ' ') : (item.insert + ' ');
-        if (item.cmd === '/help' || item.cmd === '/moneda' || item.cmd === '/trivia' || item.cmd === '/chiste' || item.cmd === '/hora') {
+        if (['/help','/moneda','/trivia','/chiste','/hora','/borrar'].includes(item.cmd)) {
           inp.value = item.cmd;
         }
         hideSlashMenu();
