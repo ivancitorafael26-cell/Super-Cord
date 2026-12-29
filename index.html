@@ -194,6 +194,16 @@
       .composer-wrap { padding: 0 12px 14px; }
       .composer button[type="submit"] { min-height: 46px; padding: 10px 18px; font-size: 15px; border-radius: 12px; }
     }
+    .mention-pill { display: inline-block; padding: 1px 6px; border-radius: 5px; background: rgba(88,101,242,0.28); color: #c9d2ff; font-weight: 700; }
+    .mention-pill.me { background: rgba(240,178,50,0.24); color: #fde68a; }
+    .typing-bar { min-height: 22px; padding: 0 18px 6px; font-size: 12.5px; color: var(--text-sec); display: flex; align-items: center; gap: 6px; }
+    .typing-dots span { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--text-sec); margin-right: 2px; animation: tbounce 1.1s infinite; }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes tbounce { 0%,80%,100% { transform: translateY(0); opacity: .45; } 40% { transform: translateY(-3px); opacity: 1; } }
+    .mention-menu { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); background: #1e1f24; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 36px rgba(0,0,0,0.55); overflow: hidden; z-index: 45; max-height: 220px; overflow-y: auto; }
+    .mention-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; text-align: left; }
+    .mention-item:hover, .mention-item.active { background: rgba(88,101,242,0.28); }
   </style>
 </head>
 <body>
@@ -283,8 +293,10 @@
           </div>
         </header>
         <div id="messages-list" class="messages"></div>
+        <div id="typing-bar" class="typing-bar hidden"></div>
         <div class="composer-wrap">
           <form id="composer-form" class="composer" style="position:relative">
+            <div id="mention-menu" class="mention-menu hidden" role="listbox" aria-label="Menciones"></div>
             <div id="slash-menu" class="slash-menu hidden" role="listbox" aria-label="Comandos de bots"></div>
             <input id="msg-input" placeholder="Enviar mensaje a #general (prueba / para ver bots y comandos)" autocomplete="off" />
             <button type="submit" class="btn btn-primary" style="padding:7px 14px">Enviar</button>
@@ -585,9 +597,9 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
               <div style="font-weight:800;font-size:13px;margin-bottom:3px">${esc(srv.name)}</div>
               <div style="font-size:12px;color:var(--text-sec);line-height:1.35">${esc(srv.description || 'Servidor de SuperCord')}</div>
 </div>
-            <div class="cat-title"><span>Canales de Texto</span><button id="add-text-ch" title="Crear canal de texto">+</button></div>
+            <div class="cat-title"><span>Canales de Texto</span></div>
             ${textChs.map((c) => `<button class="ch-item ${ch && c.id === ch.id ? 'active' : ''}" data-ch="${esc(c.id)}"><span>#</span><span>${esc(c.name)}</span></button>`).join('')}
-            <div class="cat-title" style="margin-top:12px"><span>Canales de Voz</span><button id="add-voice-ch" title="Crear canal de voz">+</button></div>
+            <div class="cat-title" style="margin-top:12px"><span>Canales de Voz</span></div>
             ${voiceChs.map((c) => {
               const vu = c.voiceUsers || [];
               return `
@@ -597,8 +609,6 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
             }).join('')}
           `;
           if (copyInline) copyInline.onclick = () => { navigator.clipboard?.writeText(srv.inviteCode || ''); toast('Código copiado: ' + (srv.inviteCode || '')); };
-          $('add-text-ch').onclick = () => openCreateChannel('text');
-          $('add-voice-ch').onclick = () => openCreateChannel('voice');
           $('channels-scroll').querySelectorAll('[data-ch]').forEach((b) => b.onclick = () => { state.activeChannelId = b.dataset.ch; render(); });
           $('channels-scroll').querySelectorAll('[data-vc]').forEach((b) => b.onclick = () => toggleVoice(srv.id, b.dataset.vc));
         }
@@ -661,7 +671,7 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
                 ${u.isBot || m.isBot ? '<span class="bot-tag">BOT</span>' : ''}
                 <span class="msg-time">${time}</span>
               </div>
-              ${m.content ? `<div>${esc(m.content)}</div>` : ''}
+              ${m.content ? `<div>${formatMentionsHtml(m.content)}</div>` : ''}
               ${m.embed ? `<div class="embed"><strong>${esc(m.embed.title)}</strong><div style="margin-top:4px;color:var(--text-sec)">${esc(m.embed.desc)}</div></div>` : ''}
             </div>
           </div>`;
@@ -809,32 +819,6 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         ov.innerHTML = `<div class="modal">${html}</div>`;
         ov.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => ov.classList.add('hidden'));
       }
-      function openCreateChannel(type) {
-        const srv = getActiveServer();
-        if (!srv) return;
-        openModal(`
-          <div class="modal-head"><h3>Crear canal de ${type === 'voice' ? 'voz' : 'texto'}</h3><button data-close>✕</button></div>
-          <form id="f-ch">
-            <div class="field"><label>Nombre</label><input id="nc-name" required placeholder="ej. musica" /></div>
-            <button class="btn btn-primary btn-full">Crear</button>
-          </form>
-        `);
-        $('f-ch').onsubmit = async (e) => {
-          e.preventDefault();
-          const ch = { id: (type === 'voice' ? 'vc-' : 'ch-') + Date.now().toString(36), name: $('nc-name').value.trim().toLowerCase().replace(/\s+/g, '-'), type, topic: '', ...(type === 'voice' ? { voiceUsers: [] } : {}) };
-          if (getBackendMode() === 'firebase') {
-            const M = await loadFb();
-            await M.updateDoc(M.doc(fbDb, 'vibechat_servers', srv.id), { channels: M.arrayUnion(ch) });
-          } else {
-            srv.channels.push(ch);
-            saveLocal();
-            render();
-          }
-          $('modal-overlay').classList.add('hidden');
-          toast('Canal creado');
-        };
-      }
-
       function openFirebaseModal() {
         const cur = getFbConfig();
         openModal(`
@@ -858,7 +842,111 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         if (off) off.onclick = () => {
           localStorage.setItem(FB_KEY, JSON.stringify({ disabled: true }));
           stopListeners();
-          updateBadge();
+    
+      let typingTimer = null;
+      let localTypingUntil = 0;
+
+      function getMentionCandidates() {
+        const srv = getActiveServer();
+        const ids = srv ? Array.from(new Set([...(srv.memberIds || []), 'bot-vibe'])) : ['bot-vibe'];
+        return ids.map((id) => findUser(id));
+      }
+
+      function formatMentionsHtml(text) {
+        const names = new Set(getMentionCandidates().map((u) => (u.username || '').toLowerCase()).filter(Boolean));
+        const meName = (state.me?.username || '').toLowerCase();
+        return esc(text).replace(/(^|\s)@([a-zA-Z0-9_.-]+)/g, (match, lead, rawName) => {
+          const low = rawName.toLowerCase();
+          if (!names.has(low) && low !== 'todos' && low !== 'everyone') return match;
+          const isMe = low === meName || low === 'todos' || low === 'everyone';
+          return `${lead}<span class="mention-pill ${isMe ? 'me' : ''}">@${esc(rawName)}</span>`;
+        });
+      }
+
+      function renderTypingBar() {
+        const bar = $('typing-bar');
+        if (!bar) return;
+        const active = Date.now() < localTypingUntil && state.me;
+        if (!active) {
+          bar.classList.add('hidden');
+          bar.innerHTML = '';
+          return;
+        }
+        bar.classList.remove('hidden');
+        bar.innerHTML = `<span class="typing-dots"><span></span><span></span><span></span></span><span><strong>${esc(state.me.username)}</strong> está escribiendo...</span>`;
+      }
+
+      function triggerLocalTyping() {
+        if (!state.me) return;
+        localTypingUntil = Date.now() + 2200;
+        renderTypingBar();
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => {
+          renderTypingBar();
+        }, 2300);
+      }
+
+      let mentionIndex = 0;
+      let mentionFiltered = [];
+
+      function hideMentionMenu() {
+        const menu = $('mention-menu');
+        if (menu) menu.classList.add('hidden');
+      }
+
+      function applyMention(user) {
+        const inp = $('msg-input');
+        if (!inp || !user) return;
+        const val = inp.value;
+        const atIdx = val.lastIndexOf('@');
+        if (atIdx === -1) return;
+        inp.value = val.slice(0, atIdx) + '@' + user.username + ' ';
+        hideMentionMenu();
+        inp.focus();
+      }
+
+      function renderMentionMenu() {
+        const inp = $('msg-input');
+        const menu = $('mention-menu');
+        if (!inp || !menu) return;
+        const val = inp.value;
+        const atIdx = val.lastIndexOf('@');
+        if (atIdx === -1 || val.startsWith('/')) {
+          menu.classList.add('hidden');
+          return;
+        }
+        const beforeAt = val.slice(0, atIdx);
+        if (beforeAt && !/\s$/.test(beforeAt)) {
+          menu.classList.add('hidden');
+          return;
+        }
+        const query = val.slice(atIdx + 1).toLowerCase();
+        if (/\s/.test(query)) {
+          menu.classList.add('hidden');
+          return;
+        }
+        mentionFiltered = getMentionCandidates().filter((u) => (u.username || '').toLowerCase().includes(query));
+        if (!mentionFiltered.length) {
+          menu.classList.add('hidden');
+          return;
+        }
+        if (mentionIndex >= mentionFiltered.length) mentionIndex = 0;
+        menu.innerHTML = mentionFiltered.map((u, idx) => `
+          <button type="button" class="mention-item ${idx === mentionIndex ? 'active' : ''}" data-m-idx="${idx}">
+            <div class="avatar" style="width:26px;height:26px;font-size:13px;background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}</div>
+            <div style="font-weight:700">${esc(u.username)} ${u.isBot ? '<span class="bot-tag">BOT</span>' : ''}</div>
+          </button>
+        `).join('');
+        menu.classList.remove('hidden');
+        menu.querySelectorAll('[data-m-idx]').forEach((btn) => {
+          btn.onmousedown = (ev) => {
+            ev.preventDefault();
+            applyMention(mentionFiltered[Number(btn.dataset.mIdx)]);
+          };
+        });
+      }
+
+      updateBadge();
           $('modal-overlay').classList.add('hidden');
           toast('Firebase desconectado.');
         };
@@ -1319,7 +1407,10 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
       if ($('msg-input')) {
         $('msg-input').addEventListener('input', () => {
           slashIndex = 0;
+          mentionIndex = 0;
+          triggerLocalTyping();
           renderSlashMenu();
+          renderMentionMenu();
         });
         $('msg-input').addEventListener('focus', () => {
           if ($('msg-input').value.startsWith('/')) renderSlashMenu();
@@ -1354,6 +1445,12 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         const val = $('msg-input').value;
         hideSlashMenu();
         $('msg-input').value = '';
+        localTypingUntil = 0;
+        renderTypingBar();
+        hideMentionMenu();
+        if (state.me?.username && new RegExp(`@${state.me.username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\b`, 'i').test(val)) {
+          toast(`Te mencionaste en #${getActiveChannel()?.name || 'general'}`);
+        }
         sendMessage(val);
       };
 
