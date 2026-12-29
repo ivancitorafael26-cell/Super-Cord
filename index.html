@@ -833,7 +833,7 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         const u = findUser(targetId);
         if (!targetId || targetId === 'bot-vibe' || u.isBot) return;
         if (!isServerAdmin(srv)) return toast('Solo un Admin o Dueño puede borrar cuentas.');
-        if (srv && srv.ownerId === targetId) return toast('No puedes borrar la cuenta del Dueño.');
+        if (srv && isServerOwner(srv, targetId)) return toast('No puedes borrar la cuenta de un Dueño.');
         if (targetId === state.me?.id) return toast('Usa "Borrar cuenta" en Mi cuenta para tu propia cuenta.');
 
         try {
@@ -979,7 +979,7 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
                 <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
                   ${esc(u.username)}
                   ${u.isBot ? '<span class="bot-tag">BOT</span>' : ''}
-                  ${srv && srv.ownerId === u.id ? '<span class="owner-tag">DUEÑO</span>' : (srv && (srv.adminIds || []).includes(u.id) ? '<span class="admin-tag">ADMIN</span>' : '')}
+                  ${srv && isServerOwner(srv, u.id) ? '<span class="owner-tag">DUEÑO</span>' : (srv && (srv.adminIds || []).includes(u.id) ? '<span class="admin-tag">ADMIN</span>' : '')}
                 </div>
                 ${u.bio ? `<div class="member-bio">${esc(u.bio)}</div>` : ''}
               </div>
@@ -1166,7 +1166,6 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         };
         const botReply = text.trim() ? buildBotReply(text.trim(), ch.id) : null;
 
-        // Vista optimista inmediata para que el mensaje no parezca desaparecer
         if (!state.messages.some((m) => m.id === msg.id)) state.messages.push(msg);
         if (botReply && !state.messages.some((m) => m.id === botReply.id)) state.messages.push(botReply);
         renderMessages();
@@ -1186,38 +1185,94 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         }
       }
 
+      function getGeneralChannelId(srv) {
+        const chs = ensureServerChannels(srv || {});
+        const gen = chs.find((c) => (c.name || '').toLowerCase() === 'general');
+        return gen ? gen.id : (chs[0]?.id || 'ch-general');
+      }
+
+      function buildWelcomeMessage(channelId, srv) {
+        const srvName = srv?.name || 'SuperCord';
+        return {
+          id: 'w-' + channelId + '-' + Date.now().toString(36),
+          channelId,
+          authorId: 'bot-vibe',
+          isBot: true,
+          content: `¡Bienvenido/a a **${srvName}**, ${state.me?.username || 'usuario'}! 👋`,
+          createdAt: Date.now()
+        };
+      }
+
+      async function triggerServerWelcomeIfNeeded(srv) {
+        if (!srv || !state.me) return;
+        const generalId = getGeneralChannelId(srv);
+        const key = `supercord_welcomed_${srv.id}_${state.me.id}`;
+        if (localStorage.getItem(key)) return;
+        localStorage.setItem(key, '1');
+        const welcomeMsg = buildWelcomeMessage(generalId, srv);
+        if (!state.messages.some((m) => m.id === welcomeMsg.id)) {
+          state.messages.push(welcomeMsg);
+          renderMessages();
+        }
+        if (getBackendMode() === 'firebase') {
+          try {
+            const M = await loadFb();
+            await M.setDoc(M.doc(fbDb, 'vibechat_messages', welcomeMsg.id), welcomeMsg);
+          } catch {}
+        } else {
+          saveLocal();
+        }
+      }
+
       function buildBotReply(text, channelId) {
         const parts = text.trim().split(/\s+/);
         const cmd = parts[0].toLowerCase();
-        const rest = text.trim().slice(parts[0].length).trim();
+        const srv = getActiveServer();
+        const now = Date.now() + 1;
+        const bid = () => 'b-' + now + '-' + Math.random().toString(36).slice(2, 5);
+
         if (cmd === '/help') {
-          return { id: 'b-' + Date.now(), channelId, authorId: 'bot-vibe', isBot: true, content: 'Comandos de CordBot:', embed: { title: '⚡ Centro de Comandos', desc: '/dado 20 · /moneda · /trivia · /chiste · /hora' }, createdAt: Date.now() + 1 };
+          return {
+            id: bid(), channelId, authorId: 'bot-vibe', isBot: true,
+            content: 'Comandos estilo Discord de CordBot:',
+            embed: {
+              title: '⚡ Centro de Comandos',
+              desc: '/encuesta pregunta | a | b · /dado 20 · /moneda · /trivia · /chiste · /borrar · /hora'
+            },
+            createdAt: now
+          };
+        }
+        if (cmd === '/encuesta') {
+          const payload = text.trim().slice(parts[0].length).trim();
+          const segs = payload.split('|').map((s) => s.trim()).filter(Boolean);
+          const q = segs[0] || '¿Qué hacemos hoy?';
+          const opts = segs.slice(1);
+          const list = opts.length ? opts.map((o, i) => `${i + 1}. ${o}`).join(' · ') : '1. Sí · 2. No';
+          return {
+            id: bid(), channelId, authorId: 'bot-vibe', isBot: true,
+            content: '',
+            embed: { title: `📊 ${q}`, desc: `Opciones: ${list}` },
+            createdAt: now
+          };
         }
         if (cmd === '/dado') {
           const sides = Math.max(2, parseInt(parts[1], 10) || 20);
-          return { id: 'b-' + Date.now(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: `🎲 Dado (1-${sides})`, desc: `${state.me.username} sacó: ${Math.floor(Math.random() * sides) + 1}` }, createdAt: Date.now() + 1 };
+          return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: `🎲 Dado (1-${sides})`, desc: `${state.me.username} sacó: ${Math.floor(Math.random() * sides) + 1}` }, createdAt: now };
         }
         if (cmd === '/moneda') {
-          return { id: 'b-' + Date.now(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🪙 Moneda', desc: Math.random() > 0.5 ? '¡Cara!' : '¡Cruz!' }, createdAt: Date.now() + 1 };
+          return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🪙 Moneda', desc: Math.random() > 0.5 ? '¡Cara!' : '¡Cruz!' }, createdAt: now };
         }
         if (cmd === '/trivia') {
           const qs = ['¿En qué año se lanzó Discord? Respuesta: 2015.', '¿Qué planeta es conocido como el planeta rojo? Respuesta: Marte.', '¿Cuántos lados tiene un hexágono? Respuesta: 6.'];
-          return { id: 'b-' + Date.now(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🧠 Trivia rápida', desc: qs[Math.floor(Math.random() * qs.length)] }, createdAt: Date.now() + 1 };
+          return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🧠 Trivia rápida', desc: qs[Math.floor(Math.random() * qs.length)] }, createdAt: now };
         }
         if (cmd === '/chiste') {
           const jokes = ['¿Por qué el programador se fue de la casa? Porque tenía demasiadas ventanas abiertas.', '—¿Qué hace una abeja en el gimnasio? —¡Zum-ba!'];
-          return { id: 'b-' + Date.now(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '😂 Chiste', desc: jokes[Math.floor(Math.random() * jokes.length)] }, createdAt: Date.now() + 1 };
-        }
-
-        if (cmd === '/aviso') {
-          const target = parts[1] || 'usuario';
-          const reason = parts.slice(2).join(' ') || 'Conducta en el chat';
-          return { id: 'b-' + Date.now(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🛡️ Aviso de Moderación', desc: `Advertencia para ${target}: ${reason}` }, createdAt: Date.now() + 1 };
+          return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '😂 Chiste', desc: jokes[Math.floor(Math.random() * jokes.length)] }, createdAt: now };
         }
         if (cmd === '/borrar') {
-          const srv = getActiveServer();
           if (!isServerAdmin(srv)) {
-            return { id: 'b-' + Date.now(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '⛔ Permiso denegado', desc: 'Solo el creador del servidor puede usar /borrar.' }, createdAt: Date.now() + 1 };
+            return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '⛔ Permiso denegado', desc: 'Solo un Admin o Dueño puede usar /borrar.' }, createdAt: now };
           }
           const lastUserMsg = [...state.messages].reverse().find((m) => m.channelId === channelId && !m.isBot && m.authorId !== 'bot-vibe');
           if (lastUserMsg) {
@@ -1225,10 +1280,10 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
             saveLocal();
             renderMessages();
           }
-          return { id: 'b-' + Date.now(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🧹 Mensaje eliminado', desc: 'Se retiró el último mensaje del canal.' }, createdAt: Date.now() + 1 };
+          return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🧹 Mensaje eliminado', desc: 'Se retiró el último mensaje del canal.' }, createdAt: now };
         }
         if (cmd === '/hora') {
-          return { id: 'b-' + Date.now(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🕒 Hora actual', desc: new Date().toLocaleTimeString() }, createdAt: Date.now() + 1 };
+          return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🕒 Hora actual', desc: new Date().toLocaleTimeString() }, createdAt: now };
         }
         return null;
       }
@@ -1496,7 +1551,7 @@ let typingTimer = null;
       function openUserCardModal(userId) {
         const u = findUser(userId);
         const srv = getActiveServer();
-        const targetIsOwner = !!(srv && srv.ownerId === u.id);
+        const targetIsOwner = !!(srv && isServerOwner(srv, u.id));
         const targetIsAdmin = !!(srv && (srv.adminIds || []).includes(u.id));
         const canToggleAdmin = !!(srv && isServerOwner(srv) && !u.isBot && u.id !== srv.ownerId);
         const canDeleteAcc = !!(srv && isServerAdmin(srv) && !u.isBot && !targetIsOwner && u.id !== state.me?.id);
@@ -1524,7 +1579,7 @@ let typingTimer = null;
               ${canDeleteAcc ? `<button type="button" id="uc-delete-acc" class="btn btn-danger">Borrar cuenta</button>` : ''}
             </div>
           ` : ''}
-          ${u.isBot ? `<div class="cmd-chips">${['/help','/dado 20','/moneda','/trivia','/chiste','/hora'].map((c) => `<button type="button" class="cmd-chip" data-cmd="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+          ${u.isBot ? `<div class="cmd-chips">${['/help','/encuesta','/dado 20','/moneda','/trivia','/chiste','/hora'].map((c) => `<button type="button" class="cmd-chip" data-cmd="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
         `);
         $('modal-overlay').querySelectorAll('[data-cmd]').forEach((b) => {
           b.onclick = () => { $('modal-overlay').classList.add('hidden'); sendMessage(b.dataset.cmd); };
@@ -1725,6 +1780,7 @@ let typingTimer = null;
             state.activeServerId = state.servers[0]?.id || null;
             state.activeChannelId = state.servers[0].channels[0].id;
             render();
+            triggerServerWelcomeIfNeeded(state.servers[0]);
           }
         }
       }
@@ -1808,6 +1864,8 @@ let typingTimer = null;
             }
             saveSession(state.me);
             await startFbSync();
+            const s0 = getActiveServer() || state.servers[0];
+            if (s0) triggerServerWelcomeIfNeeded(s0);
           } else {
             const d = seedLocal();
             state.users = d.users; state.servers = d.servers; state.messages = d.messages;
@@ -1868,12 +1926,12 @@ let typingTimer = null;
       if ($('help-bot-btn')) $('help-bot-btn').onclick = () => openUserCardModal('bot-vibe');
       const SLASH_COMMANDS = [
         { cmd: '/help', args: '', desc: 'Muestra todos los comandos disponibles', bot: 'CordBot', icon: '⚡', insert: '/help' },
+        { cmd: '/encuesta', args: 'preg | a | b', desc: 'Crea una encuesta rápida estilo Discord', bot: 'CordBot', icon: '📊', insert: '/encuesta ¿Juego hoy? | Sí | No' },
         { cmd: '/dado', args: '[lados]', desc: 'Lanza un dado (por defecto 20)', bot: 'CordBot', icon: '🎲', insert: '/dado 20' },
         { cmd: '/moneda', args: '', desc: 'Lanza cara o cruz', bot: 'CordBot', icon: '🪙', insert: '/moneda' },
         { cmd: '/trivia', args: '', desc: 'Pregunta rápida de trivia', bot: 'CordBot', icon: '🧠', insert: '/trivia' },
         { cmd: '/chiste', args: '', desc: 'Cuenta un chiste corto', bot: 'CordBot', icon: '😂', insert: '/chiste' },
-        { cmd: '/aviso', args: '@user motivo', desc: 'Envía un aviso de moderación', bot: 'ModBot', icon: '🛡️', insert: '/aviso usuario Conducta en el chat' },
-        { cmd: '/borrar', args: '', desc: 'Borra el último mensaje (solo dueño)', bot: 'ModBot', icon: '🧹', insert: '/borrar' },
+        { cmd: '/borrar', args: '', desc: 'Borra el último mensaje (admin/dueño)', bot: 'ModBot', icon: '🧹', insert: '/borrar' },
         { cmd: '/hora', args: '', desc: 'Muestra la hora actual', bot: 'CordBot', icon: '🕒', insert: '/hora' }
       ];
       let slashIndex = 0;
