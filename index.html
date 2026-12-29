@@ -316,7 +316,8 @@
       <aside class="sidebar">
         <div class="side-header">
           <span id="srv-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">SuperCord</span>
-          </div>
+          <button type="button" id="srv-icon-btn" class="cat-add-btn" title="Cambiar icono del servidor" style="width:28px;height:28px;font-size:14px">🎨</button>
+        </div>
         <div id="channels-scroll" class="side-scroll"></div>
         <div id="user-panel" class="user-panel"></div>
       </aside>
@@ -896,6 +897,11 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
 
         // Sidebar
         $('srv-title').textContent = srv ? srv.name : 'VibeChat';
+        if ($('srv-icon-btn')) {
+          const canEditIcon = !!(srv && isServerOwner(srv));
+          $('srv-icon-btn').classList.toggle('hidden', !canEditIcon);
+          $('srv-icon-btn').onclick = openServerIconModal;
+        }
         if (srv) {
           ensureServerChannels(srv);
           const textChs = (srv.channels || []).filter((c) => c.type !== 'voice');
@@ -1519,6 +1525,37 @@ let typingTimer = null;
           } catch (err) {
             toast('JSON inválido: ' + err.message);
           }
+        };
+      }
+
+      function openServerIconModal() {
+        const srv = getActiveServer();
+        if (!srv) return;
+        if (!isServerOwner(srv)) return toast('Solo el Dueño puede cambiar el emoji del servidor.');
+        const presets = ['⚡', '🎮', '🔥', '🚀', '🌸', '🎧', '👑', '💎', '🦊', '🌙'];
+        openModal(`
+          <div class="modal-head"><h3>Emoji del servidor</h3><button data-close>✕</button></div>
+          <form id="f-srv-icon">
+            <div class="field">
+              <label>Emoji</label>
+              <input id="srv-emoji-input" value="${esc(srv.iconEmoji || '⚡')}" maxlength="6" placeholder="Ej. 🎮" />
+              <div class="cmd-chips">
+                ${presets.map((em) => `<button type="button" class="cmd-chip" data-preset-emoji="${esc(em)}">${esc(em)}</button>`).join('')}
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Guardar Emoji</button>
+          </form>
+        `);
+        $('modal-overlay').querySelectorAll('[data-preset-emoji]').forEach((b) => {
+          b.onclick = () => { $('srv-emoji-input').value = b.dataset.presetEmoji; };
+        });
+        $('f-srv-icon').onsubmit = async (e) => {
+          e.preventDefault();
+          const emoji = ($('srv-emoji-input').value || '').trim() || '⚡';
+          await persistServerUpdate(srv, { iconEmoji: emoji, iconImage: '' });
+          $('modal-overlay').classList.add('hidden');
+          render();
+          toast('Emoji del servidor actualizado ✅');
         };
       }
 
