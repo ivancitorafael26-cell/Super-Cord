@@ -89,8 +89,6 @@
     .side-header { height: 52px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.28); font-weight: 800; font-size: 15px; box-shadow: 0 1px 0 rgba(0,0,0,0.2); }
     .srv-banner-card { padding: 10px 12px; margin: 4px 2px 10px; border-radius: 8px; background: #1e1f22; border: 1px solid var(--border); }
     .srv-banner-img { width: 100%; height: 68px; border-radius: 6px; object-fit: cover; margin-bottom: 8px; display: block; }
-    .srv-code-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted); }
-    .srv-code-pill { font-family: monospace; background: #2b2d31; padding: 2px 6px; border-radius: 4px; color: var(--text-sec); }
     .side-scroll { flex: 1; overflow-y: auto; padding: 10px 8px; }
     .cat-title { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 4px; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); }
     .ch-item { width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px; color: var(--text-sec); font-weight: 600; text-align: left; margin-bottom: 2px; }
@@ -266,9 +264,6 @@
     <div id="main-app" class="shell hidden">
       <nav class="rail">
         <div id="server-list" style="display:flex;flex-direction:column;gap:8px;align-items:center"></div>
-        <div class="divider"></div>
-        <button id="new-server-btn" class="pill green" title="Crear servidor">+</button>
-        <button id="join-server-btn" class="pill green" title="Unirse con código">🧭</button>
       </nav>
       <aside class="sidebar">
         <div class="side-header">
@@ -524,7 +519,7 @@ service cloud.firestore {
         unsubs.push(M.onSnapshot(M.collection(fbDb, 'vibechat_servers'), (snap) => {
           state.servers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           if (!state.activeServerId && state.servers.length) {
-            state.activeServerId = state.servers[0].id;
+            state.activeServerId = state.servers[0]?.id || null;
             state.activeChannelId = state.servers[0].channels[0]?.id || null;
           }
           render();
@@ -589,11 +584,7 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
               ${srv.iconImage ? `<img class="srv-banner-img" src="${esc(srv.iconImage)}" alt="${esc(srv.name)}" />` : ''}
               <div style="font-weight:800;font-size:13px;margin-bottom:3px">${esc(srv.name)}</div>
               <div style="font-size:12px;color:var(--text-sec);line-height:1.35">${esc(srv.description || 'Servidor de SuperCord')}</div>
-              <div class="srv-code-row">
-                <span>Código: <span class="srv-code-pill">${esc(srv.inviteCode || 'CORD-2026')}</span></span>
-                <button type="button" id="srv-copy-code-inline" style="color:var(--text-sec);font-weight:700">Copiar</button>
-              </div>
-            </div>
+</div>
             <div class="cat-title"><span>Canales de Texto</span><button id="add-text-ch" title="Crear canal de texto">+</button></div>
             ${textChs.map((c) => `<button class="ch-item ${ch && c.id === ch.id ? 'active' : ''}" data-ch="${esc(c.id)}"><span>#</span><span>${esc(c.name)}</span></button>`).join('')}
             <div class="cat-title" style="margin-top:12px"><span>Canales de Voz</span><button id="add-voice-ch" title="Crear canal de voz">+</button></div>
@@ -605,7 +596,6 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
               `;
             }).join('')}
           `;
-          const copyInline = $('srv-copy-code-inline');
           if (copyInline) copyInline.onclick = () => { navigator.clipboard?.writeText(srv.inviteCode || ''); toast('Código copiado: ' + (srv.inviteCode || '')); };
           $('add-text-ch').onclick = () => openCreateChannel('text');
           $('add-voice-ch').onclick = () => openCreateChannel('voice');
@@ -819,101 +809,6 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         ov.innerHTML = `<div class="modal">${html}</div>`;
         ov.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => ov.classList.add('hidden'));
       }
-
-      function openCreateServer() {
-        let srvImg = '';
-        openModal(`
-          <div class="modal-head"><h3>Crear Servidor</h3><button data-close>✕</button></div>
-          <form id="f-srv">
-            <div class="field"><label>Nombre</label><input id="ns-name" required placeholder="Ej. Mi Squad" /></div>
-            <div class="field"><label>Descripción del servidor</label><textarea id="ns-desc" rows="2" maxlength="180" placeholder="¿De qué trata este servidor?"></textarea></div>
-            <div class="field">
-              <label>Imagen del servidor</label>
-              <div class="gallery-row">
-                <div style="display:flex;align-items:center;gap:10px;min-width:0">
-                  <img id="ns-img-thumb" class="gallery-thumb hidden" alt="Vista previa" />
-                  <span id="ns-img-preview" style="font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Sin foto seleccionada</span>
-                </div>
-                <button type="button" id="ns-gallery-btn" class="gallery-btn">Elegir Galería</button>
-              </div>
-              <input id="ns-img" type="file" accept="image/*" class="hidden" />
-            </div>
-            <button class="btn btn-primary btn-full">Crear</button>
-          </form>
-        `);
-        if ($('ns-gallery-btn')) $('ns-gallery-btn').onclick = () => $('ns-img').click();
-        $('ns-img').onchange = async (e) => {
-          srvImg = await readImageFile(e.target.files?.[0], 320);
-          const thumb = $('ns-img-thumb');
-          if (srvImg) {
-            thumb.src = srvImg;
-            thumb.classList.remove('hidden');
-            $('ns-img-preview').textContent = 'Foto lista desde galería.';
-          } else {
-            thumb.classList.add('hidden');
-            $('ns-img-preview').textContent = 'Sin foto seleccionada';
-          }
-        };
-        $('f-srv').onsubmit = async (e) => {
-          e.preventDefault();
-          const srv = {
-            id: 'srv-' + Date.now().toString(36),
-            name: $('ns-name').value.trim(),
-            description: $('ns-desc').value.trim(),
-            iconEmoji: '',
-            iconImage: srvImg,
-            iconColor: '#5865f2',
-            inviteCode: 'VIBE-' + Math.floor(1000 + Math.random() * 9000),
-            ownerId: state.me.id,
-            memberIds: [state.me.id],
-            channels: [
-              { id: 'ch-' + Date.now().toString(36), name: 'general', type: 'text', topic: 'Chat principal' },
-              { id: 'vc-' + Date.now().toString(36), name: 'Sala de Voz', type: 'voice', topic: 'Voz', voiceUsers: [] }
-            ]
-          };
-          if (getBackendMode() === 'firebase') {
-            const M = await loadFb();
-            await M.setDoc(M.doc(fbDb, 'vibechat_servers', srv.id), srv);
-          } else {
-            state.servers.push(srv);
-            saveLocal();
-          }
-          state.activeServerId = srv.id;
-          state.activeChannelId = srv.channels[0].id;
-          $('modal-overlay').classList.add('hidden');
-          render();
-          toast('Servidor creado 🚀');
-        };
-      }
-
-      function openJoinServer() {
-        openModal(`
-          <div class="modal-head"><h3>Unirse con código</h3><button data-close>✕</button></div>
-          <form id="f-join">
-            <div class="field"><label>Código de invitación</label><input id="js-code" required placeholder="Ej. CORD-2026 o CORD-REAL" /></div>
-            <button class="btn btn-primary btn-full">Unirse</button>
-          </form>
-        `);
-        $('f-join').onsubmit = async (e) => {
-          e.preventDefault();
-          const code = $('js-code').value.trim().toUpperCase();
-          const found = state.servers.find((s) => (s.inviteCode || '').toUpperCase() === code);
-          if (!found) return toast('Código no encontrado');
-          if (getBackendMode() === 'firebase') {
-            const M = await loadFb();
-            await M.updateDoc(M.doc(fbDb, 'vibechat_servers', found.id), { memberIds: M.arrayUnion(state.me.id) });
-          } else {
-            if (!found.memberIds.includes(state.me.id)) found.memberIds.push(state.me.id);
-            saveLocal();
-          }
-          state.activeServerId = found.id;
-          state.activeChannelId = found.channels[0]?.id || null;
-          $('modal-overlay').classList.add('hidden');
-          render();
-          toast(`Te uniste a ${found.name} 🎉`);
-        };
-      }
-
       function openCreateChannel(type) {
         const srv = getActiveServer();
         if (!srv) return;
@@ -1193,7 +1088,7 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
           if (found) {
             state.me = found;
             if (!state.me.avatarImage && sess.avatarImage) state.me.avatarImage = sess.avatarImage;
-            state.activeServerId = state.servers[0].id;
+            state.activeServerId = state.servers[0]?.id || null;
             state.activeChannelId = state.servers[0].channels[0].id;
             render();
           }
@@ -1317,7 +1212,7 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
             }
 
             saveSession(state.me);
-            state.activeServerId = state.servers[0].id;
+            state.activeServerId = state.servers[0]?.id || null;
             state.activeChannelId = state.servers[0].channels[0].id;
             render();
           }
@@ -1329,9 +1224,6 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
 
       if ($('open-fb-auth')) $('open-fb-auth').onclick = openFirebaseModal;
       if ($('srv-fb-btn')) $('srv-fb-btn').onclick = openFirebaseModal;
-      if ($('new-server-btn')) $('new-server-btn').onclick = openCreateServer;
-      if ($('join-server-btn')) $('join-server-btn').onclick = openJoinServer;
-      if ($('copy-invite-btn')) $('copy-invite-btn').onclick = () => {
         const s = getActiveServer();
         if (s) { navigator.clipboard?.writeText(s.inviteCode); toast(`Código copiado: ${s.inviteCode}`); }
       };
