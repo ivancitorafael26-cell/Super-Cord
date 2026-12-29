@@ -608,7 +608,6 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
               `;
             }).join('')}
           `;
-          if (copyInline) copyInline.onclick = () => { navigator.clipboard?.writeText(srv.inviteCode || ''); toast('Código copiado: ' + (srv.inviteCode || '')); };
           $('channels-scroll').querySelectorAll('[data-ch]').forEach((b) => b.onclick = () => { state.activeChannelId = b.dataset.ch; render(); });
           $('channels-scroll').querySelectorAll('[data-vc]').forEach((b) => b.onclick = () => toggleVoice(srv.id, b.dataset.vc));
         }
@@ -819,31 +818,7 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         ov.innerHTML = `<div class="modal">${html}</div>`;
         ov.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => ov.classList.add('hidden'));
       }
-      function openFirebaseModal() {
-        const cur = getFbConfig();
-        openModal(`
-          <div class="modal-head"><h3>🔥 Conectar Firebase</h3><button data-close>✕</button></div>
-          <form id="f-fb">
-            <div class="field">
-              <label>Pega tu firebaseConfig en formato JSON</label>
-              <textarea id="fb-json" rows="7" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'>${cur ? esc(JSON.stringify(cur, null, 2)) : ''}</textarea>
-            </div>
-            <div class="field">
-              <label>Reglas recomendadas de Firestore</label>
-              <textarea rows="5" readonly>${esc(RULES_TEXT)}</textarea>
-            </div>
-            <div style="display:flex;gap:8px;justify-content:flex-end">
-              ${cur ? '<button type="button" id="fb-off" class="btn btn-danger">Desconectar</button>' : ''}
-              <button type="submit" class="btn btn-primary">Guardar Y Conectar</button>
-            </div>
-          </form>
-        `);
-        const off = $('fb-off');
-        if (off) off.onclick = () => {
-          localStorage.setItem(FB_KEY, JSON.stringify({ disabled: true }));
-          stopListeners();
-    
-      let typingTimer = null;
+let typingTimer = null;
       let localTypingUntil = 0;
 
       function getMentionCandidates() {
@@ -946,7 +921,30 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         });
       }
 
-      updateBadge();
+      function openFirebaseModal() {
+        const cur = getFbConfig();
+        openModal(`
+          <div class="modal-head"><h3>🔥 Conectar Firebase</h3><button data-close>✕</button></div>
+          <form id="f-fb">
+            <div class="field">
+              <label>Pega tu firebaseConfig en formato JSON</label>
+              <textarea id="fb-json" rows="7" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'>${cur ? esc(JSON.stringify(cur, null, 2)) : ''}</textarea>
+            </div>
+            <div class="field">
+              <label>Reglas recomendadas de Firestore</label>
+              <textarea rows="5" readonly>${esc(RULES_TEXT)}</textarea>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end">
+              ${cur ? '<button type="button" id="fb-off" class="btn btn-danger">Desconectar</button>' : ''}
+              <button type="submit" class="btn btn-primary">Guardar Y Conectar</button>
+            </div>
+          </form>
+        `);
+        const off = $('fb-off');
+        if (off) off.onclick = () => {
+          localStorage.setItem(FB_KEY, JSON.stringify({ disabled: true }));
+          stopListeners();
+          updateBadge();
           $('modal-overlay').classList.add('hidden');
           toast('Firebase desconectado.');
         };
@@ -1312,9 +1310,6 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
 
       if ($('open-fb-auth')) $('open-fb-auth').onclick = openFirebaseModal;
       if ($('srv-fb-btn')) $('srv-fb-btn').onclick = openFirebaseModal;
-        const s = getActiveServer();
-        if (s) { navigator.clipboard?.writeText(s.inviteCode); toast(`Código copiado: ${s.inviteCode}`); }
-      };
       if ($('toggle-pass-btn')) $('toggle-pass-btn').onclick = () => {
         const inp = $('auth-pass');
         const showing = inp.type === 'text';
