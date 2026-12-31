@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SuperCord — v7.5</title>
-  <meta name="supercord-version" content="7.5" />
+  <title>SuperCord — v7.6</title>
+  <meta name="supercord-version" content="7.6" />
   <meta name="supercord-release-rule" content="7.1 -> 7.2 -> ... -> 7.10 (10 releases) -> 8.0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2322c55e'/%3E%3Cpath d='M12 19c0-3.8 3.1-7 7-7h26c3.9 0 7 3.2 7 7v16c0 3.9-3.1 7-7 7H31l-11 9v-9h-1c-3.9 0-7-3.1-7-7V19z' fill='%23ef4444' stroke='%2311121a' stroke-width='2.5'/%3E%3Ccircle cx='23' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='41' cy='27' r='3.4' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
@@ -109,6 +109,28 @@
     .date-divider { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; color: var(--text-muted); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
     .date-divider::before, .date-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
     .msg-wrap { display: flex; flex-direction: column; }
+
+    .reply-quote { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-sec); margin: 0 0 3px 16px; text-align: left; width: fit-content; max-width: calc(100% - 24px); border-radius: 6px; padding: 2px 6px 2px 0; }
+    .reply-quote:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+    .reply-quote::before { content: ""; width: 22px; height: 10px; border-left: 2px solid #4e5058; border-top: 2px solid #4e5058; border-top-left-radius: 6px; margin-top: 6px; flex-shrink: 0; }
+    .reply-quote-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reply-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #232428; border: 1px solid var(--border); border-bottom: none; border-radius: 10px 10px 0 0; padding: 7px 12px; font-size: 12px; color: var(--text-sec); }
+    .reply-bar.has-reply + .composer { border-top-left-radius: 0; border-top-right-radius: 0; }
+
+    .msg-wrap.grouped { margin-top: -6px; }
+    .msg.grouped-msg { padding-top: 2px; padding-bottom: 2px; }
+    .avatar-spacer { width: 34px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; color: transparent; font-variant-numeric: tabular-nums; }
+    .msg.grouped-msg:hover .avatar-spacer { color: var(--text-muted); }
+    .link-preview { margin-top: 6px; max-width: 460px; background: #232428; border: 1px solid var(--border); border-left: 4px solid #38bdf8; border-radius: 6px; padding: 8px 12px; font-size: 12.5px; }
+    .link-preview-domain { font-size: 11px; font-weight: 800; color: #7dd3fc; text-transform: uppercase; letter-spacing: 0.03em; }
+    .link-preview-url { color: var(--text-sec); word-break: break-all; margin-top: 2px; display: block; text-decoration: none; }
+    .link-preview-url:hover { text-decoration: underline; color: var(--text); }
+    @media (max-width: 720px) {
+      .avatar-spacer { width: 38px; }
+    }
+
+    .msg.msg-highlight { background: rgba(88,101,242,0.28); box-shadow: inset 3px 0 0 var(--brand); transition: background 0.35s ease; }
+
     .slash-interaction { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-sec); margin: 0 0 3px 16px; }
     .slash-interaction::before { content: ""; width: 22px; height: 10px; border-left: 2px solid #4e5058; border-top: 2px solid #4e5058; border-top-left-radius: 6px; margin-top: 6px; flex-shrink: 0; }
     .slash-interaction-avatar { width: 16px; height: 16px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
@@ -315,6 +337,10 @@
         <button type="button" id="scroll-bottom-btn" class="scroll-bottom-btn hidden" aria-label="Bajar al final">↓ Bajar al final</button>
         <div id="typing-bar" class="typing-bar hidden"></div>
         <div class="composer-wrap">
+          <div id="reply-bar" class="reply-bar hidden">
+            <span id="reply-bar-text">Respondiendo a un mensaje</span>
+            <button type="button" id="reply-cancel-btn" aria-label="Cancelar respuesta" style="font-weight:800;padding:2px 6px">✕</button>
+          </div>
           <form id="composer-form" class="composer" style="position:relative">
             <div id="mention-menu" class="mention-menu hidden" role="listbox" aria-label="Menciones"></div>
             <div id="slash-menu" class="slash-menu hidden" role="listbox" aria-label="Comandos de bots"></div>
@@ -335,8 +361,8 @@
       'use strict';
       const VERSION_INFO = {
         major: 7,
-        minor: 5,
-        label: '7.5',
+        minor: 6,
+        label: '7.6',
         rule: '7.1 -> 7.2 -> ... -> 7.10 (x10) -> 8.0',
         nextVersion(currentMajor, currentMinor, tenCountAtMinor10 = 0) {
           if (currentMinor < 10) return `${currentMajor}.${currentMinor + 1}`;
@@ -590,6 +616,7 @@
         typingMap: {},
         editingMessageId: null,
         openMsgMenuId: null,
+        replyingTo: null,
         _deletedMsgIds: new Set(readJson('supercord_deleted_msg_ids_v1', []))
       };
 
@@ -1025,6 +1052,7 @@
           state.activeChannelId = ns?.channels?.find((c) => c.type !== 'voice')?.id || ns?.channels?.[0]?.id || null;
           setDrawerOpen(false);
           render();
+          restoreChannelDraft(state.activeChannelId);
         });
 
         $('srv-title').textContent = srv ? srv.name : 'SuperCord';
@@ -1056,9 +1084,11 @@
             `).join('')}
           `;
           $('channels-scroll').querySelectorAll('[data-ch]').forEach((b) => b.onclick = () => {
+            if (ch) saveChannelDraft(ch.id, $('msg-input')?.value || '');
             state.activeChannelId = b.dataset.ch;
             setDrawerOpen(false);
             render();
+            restoreChannelDraft(state.activeChannelId);
           });
           if ($('add-ch-btn')) $('add-ch-btn').onclick = openCreateChannelModal;
           $('channels-scroll').querySelectorAll('[data-del-ch]').forEach((b) => {
@@ -1153,6 +1183,107 @@
         btn.classList.toggle('hidden', distFromBottom < 180);
       }
 
+      function copyMessageText(msgId) {
+        const target = state.messages.find((m) => m.id === msgId);
+        const text = (target?.content || target?.embed?.desc || '').trim();
+        if (!text) return toast('No hay texto para copiar.');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => toast('Texto copiado')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); toast('Texto copiado'); } catch { toast('No se pudo copiar.'); }
+        ta.remove();
+      }
+      function setReplyingTo(msg) {
+        if (!msg) {
+          state.replyingTo = null;
+        } else {
+          const author = findUser(msg.authorId);
+          const snippet = (msg.content || msg.embed?.title || 'mensaje').trim().slice(0, 70);
+          state.replyingTo = {
+            id: msg.id,
+            authorId: msg.authorId,
+            username: author.username || 'Usuario',
+            snippet
+          };
+        }
+        renderReplyBar();
+        if ($('msg-input')) $('msg-input').focus();
+      }
+      function renderReplyBar() {
+        const bar = $('reply-bar');
+        const txt = $('reply-bar-text');
+        const comp = $('composer-form');
+        if (!bar || !txt || !comp) return;
+        if (!state.replyingTo) {
+          bar.classList.add('hidden');
+          comp.classList.remove('has-reply');
+          return;
+        }
+        bar.classList.remove('hidden');
+        comp.classList.add('has-reply');
+        txt.textContent = `Cita: "${state.replyingTo.snippet}"`;
+      }
+      if ($('reply-cancel-btn')) $('reply-cancel-btn').onclick = () => setReplyingTo(null);
+      function jumpToMessage(msgId) {
+        const listEl = $('messages-list');
+        if (!listEl || !msgId) return;
+        const target = listEl.querySelector(`[data-msg-id="${CSS.escape(msgId)}"]`);
+        if (!target) return toast('El mensaje original no está en este canal.');
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('msg-highlight');
+        setTimeout(() => target.classList.remove('msg-highlight'), 1600);
+      }
+
+      const DRAFTS_KEY = 'supercord_drafts_v1';
+      function loadDrafts() {
+        const d = readJson(DRAFTS_KEY, {});
+        return (d && typeof d === 'object') ? d : {};
+      }
+      function saveChannelDraft(channelId, text) {
+        if (!channelId) return;
+        const drafts = loadDrafts();
+        const trimmed = String(text || '');
+        if (trimmed.trim()) drafts[channelId] = trimmed;
+        else delete drafts[channelId];
+        writeJson(DRAFTS_KEY, drafts);
+      }
+      function restoreChannelDraft(channelId) {
+        const inp = $('msg-input');
+        if (!inp) return;
+        const drafts = loadDrafts();
+        inp.value = channelId && drafts[channelId] ? drafts[channelId] : '';
+      }
+      function extractFirstUrl(text) {
+        if (!text) return '';
+        const m = String(text).match(/https?:\/\/[^\s<>"']+/i);
+        return m ? m[0] : '';
+      }
+      function buildLinkPreviewHtml(text) {
+        const rawUrl = extractFirstUrl(text);
+        if (!rawUrl) return '';
+        try {
+          const parsed = new URL(rawUrl);
+          if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+          const domain = parsed.hostname.replace(/^www\./i, '');
+          return `<div class="link-preview">
+            <div class="link-preview-domain">🔗 ${esc(domain)}</div>
+            <a class="link-preview-url" href="${esc(parsed.href)}" target="_blank" rel="noopener noreferrer">${esc(parsed.href)}</a>
+          </div>`;
+        } catch {
+          return '';
+        }
+      }
+
       function renderMessages() {
         const ch = getActiveChannel();
         if (!ch) return;
@@ -1163,21 +1294,42 @@
         const wasNearBottom = (listEl.scrollHeight - listEl.clientHeight - prevScroll) < 140;
 
         let lastDateKey = '';
+        let prevMsg = null;
         listEl.innerHTML = list.map((m) => {
           const u = findUser(m.authorId);
           const ts = m.createdAt || Date.now();
           const dateKey = getDateKey(ts);
-          const dateDividerHtml = dateKey !== lastDateKey
+          const isNewDay = dateKey !== lastDateKey;
+          const dateDividerHtml = isNewDay
             ? `<div class="date-divider"><span>${esc(formatDateLabel(ts))}</span></div>`
             : '';
           lastDateKey = dateKey;
 
           const time = new Date(ts).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false });
+          const canGrouped = !!(
+            prevMsg &&
+            !isNewDay &&
+            !m.interaction &&
+            !m.replyTo &&
+            !prevMsg.isBot &&
+            !m.isBot &&
+            prevMsg.authorId === m.authorId &&
+            (ts - (prevMsg.createdAt || 0)) <= 120000
+          );
+          prevMsg = m;
+
           const canEdit = !!(state.me && m.authorId === state.me.id && !m.isBot);
           const canDelete = !!(state.me && (m.authorId === state.me.id || isServerAdmin(srv)));
           const isEditing = state.editingMessageId === m.id;
           const editedTag = m.editedAt ? `<span class="msg-edited">(editado)</span>` : '';
           const isMenuOpen = state.openMsgMenuId === m.id;
+
+          const replyHtml = m.replyTo
+            ? `<button type="button" class="reply-quote" data-jump-msg="${esc(m.replyTo.id)}" title="Ir al mensaje original">
+                <span>Respondió a <strong>@${esc(m.replyTo.username || 'Usuario')}</strong>:</span>
+                <span class="reply-quote-text">${esc(m.replyTo.snippet || '')}</span>
+              </button>`
+            : '';
 
           const interactionHtml = m.interaction
             ? (() => {
@@ -1190,7 +1342,7 @@
                   <span class="slash-interaction-cmd">${esc(cmdLabel)}</span>
                 </div>`;
               })()
-            : '';
+            : replyHtml;
 
           const bodyHtml = isEditing
             ? `<div class="msg-edit-box">
@@ -1202,27 +1354,38 @@
               </div>`
             : `${m.content ? `<div>${formatMentionsHtml(m.content)}${editedTag}</div>` : ''}`;
 
-          const moreBtnHtml = (!isEditing && (canEdit || canDelete)) ? `
+          const moreBtnHtml = !isEditing ? `
             <div class="msg-more-wrap">
               <button type="button" class="msg-more-btn" data-more-msg="${esc(m.id)}" aria-expanded="${isMenuOpen ? 'true' : 'false'}" title="Opciones del mensaje">⋯</button>
               ${isMenuOpen ? `<div class="msg-popover" role="menu">
+                <button type="button" class="msg-popover-item" data-reply-msg="${esc(m.id)}">↩️ Responder</button>
+                <button type="button" class="msg-popover-item" data-copy-msg="${esc(m.id)}">📋 Copiar texto</button>
                 ${canEdit ? `<button type="button" class="msg-popover-item" data-edit-msg="${esc(m.id)}">✏️ Editar mensaje</button>` : ''}
                 ${canDelete ? `<button type="button" class="msg-popover-item danger" data-del-msg="${esc(m.id)}">🗑️ Borrar mensaje</button>` : ''}
               </div>` : ''}
             </div>` : '';
 
-          return `<div class="msg-wrap">
+          const linkPreviewHtml = !isEditing ? buildLinkPreviewHtml(m.content || '') : '';
+          const leftAvatarHtml = canGrouped
+            ? `<span class="avatar-spacer" title="${esc(new Date(ts).toLocaleString('es-ES'))}">${time}</span>`
+            : `<button type="button" class="avatar" data-user-card="${esc(u.id)}" style="background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}</button>`;
+          const headHtml = canGrouped
+            ? ''
+            : `<div class="msg-head">
+                <button type="button" class="msg-author-btn" data-user-card="${esc(u.id)}">${esc(u.username)}</button>
+                ${u.isBot || m.isBot ? '<span class="bot-tag">BOT</span>' : ''}
+                <span class="msg-time" title="${esc(new Date(ts).toLocaleString('es-ES'))}">${time}</span>
+              </div>`;
+
+          return `<div class="msg-wrap ${canGrouped ? 'grouped' : ''}">
             ${dateDividerHtml}
             ${interactionHtml}
-            <div class="msg" data-msg-id="${esc(m.id)}">
-              <button type="button" class="avatar" data-user-card="${esc(u.id)}" style="background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}</button>
+            <div class="msg ${canGrouped ? 'grouped-msg' : ''}" data-msg-id="${esc(m.id)}">
+              ${leftAvatarHtml}
               <div style="flex:1;min-width:0">
-                <div class="msg-head">
-                  <button type="button" class="msg-author-btn" data-user-card="${esc(u.id)}">${esc(u.username)}</button>
-                  ${u.isBot || m.isBot ? '<span class="bot-tag">BOT</span>' : ''}
-                  <span class="msg-time" title="${esc(new Date(ts).toLocaleString('es-ES'))}">${time}</span>
-                </div>
+                ${headHtml}
                 ${bodyHtml}
+                ${linkPreviewHtml}
                 ${m.embed ? `<div class="embed"><strong>${esc(m.embed.title)}</strong><div style="margin-top:4px;color:var(--text-sec)">${esc(m.embed.desc)}</div></div>` : ''}
               </div>
               ${moreBtnHtml}
@@ -1233,6 +1396,20 @@
         listEl.querySelectorAll('[data-user-card]').forEach((el) => { el.onclick = () => openUserCardModal(el.dataset.userCard); });
         listEl.querySelectorAll('[data-more-msg]').forEach((btn) => {
           btn.onclick = (ev) => { ev.stopPropagation(); state.openMsgMenuId = state.openMsgMenuId === btn.dataset.moreMsg ? null : btn.dataset.moreMsg; renderMessages(); };
+        });
+        listEl.querySelectorAll('[data-jump-msg]').forEach((btn) => {
+          btn.onclick = () => jumpToMessage(btn.dataset.jumpMsg);
+        });
+        listEl.querySelectorAll('[data-reply-msg]').forEach((btn) => {
+          btn.onclick = () => {
+            state.openMsgMenuId = null;
+            const target = state.messages.find((x) => x.id === btn.dataset.replyMsg);
+            if (target) setReplyingTo(target);
+            renderMessages();
+          };
+        });
+        listEl.querySelectorAll('[data-copy-msg]').forEach((btn) => {
+          btn.onclick = () => { state.openMsgMenuId = null; copyMessageText(btn.dataset.copyMsg); renderMessages(); };
         });
         listEl.querySelectorAll('[data-edit-msg]').forEach((btn) => {
           btn.onclick = () => { state.openMsgMenuId = null; state.editingMessageId = btn.dataset.editMsg; renderMessages(); };
@@ -1313,8 +1490,11 @@
           channelId: ch.id,
           authorId: state.me.id,
           content: clean,
+          replyTo: state.replyingTo ? { ...state.replyingTo } : null,
           createdAt: Date.now()
         };
+        state.replyingTo = null;
+        renderReplyBar();
         state.messages.push(msg);
         renderMessages();
         await persistMessageWithRetry(msg);
@@ -1449,7 +1629,7 @@
         const others = [];
         if (ch && state.typingMap) {
           Object.values(state.typingMap).forEach((entry) => {
-            if (entry && entry.channelId === ch.id && entry.expiresAt > now && entry.userId !== state.me?.id) others.push(entry.username || 'Alguien');
+            if (entry && entry.channelId === ch.id && entry.expiresAt > now) others.push(entry.username || 'Alguien');
           });
         }
         if (!others.length) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
@@ -1858,7 +2038,7 @@
       }
 
       if ($('msg-input')) {
-        $('msg-input').addEventListener('input', () => { slashIndex = 0; mentionIndex = 0; triggerLocalTyping(); renderSlashMenu(); renderMentionMenu(); });
+        $('msg-input').addEventListener('input', () => { slashIndex = 0; mentionIndex = 0; saveChannelDraft(state.activeChannelId, $('msg-input').value); triggerLocalTyping(); renderSlashMenu(); renderMentionMenu(); });
         $('msg-input').addEventListener('blur', () => setTimeout(hideSlashMenu, 120));
         $('msg-input').addEventListener('keydown', (e) => {
           const menu = $('slash-menu');
@@ -1875,6 +2055,7 @@
         const val = $('msg-input').value;
         hideSlashMenu();
         $('msg-input').value = '';
+        saveChannelDraft(state.activeChannelId, '');
         clearTimeout(typingTimer);
         sendTypingStatus(false);
         hideMentionMenu();
@@ -1889,6 +2070,7 @@
       });
 
       restoreSession();
+      setTimeout(() => restoreChannelDraft(state.activeChannelId), 120);
     })();
   </script>
 </body>
