@@ -291,6 +291,23 @@
     .crop-control label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--text-sec); margin-bottom: 5px; }
     .crop-control input[type="range"] { width: 100%; accent-color: var(--brand); cursor: pointer; }
     .crop-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  
+    /* Improved Server Settings Modal */
+    .srv-modal-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:12px; margin-bottom:14px; border-bottom:1px solid var(--border); }
+    .srv-modal-title-wrap { display:flex; align-items:center; gap:10px; min-width:0; }
+    .srv-modal-badge { width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg,#5865f2,#7c3aed); display:flex; align-items:center; justify-content:center; font-size:20px; border:1px solid rgba(255,255,255,0.16); flex-shrink:0; }
+    .srv-card { background:#16171d; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:12px; }
+    .srv-card-title { font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; }
+    .srv-meta-grid { display:grid; grid-template-columns:72px 1fr; gap:10px; align-items:center; }
+    .srv-meta-actions { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+    .srv-role-form { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .srv-role-list { display:flex; flex-direction:column; gap:6px; margin-top:12px; max-height:190px; overflow-y:auto; }
+    .srv-role-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 11px; border-radius:9px; background:#23242c; border:1px solid rgba(255,255,255,0.06); }
+    .srv-role-row.active { background:rgba(88,101,242,0.22); border-color:rgba(129,140,248,0.55); }
+    .srv-member-list { display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto; }
+    .srv-member-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; border-radius:9px; background:#23242c; border:1px solid rgba(255,255,255,0.05); }
+    @media (max-width:520px) { .srv-meta-grid { grid-template-columns:1fr; } }
+
   </style>
 </head>
 <body>
@@ -374,7 +391,7 @@
       </nav>
       <aside class="sidebar">
         <div class="side-header">
-          <button type="button" id="srv-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800;font-size:15px;text-align:left;padding:4px 6px;border-radius:6px;flex:1;min-width:0" title="Abrir menú del servidor y roles">SuperCord ▾</button>
+          <button type="button" id="srv-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800;font-size:15px;text-align:left;padding:4px 6px;border-radius:6px;flex:1;min-width:0" title="Abrir menú del servidor y roles">SuperCord</button>
           
         </div>
         <div id="channels-scroll" class="side-scroll"></div>
@@ -1021,7 +1038,7 @@
       async function createChannelInServer(rawName, rawTopic) {
         const srv = getActiveServer();
         if (!srv || !isServerAdmin(srv)) return toast('Solo un Admin o Dueño puede crear canales.');
-        const clean = (rawName || '').trim().toLowerCase().replace(/[^a-z0-9áéíóúñ_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28);
+        const clean = (rawName || '').trim().replace(/\s+/g, '-').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '').slice(0, 36);
         if (!clean) return toast('Escribe un nombre válido para el canal.');
         const newCh = {
           id: 'ch-' + Date.now().toString(36),
@@ -1170,7 +1187,7 @@
           restoreChannelDraft(state.activeChannelId);
         });
 
-        $('srv-title').textContent = srv ? `${srv.name} ▾` : 'SuperCord ▾';
+        $('srv-title').textContent = srv ? srv.name : 'SuperCord';
         $('srv-title').onclick = openServerMenuModal;
         if ($('srv-icon-btn')) {
           const canEditIcon = !!(srv && isServerOwner(srv));
@@ -2075,22 +2092,33 @@
         const members = getMemberIdsForServer(srv).map((id) => findUser(id)).filter((u) => !u.isBot);
 
         openModal(`
-          <div class="modal-head"><h3>${esc(srv.iconEmoji || '⚡')} ${esc(srv.name)}</h3><button data-close>✕</button></div>
+          <div class="srv-modal-head">
+            <div class="srv-modal-title-wrap">
+              <div class="srv-modal-badge">${esc(srv.iconEmoji || '⚡')}</div>
+              <div style="min-width:0">
+                <h3 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(srv.name)}</h3>
+                <div style="font-size:11.5px;color:var(--text-muted)">Configuración del servidor y roles</div>
+              </div>
+            </div>
+            <button data-close class="btn btn-sec" style="padding:6px 10px;font-size:12px">✕</button>
+          </div>
 
           ${owner ? `
-            <form id="f-srv-meta" class="role-manage-box" style="margin-top:0;margin-bottom:12px">
-              <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px">Ajustes del servidor (Solo Dueño)</div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <input id="srv-meta-emoji" value="${esc(srv.iconEmoji || '⚡')}" maxlength="6" style="width:64px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center" title="Emoji" />
-                <input id="srv-meta-name" value="${esc(srv.name || '')}" maxlength="40" required style="flex:1;min-width:160px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:8px 10px" placeholder="Nombre del servidor" />
-                <button type="submit" class="btn btn-primary" style="padding:8px 12px;font-size:12.5px">Guardar</button>
-                <button type="button" id="srv-open-emoji-modal" class="btn btn-sec" style="padding:8px 12px;font-size:12.5px">🎨 Emojis</button>
+            <form id="f-srv-meta" class="srv-card">
+              <div class="srv-card-title"><span>Ajustes del servidor</span><span class="owner-tag">DUEÑO</span></div>
+              <div class="field" style="margin-bottom:10px">
+                <label>Nombre</label>
+                <input id="srv-meta-name" value="${esc(srv.name || '')}" maxlength="40" required style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:9px;padding:10px 12px" placeholder="Nombre del servidor" />
+              </div>
+              <div class="srv-meta-actions" style="align-items:center">
+                <button type="button" id="srv-open-emoji-modal" class="btn btn-sec" style="padding:8px 12px;font-size:12.5px">Emoji</button>
+                <button type="submit" class="btn btn-primary" style="padding:8px 14px;font-size:12.5px">Guardar cambios</button>
               </div>
             </form>
           ` : ''}
 
-          <div class="role-manage-box" style="margin-top:0">
-            <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted)">Roles del servidor (${catalog.length})</div>
+          <div class="srv-card">
+            <div class="srv-card-title"><span>Roles del servidor</span><span>${catalog.length}</span></div>
             ${admin ? `
               <form id="f-create-role" class="role-manage-row">
                 <input id="new-role-name" placeholder="Nombre del nuevo rol..." maxlength="24" required style="flex:1;min-width:140px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:7px 10px" />
@@ -2109,15 +2137,15 @@
                     <span>${esc(r.name)}</span>
                     <span style="font-size:11px;color:var(--text-muted)">(${count})</span>
                   </button>
-                  ${admin ? `<button type="button" class="btn btn-danger" data-del-role="${esc(r.name)}" style="padding:4px 8px;font-size:11.5px">Borrar</button>` : ''}
+                  ${admin ? `<div style="display:flex;gap:6px;align-items:center"><button type="button" class="btn btn-sec" data-edit-role-btn="${esc(r.name)}" title="Editar rol" style="padding:4px 8px;font-size:12px">✏️</button><button type="button" class="btn btn-danger" data-del-role="${esc(r.name)}" style="padding:4px 8px;font-size:11.5px">Borrar</button></div>` : ''}
                 </div>`;
               }).join('') : '<div style="font-size:12.5px;color:var(--text-muted);padding:6px 0">Aún no hay roles creados.</div>'}
             </div>
           </div>
 
           ${activeRole ? `
-            <div class="role-manage-box">
-              <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">Editar rol y miembros</div>
+            <div class="srv-card">
+              <div class="srv-card-title"><span>Editar rol y miembros</span><span>${esc(activeRole.name)}</span></div>
               ${admin ? `
                 <form id="f-edit-role" class="role-manage-row" style="margin-top:0;margin-bottom:10px">
                   <input id="edit-role-name" value="${esc(activeRole.name)}" maxlength="24" required style="flex:1;min-width:140px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:7px 10px" />
@@ -2147,7 +2175,7 @@
             e.preventDefault();
             if (!owner) return;
             const nextName = ($('srv-meta-name').value || '').trim().slice(0, 40);
-            const nextEmoji = ($('srv-meta-emoji').value || '').trim() || '⚡';
+            const nextEmoji = (srv.iconEmoji || '✦').trim() || '✦';
             if (!nextName) return toast('Escribe un nombre para el servidor.');
             await persistServerUpdate(srv, { name: nextName, iconEmoji: nextEmoji, iconImage: '' });
             render();
@@ -2174,6 +2202,56 @@
 
         $('modal-overlay').querySelectorAll('[data-pick-role]').forEach((btn) => {
           btn.onclick = () => openServerMenuModal(btn.dataset.pickRole);
+        });
+
+        function openEditRoleModal(roleName) {
+          const srvNow = getActiveServer();
+          if (!srvNow || !isServerAdmin(srvNow)) return;
+          const catNow = getServerRoleCatalog(srvNow);
+          const target = catNow.find((x) => x.name.toLowerCase() === String(roleName || '').toLowerCase());
+          if (!target) return;
+          openModal(`
+            <div class="srv-modal-head">
+              <div class="srv-modal-title-wrap">
+                <div class="srv-modal-badge" style="background:${esc(target.color)}">✏️</div>
+                <div>
+                  <h3>Editar rol</h3>
+                  <div style="font-size:11.5px;color:var(--text-muted)">${esc(srvNow.name)}</div>
+                </div>
+              </div>
+              <button type="button" id="edit-role-back" class="btn btn-sec" style="padding:6px 10px;font-size:12px">← Volver</button>
+            </div>
+            <form id="f-role-modal-edit" class="srv-card" style="margin-bottom:0">
+              <div class="field">
+                <label>Nombre del rol</label>
+                <input id="role-modal-name" value="${esc(target.name)}" maxlength="24" required />
+              </div>
+              <div class="field">
+                <label>Color del rol</label>
+                <input id="role-modal-color" type="color" value="${esc(target.color)}" style="width:68px;height:40px;padding:3px;border-radius:8px;border:1px solid var(--border);background:var(--bg-elevated)" />
+              </div>
+              <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+                <button type="button" id="role-modal-cancel" class="btn btn-sec">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+              </div>
+            </form>
+          `);
+          $('edit-role-back').onclick = () => openServerMenuModal(target.name);
+          $('role-modal-cancel').onclick = () => openServerMenuModal(target.name);
+          $('f-role-modal-edit').onsubmit = async (ev) => {
+            ev.preventDefault();
+            const newName = ($('role-modal-name').value || '').trim().slice(0, 24);
+            const newColor = $('role-modal-color').value || '#a78bfa';
+            await renameRoleInServer(target.name, newName, newColor);
+            openServerMenuModal(newName);
+          };
+        }
+
+        $('modal-overlay').querySelectorAll('[data-edit-role-btn]').forEach((btn) => {
+          btn.onclick = (ev) => {
+            ev.stopPropagation();
+            openEditRoleModal(btn.dataset.editRoleBtn);
+          };
         });
 
         $('modal-overlay').querySelectorAll('[data-del-role]').forEach((btn) => {
@@ -2206,13 +2284,13 @@
       function openServerIconModal() {
         const srv = getActiveServer();
         if (!srv || !isServerOwner(srv)) return toast('Solo el Dueño puede cambiar el emoji del servidor.');
-        const presets = ['⚡', '🎮', '🔥', '🚀', '🌸', '🎧', '👑', '💎', '🦊', '🌙'];
+        const presets = ['✦', '✧', '❖', '◈', '♔', '♕', '♛', '☾', '✺', '✵', '⚜', '⌘'];
         openModal(`
           <div class="modal-head"><h3>Emoji del servidor</h3><button data-close>✕</button></div>
           <form id="f-srv-icon">
             <div class="field">
               <label>Emoji</label>
-              <input id="srv-emoji-input" value="${esc(srv.iconEmoji || '⚡')}" maxlength="6" />
+              <input id="srv-emoji-input" value="${esc(srv.iconEmoji || '✦')}" maxlength="6" />
               <div class="cmd-chips">${presets.map((em) => `<button type="button" class="cmd-chip" data-preset-emoji="${esc(em)}">${esc(em)}</button>`).join('')}</div>
             </div>
             <button type="submit" class="btn btn-primary btn-full">Guardar Emoji</button>
@@ -2221,7 +2299,7 @@
         $('modal-overlay').querySelectorAll('[data-preset-emoji]').forEach((b) => { b.onclick = () => { $('srv-emoji-input').value = b.dataset.presetEmoji; }; });
         $('f-srv-icon').onsubmit = async (e) => {
           e.preventDefault();
-          await persistServerUpdate(srv, { iconEmoji: ($('srv-emoji-input').value || '').trim() || '⚡', iconImage: '' });
+          await persistServerUpdate(srv, { iconEmoji: ($('srv-emoji-input').value || '').trim() || '✦', iconImage: '' });
           $('modal-overlay').classList.add('hidden');
           render();
           toast('Emoji del servidor actualizado');
@@ -2236,14 +2314,14 @@
         openModal(`
           <div class="modal-head"><h3>Editar canal #${esc(ch.name)}</h3><button data-close>✕</button></div>
           <form id="f-edit-ch">
-            <div class="field"><label>Nombre del canal</label><input id="ch-edit-name" value="${esc(ch.name)}" maxlength="28" required /></div>
+            <div class="field"><label>Nombre del canal</label><input id="ch-edit-name" value="${esc(ch.name)}" maxlength="36" required /></div>
             <div class="field"><label>Descripción / Tema</label><input id="ch-edit-topic" value="${esc(ch.topic || '')}" maxlength="120" /></div>
             <button type="submit" class="btn btn-primary btn-full">Guardar cambios</button>
           </form>
         `);
         $('f-edit-ch').onsubmit = async (e) => {
           e.preventDefault();
-          const clean = ($('ch-edit-name').value || '').trim().toLowerCase().replace(/[^a-z0-9áéíóúñ_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28);
+          const clean = ($('ch-edit-name').value || '').trim().replace(/\s+/g, '-').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '').slice(0, 36);
           if (!clean) return toast('Escribe un nombre válido.');
           const topic = ($('ch-edit-topic').value || '').trim().slice(0, 120);
           const channels = (srv.channels || []).map((c) => c.id === channelId ? { ...c, name: clean, topic } : c);
@@ -2260,7 +2338,7 @@
         openModal(`
           <div class="modal-head"><h3>Crear canal de texto</h3><button data-close>✕</button></div>
           <form id="f-create-ch">
-            <div class="field"><label>Nombre del canal</label><input id="ch-name-input" placeholder="ej. anuncios, clips" maxlength="28" required /></div>
+            <div class="field"><label>Nombre del canal</label><input id="ch-name-input" placeholder="ej. anuncios, clips" maxlength="36" required /></div>
             <div class="field"><label>Tema (opcional)</label><input id="ch-topic-input" placeholder="¿De qué trata?" maxlength="120" /></div>
             <button type="submit" class="btn btn-primary btn-full">Crear Canal</button>
           </form>
@@ -2577,7 +2655,10 @@
             <div class="field">
               <label>Imagen del banner</label>
               <div class="gallery-row">
-                <span id="pf-banner-label" style="font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nextBannerImg ? 'Banner con imagen listo.' : 'Sin imagen de banner'}</span>
+                <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                  <img id="pf-banner-thumb" class="gallery-thumb ${nextBannerImg ? '' : 'hidden'}" src="${esc(nextBannerImg)}" alt="Vista previa banner" style="width:62px;border-radius:7px" />
+                  <span id="pf-banner-label" style="font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nextBannerImg ? 'Banner con imagen listo.' : 'Sin imagen de banner'}</span>
+                </div>
                 <div style="display:flex;gap:6px;flex-shrink:0">
                   ${nextBannerImg ? '<button type="button" id="pf-banner-clear-btn" class="btn btn-sec" style="padding:7px 10px;font-size:12px">Quitar</button>' : ''}
                   <button type="button" id="pf-banner-gallery-btn" class="gallery-btn">Elegir Banner</button>
@@ -2607,6 +2688,8 @@
         if ($('pf-banner-gallery-btn')) $('pf-banner-gallery-btn').onclick = () => $('pf-banner-img').click();
         if ($('pf-banner-clear-btn')) $('pf-banner-clear-btn').onclick = () => {
           nextBannerImg = '';
+          const bth = $('pf-banner-thumb');
+          if (bth) { bth.src = ''; bth.classList.add('hidden'); }
           if ($('pf-banner-label')) $('pf-banner-label').textContent = 'Sin imagen de banner';
           syncBannerPreview(nextBanner);
         };
@@ -2617,6 +2700,8 @@
           e.target.value = '';
           if (!cropped) return;
           nextBannerImg = cropped;
+          const bth = $('pf-banner-thumb');
+          if (bth) { bth.src = nextBannerImg; bth.classList.remove('hidden'); }
           if ($('pf-banner-label')) $('pf-banner-label').textContent = 'Banner ajustado y listo.';
           syncBannerPreview(nextBanner);
         };
