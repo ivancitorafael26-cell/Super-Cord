@@ -2,9 +2,9 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SuperCord — v7.1</title>
-  <meta name="supercord-version" content="7.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SuperCord — v7.2</title>
+  <meta name="supercord-version" content="7.2" />
   <meta name="supercord-release-rule" content="7.1 -> 7.2 -> ... -> 7.10 (10 releases) -> 8.0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2322c55e'/%3E%3Cpath d='M12 19c0-3.8 3.1-7 7-7h26c3.9 0 7 3.2 7 7v16c0 3.9-3.1 7-7 7H31l-11 9v-9h-1c-3.9 0-7-3.1-7-7V19z' fill='%23ef4444' stroke='%2311121a' stroke-width='2.5'/%3E%3Ccircle cx='23' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='41' cy='27' r='3.4' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
@@ -28,14 +28,14 @@
       --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body, #app { width: 100%; height: 100%; overflow: hidden; background: var(--bg-stage); color: var(--text); font-family: var(--font); font-size: 14px; }
+    html, body, #app { width: 100%; height: 100dvh; min-height: 100dvh; overflow: hidden; background: var(--bg-stage); color: var(--text); font-family: var(--font); font-size: 14px; }
     .hidden { display: none !important; }
     button, input, textarea, select { font-family: inherit; color: inherit; }
     button { cursor: pointer; border: none; background: none; }
 
     /* Auth */
-    .auth-screen { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at 20% 20%, #241d4d 0%, #11121a 55%, #0c0d13 100%); overflow-y: auto; }
-    .auth-card { width: 100%; max-width: 440px; background: #1e1f26; border: 1px solid var(--border); border-radius: 16px; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.55); }
+    .auth-screen { width: 100%; height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 16px; background: radial-gradient(circle at 20% 20%, #241d4d 0%, #11121a 55%, #0c0d13 100%); overflow-y: auto; }
+    .auth-card { width: 100%; max-width: 440px; background: #1e1f26; border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.55); }
     .hero-landing { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 18px; }
     .hero-logo-wrap { width: 92px; height: 92px; border-radius: 22px; background: #22c55e; border: 3px solid #11121a; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 26px rgba(34,197,94,0.28); margin-bottom: 12px; }
     .hero-title { font-size: 30px; font-weight: 900; letter-spacing: 0.04em; line-height: 1.05; text-transform: uppercase; }
@@ -51,14 +51,6 @@
     .gallery-btn { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-weight: 800; font-size: 12.5px; white-space: nowrap; }
     .gallery-btn:hover { background: var(--brand); color: #fff; }
     .gallery-thumb { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
-    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
-    .brand-icon { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg,#5865f2,#ec4899); display: flex; align-items: center; justify-content: center; font-size: 20px; }
-    .brand h1 { font-size: 22px; font-weight: 800; }
-    .badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: rgba(35,165,90,0.2); color: #4ade80; border: 1px solid rgba(74,222,128,0.35); }
-    .badge.fb { background: rgba(245,158,11,0.2); color: #fbbf24; border-color: rgba(245,158,11,0.4); }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-input); padding: 4px; border-radius: 10px; margin-bottom: 16px; }
-    .tab { padding: 8px; border-radius: 7px; font-weight: 700; color: var(--text-sec); }
-    .tab.active { background: var(--brand); color: #fff; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-sec); margin-bottom: 5px; }
     .field input, .field textarea, .field select { width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; outline: none; }
@@ -68,14 +60,13 @@
     .btn-primary:hover { background: var(--brand-hover); }
     .btn-sec { background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border); }
     .btn-sec:hover { background: var(--bg-hover); }
-    .btn-fb { background: rgba(245,158,11,0.16); color: #fde68a; border: 1px solid rgba(245,158,11,0.4); }
     .btn-danger { background: rgba(242,63,67,0.2); color: #fca5a5; border: 1px solid rgba(242,63,67,0.35); }
     .btn-full { width: 100%; }
     .err { background: rgba(242,63,67,0.16); border: 1px solid rgba(242,63,67,0.4); color: #fca5a5; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; margin-bottom: 10px; }
 
     /* Shell 4 Columns */
-    .shell { width: 100%; height: 100%; display: flex; }
-        .rail { width: 72px; background: #1e1f22; display: flex; flex-direction: column; align-items: center; padding: 12px 0; gap: 8px; overflow-y: auto; flex-shrink: 0; border-right: 1px solid rgba(255,255,255,0.05); }
+    .shell { width: 100%; height: 100dvh; display: flex; position: relative; overflow: hidden; }
+    .rail { width: 72px; background: #1e1f22; display: flex; flex-direction: column; align-items: center; padding: 12px 0; gap: 8px; overflow-y: auto; flex-shrink: 0; border-right: 1px solid rgba(255,255,255,0.05); z-index: 25; }
     .pill { width: 48px; height: 48px; border-radius: 50%; background: #313338; color: var(--text); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; transition: border-radius 0.16s ease, background-color 0.16s ease, transform 0.16s ease; position: relative; overflow: visible; }
     .pill > img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
     .pill:hover { border-radius: 16px; background: var(--brand); color: #fff; }
@@ -83,11 +74,8 @@
     .pill.active::before, .pill:hover::before { content: ""; position: absolute; left: -12px; width: 4px; border-radius: 0 4px 4px 0; background: #fff; transition: height 0.16s ease; }
     .pill.active::before { height: 36px; }
     .pill:hover::before { height: 20px; }
-    .pill.green { color: #23a55a; background: #2b2d31; }
-    .pill.green:hover { background: #23a55a; color: #fff; border-radius: 16px; }
-    .divider { width: 32px; height: 2px; background: rgba(255,255,255,0.08); border-radius: 99px; }
 
-        .sidebar { width: 256px; background: #2b2d31; display: flex; flex-direction: column; border-right: 1px solid var(--border); flex-shrink: 0; }
+    .sidebar { width: 256px; background: #2b2d31; display: flex; flex-direction: column; border-right: 1px solid var(--border); flex-shrink: 0; z-index: 24; }
     .side-header { height: 52px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.28); font-weight: 800; font-size: 15px; box-shadow: 0 1px 0 rgba(0,0,0,0.2); }
     .srv-banner-card { padding: 10px 12px; margin: 4px 2px 10px; border-radius: 8px; background: #1e1f22; border: 1px solid var(--border); }
     .srv-banner-img { width: 100%; height: 68px; border-radius: 6px; object-fit: cover; margin-bottom: 8px; display: block; }
@@ -111,10 +99,12 @@
     .dot.offline { background: var(--offline); }
 
     /* Stage */
-    .stage { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-    .stage-header { height: 52px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); background: rgba(49,51,56,0.95); }
-    .messages { flex: 1; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
-    .msg { position: relative; display: flex; gap: 12px; padding: 6px 8px; border-radius: 8px; }
+    .stage { flex: 1; min-width: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    .stage-header { height: 52px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--border); background: rgba(49,51,56,0.95); flex-shrink: 0; }
+    .drawer-btn { display: none; width: 36px; height: 36px; border-radius: 8px; align-items: center; justify-content: center; font-size: 18px; background: var(--bg-elevated); border: 1px solid var(--border); flex-shrink: 0; }
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.58); z-index: 22; }
+    .messages { flex: 1; overflow-y: auto; padding: 14px 14px; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
+    .msg { position: relative; display: flex; gap: 10px; padding: 6px 8px; border-radius: 8px; }
     .msg:hover { background: rgba(0,0,0,0.16); }
     .msg-actions { position: absolute; top: -10px; right: 10px; display: none; align-items: center; gap: 4px; background: #2b2d31; border: 1px solid var(--border); border-radius: 8px; padding: 3px 5px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); z-index: 10; }
     .msg:hover .msg-actions, .msg:focus-within .msg-actions, .msg.actions-open .msg-actions { display: flex; }
@@ -140,10 +130,9 @@
     .bot-tag { font-size: 9.5px; font-weight: 800; background: var(--brand); color: #fff; padding: 1px 5px; border-radius: 4px; }
     .embed { margin-top: 6px; max-width: 480px; background: #232428; border-left: 4px solid var(--brand); border-radius: 6px; padding: 10px 12px; font-size: 13px; }
 
-    .composer-wrap { padding: 0 18px 16px; }
-    .composer { display: flex; align-items: center; gap: 8px; background: var(--bg-elevated); border-radius: 10px; padding: 8px 12px; }
-    .slash-menu { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); background: #1e1f24; backdrop-filter: none; -webkit-backdrop-filter: none; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 36px rgba(0,0,0,0.55); overflow: hidden; z-index: 40; max-height: 320px; display: flex; flex-direction: column; }
-    .slash-menu, .slash-menu * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .composer-wrap { padding: 0 12px calc(12px + env(safe-area-inset-bottom, 0px)); flex-shrink: 0; }
+    .composer { display: flex; align-items: center; gap: 8px; background: var(--bg-elevated); border-radius: 10px; padding: 8px 10px; }
+    .slash-menu { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); background: #1e1f24; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 36px rgba(0,0,0,0.55); overflow: hidden; z-index: 40; max-height: 320px; display: flex; flex-direction: column; }
     .slash-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: #16171b; border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.04em; }
     .slash-list { overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 2px; }
     .slash-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 9px 10px; border-radius: 8px; text-align: left; transition: background 0.12s; }
@@ -154,18 +143,18 @@
     .slash-args { color: var(--text-muted); font-weight: 600; font-size: 12px; margin-left: 4px; }
     .slash-desc { font-size: 12px; color: var(--text-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .slash-tag { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: rgba(255,255,255,0.08); color: var(--text-sec); flex-shrink: 0; }
-    .composer input { flex: 1; background: transparent; border: none; outline: none; font-size: 14px; }
+    .composer input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; font-size: 14px; }
 
     /* Members */
     .members { width: 220px; background: var(--bg-sidebar); border-left: 1px solid var(--border); padding: 14px 10px; overflow-y: auto; flex-shrink: 0; }
-    .member-row { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 7px; }
+    .member-row { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 7px; cursor: pointer; }
     .member-row:hover { background: rgba(255,255,255,0.05); }
 
     /* Modal & Toast */
     .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-    .modal { width: 100%; max-width: 520px; background: #1e1f26; border: 1px solid var(--border); border-radius: 14px; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    .modal { width: 100%; max-width: 520px; background: #1e1f26; border: 1px solid var(--border); border-radius: 14px; padding: 20px; max-height: 90dvh; overflow-y: auto; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .toasts { position: fixed; top: 14px; right: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 90; }
+    .toasts { position: fixed; top: 14px; right: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 90; pointer-events: none; }
     .mention-notif-bar { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #1e1f26; border: 1px solid rgba(240,178,50,0.65); border-left: 4px solid #f0b232; color: #fde68a; padding: 10px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 700; box-shadow: 0 12px 32px rgba(0,0,0,0.55); z-index: 95; display: flex; align-items: center; gap: 10px; max-width: min(92vw, 460px); }
     .toast { background: #1e1f26; border: 1px solid var(--border); border-left: 4px solid var(--brand); padding: 10px 14px; border-radius: 8px; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
 
@@ -173,23 +162,14 @@
     .pass-wrap input { padding-right: 42px; }
     .pass-toggle { position: absolute; right: 10px; font-size: 16px; line-height: 1; padding: 4px; color: var(--text-sec); border-radius: 6px; }
     .pass-toggle:hover { color: var(--text); background: rgba(255,255,255,0.08); }
-    .friends-list { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
-    .friend-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg-input); border: 1px solid var(--border); }
-    .friend-row-btn { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; text-align: left; }
     .top-profile-btn { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 4px; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--border); max-width: 190px; }
     .top-profile-btn:hover { background: var(--bg-hover); }
-    .top-profile-name { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+    .top-profile-name { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100px; }
     .top-profile-gear { font-size: 13px; color: var(--text-sec); }
-    .user-trigger { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; text-align: left; padding: 4px 6px; border-radius: 8px; }
-    .user-trigger:hover { background: rgba(255,255,255,0.06); }
     .user-bio-preview, .member-bio { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .avatar img, .pill img, .profile-hero-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
-    .pill { overflow: hidden; }
     .msg-author-btn { font-weight: 700; text-align: left; }
     .msg-author-btn:hover { text-decoration: underline; }
-    .member-row { cursor: pointer; }
-    .srv-meta { padding: 10px 12px; margin-bottom: 8px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); }
-    .srv-meta-banner { width: 100%; height: 54px; border-radius: 8px; object-fit: cover; margin-bottom: 6px; display: block; }
     .profile-hero { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 12px; background: var(--bg-input); border: 1px solid var(--border); margin-bottom: 12px; }
     .profile-hero-avatar { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; overflow: hidden; flex-shrink: 0; }
     .cmd-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -198,34 +178,27 @@
     @media (max-width: 900px) {
       .members { display: none; }
     }
-    @media (max-width: 640px) {
-      html, body, #app { font-size: 16px; }
-      .rail { width: 64px; padding: 10px 0; gap: 10px; }
-      .pill { width: 48px; height: 48px; font-size: 21px; }
-      .sidebar { width: 205px; }
-      .side-header, .stage-header { height: 58px; font-size: 16px; }
-      #ch-title { font-size: 16px; }
-      .ch-item { padding: 11px 12px; font-size: 15px; min-height: 44px; }
-      .msg { gap: 12px; padding: 10px 8px; }
-      .msg-author, .msg-author-btn { font-size: 15.5px; }
-      .msg-time { font-size: 12.5px; }
-      .avatar { width: 40px; height: 40px; font-size: 18px; }
-      .top-profile-btn { min-height: 42px; padding: 6px 10px; max-width: 170px; }
-      .top-profile-name { font-size: 14px; }
-      .hero-title { font-size: 34px; }
-      .hero-btn { min-height: 52px; font-size: 15.5px; padding: 14px 16px; }
-      .slash-item { padding: 12px; min-height: 54px; }
-      .slash-cmd { font-size: 15px; }
-      .slash-desc { font-size: 13px; }
-      .msg-actions { display: none; }
-      .msg-inline-btn { padding: 5px 10px; font-size: 12.5px; }
-      .composer-wrap { padding: 0 12px 14px; }
-      .composer button[type="submit"] { min-height: 46px; padding: 10px 18px; font-size: 15px; border-radius: 12px; }
+    @media (max-width: 720px) {
+      html, body, #app { font-size: 15px; }
+      .drawer-btn { display: inline-flex; }
+      .rail { position: fixed; left: 0; top: 0; bottom: 0; width: 68px; transform: translateX(-100%); transition: transform 0.2s ease; }
+      .sidebar { position: fixed; left: 68px; top: 0; bottom: 0; width: min(256px, calc(100vw - 68px)); transform: translateX(calc(-100% - 68px)); transition: transform 0.2s ease; }
+      .shell.drawer-open .rail { transform: translateX(0); }
+      .shell.drawer-open .sidebar { transform: translateX(0); }
+      .shell.drawer-open .drawer-backdrop { display: block; }
+      .stage-header { height: 56px; padding: 0 10px; }
+      #ch-title { font-size: 15.5px; white-space: nowrap; }
+      #ch-topic { display: none; }
+      .top-profile-btn { max-width: 145px; min-height: 40px; }
+      .msg { gap: 10px; padding: 8px 6px; }
+      .avatar { width: 38px; height: 38px; font-size: 17px; }
+      .msg-actions { display: none !important; }
+      .composer button[type="submit"] { min-height: 42px; padding: 8px 14px; font-size: 14px; border-radius: 10px; }
     }
     .mention-pill { display: inline-block; padding: 1px 6px; border-radius: 5px; background: rgba(88,101,242,0.28); color: #c9d2ff; font-weight: 700; cursor: pointer; border: none; font-family: inherit; font-size: inherit; line-height: inherit; transition: background 0.12s; }
     .mention-pill:hover { background: rgba(88,101,242,0.5); text-decoration: underline; }
     .mention-pill.me { background: rgba(240,178,50,0.24); color: #fde68a; }
-    .typing-bar { min-height: 22px; padding: 0 18px 6px; font-size: 12.5px; color: var(--text-sec); display: flex; align-items: center; gap: 6px; }
+    .typing-bar { min-height: 20px; padding: 0 14px 4px; font-size: 12px; color: var(--text-sec); display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .typing-dots span { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--text-sec); margin-right: 2px; animation: tbounce 1.1s infinite; }
     .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
     .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
@@ -234,7 +207,7 @@
     .mention-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; text-align: left; }
     .mention-item:hover, .mention-item.active { background: rgba(88,101,242,0.28); }
 
-    /* Image Cropper / Resizer */
+    /* Image Cropper */
     .crop-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 120; }
     .crop-modal { width: 100%; max-width: 380px; background: #1e1f26; border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.65); }
     .crop-preview-wrap { display: flex; justify-content: center; margin: 14px 0; }
@@ -265,10 +238,6 @@
             <button type="button" id="hero-login-btn" class="hero-btn hero-btn-login">Iniciar Sesión</button>
           </div>
         </div>
-        <div class="tabs hidden">
-          <button class="tab active" data-tab="login">Iniciar Sesión</button>
-          <button class="tab" data-tab="register">Crear Cuenta</button>
-        </div>
         <form id="auth-form" class="hidden">
           <div class="auth-view-head">
             <button type="button" id="auth-back-btn" class="auth-back-btn">← Volver</button>
@@ -297,14 +266,10 @@
               </div>
               <input id="reg-img-file" type="file" accept="image/*" class="hidden" />
             </div>
-
-
           </div>
           <div id="auth-err" class="err hidden"></div>
           <button type="submit" id="auth-submit" class="btn btn-primary btn-full">Iniciar Sesión</button>
         </form>
-        <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
-          </div>
         <p style="margin-top:12px;font-size:12px;color:var(--text-muted);text-align:center">
           Tu cuenta y sesión se guardan automáticamente: si vuelves a entrar, entras directo.
         </p>
@@ -312,6 +277,7 @@
     </div>
 
     <div id="main-app" class="shell hidden">
+      <div id="drawer-backdrop" class="drawer-backdrop"></div>
       <nav class="rail">
         <div id="server-list" style="display:flex;flex-direction:column;gap:8px;align-items:center"></div>
       </nav>
@@ -325,11 +291,12 @@
       </aside>
       <main class="stage">
         <header class="stage-header">
-          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0">
+            <button type="button" id="drawer-toggle-btn" class="drawer-btn" aria-label="Abrir canales">☰</button>
             <strong id="ch-title"># general</strong>
             <span id="ch-topic" style="color:var(--text-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
           </div>
-          <div style="display:flex;align-items:center;gap:8px">
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
             <div id="top-profile-slot"></div>
           </div>
         </header>
@@ -356,8 +323,8 @@
       'use strict';
       const VERSION_INFO = {
         major: 7,
-        minor: 1,
-        label: '7.1',
+        minor: 2,
+        label: '7.2',
         rule: '7.1 -> 7.2 -> ... -> 7.10 (x10) -> 8.0',
         nextVersion(currentMajor, currentMinor, tenCountAtMinor10 = 0) {
           if (currentMinor < 10) return `${currentMajor}.${currentMinor + 1}`;
@@ -371,29 +338,23 @@
       const SESSION_KEY = 'supercord_session_v1';
       let regAvatarData = '';
 
-      function readImageFile(file, maxSize = 240) {
-        return new Promise((resolve, reject) => {
-          if (!file) return resolve('');
-          const reader = new FileReader();
-          reader.onload = () => {
-            const img = new Image();
-            img.onload = () => {
-              const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
-              const canvas = document.createElement('canvas');
-              canvas.width = Math.max(1, Math.round(img.width * scale));
-              canvas.height = Math.max(1, Math.round(img.height * scale));
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              resolve(canvas.toDataURL('image/jpeg', 0.82));
-            };
-            img.onerror = reject;
-            img.src = reader.result;
-          };
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
+      function setDrawerOpen(open) {
+        const shell = document.querySelector('#main-app.shell');
+        if (!shell) return;
+        shell.classList.toggle('drawer-open', !!open);
       }
 
+      function friendlyAuthError(err, mode) {
+        const code = err && err.code ? String(err.code) : '';
+        if (code === 'auth/email-already-in-use') return 'Ese nombre de usuario ya está registrado.';
+        if (code === 'auth/weak-password') return 'La contraseña debe tener al menos 6 caracteres.';
+        if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+          return 'Nombre o contraseña incorrectos.';
+        }
+        return mode === 'register'
+          ? 'No se pudo crear la cuenta. Intenta con otro nombre.'
+          : 'No se pudo iniciar sesión. Revisa tus datos.';
+      }
 
       function openImageCropper(file) {
         return new Promise((resolve) => {
@@ -436,7 +397,6 @@
               let zoom = 1;
               let offsetX = 0;
               let offsetY = 0;
-              let dragging = false;
               let lastX = 0;
               let lastY = 0;
 
@@ -456,9 +416,7 @@
                 ctx.fillRect(0, 0, size, size);
                 const drawW = img.width * baseScale * zoom;
                 const drawH = img.height * baseScale * zoom;
-                const x = (size - drawW) / 2 + offsetX;
-                const y = (size - drawH) / 2 + offsetY;
-                ctx.drawImage(img, x, y, drawW, drawH);
+                ctx.drawImage(img, (size - drawW) / 2 + offsetX, (size - drawH) / 2 + offsetY, drawW, drawH);
               }
 
               draw();
@@ -469,28 +427,19 @@
                 draw();
               };
 
-              const startDrag = (clientX, clientY) => {
-                dragging = true;
-                lastX = clientX;
-                lastY = clientY;
-              };
-              const moveDrag = (clientX, clientY) => {
-                if (!dragging) return;
-                offsetX += (clientX - lastX);
-                offsetY += (clientY - lastY);
-                lastX = clientX;
-                lastY = clientY;
-                draw();
-              };
-              const endDrag = () => { dragging = false; };
-
               canvas.addEventListener('pointerdown', (ev) => {
                 canvas.setPointerCapture(ev.pointerId);
-                startDrag(ev.clientX, ev.clientY);
+                lastX = ev.clientX;
+                lastY = ev.clientY;
               });
-              canvas.addEventListener('pointermove', (ev) => moveDrag(ev.clientX, ev.clientY));
-              canvas.addEventListener('pointerup', endDrag);
-              canvas.addEventListener('pointercancel', endDrag);
+              canvas.addEventListener('pointermove', (ev) => {
+                if (!ev.buttons && ev.pointerType === 'mouse') return;
+                offsetX += (ev.clientX - lastX);
+                offsetY += (ev.clientY - lastY);
+                lastX = ev.clientX;
+                lastY = ev.clientY;
+                draw();
+              });
 
               const cleanup = (result) => {
                 overlay.remove();
@@ -518,25 +467,6 @@
         return esc((u && u.avatarEmoji) || '🎧');
       }
 
-      const RULES_TEXT = `rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /vibechat_users/{userId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == userId;
-    }
-    match /vibechat_servers/{serverId} {
-      allow read, write: if request.auth != null;
-    }
-    match /vibechat_messages/{msgId} {
-      allow read, write: if request.auth != null;
-    }
-    match /vibechat_typing/{typingId} {
-      allow read, write: if request.auth != null;
-    }
-  }
-}`;
-
       let fbMod = null, fbApp = null, fbAuth = null, fbDb = null, unsubs = [];
       let authMode = 'login';
       let state = {
@@ -548,7 +478,8 @@ service cloud.firestore {
         activeChannelId: null,
         typingMap: {},
         editingMessageId: null,
-        openMsgMenuId: null
+        openMsgMenuId: null,
+        _deletedMsgIds: new Set()
       };
 
       const $ = (id) => document.getElementById(id);
@@ -561,7 +492,6 @@ service cloud.firestore {
         setTimeout(() => el.remove(), 2600);
       };
 
-      // Convierte el nombre de usuario en un correo interno válido para Firebase Auth
       const nameToEmail = (name) => {
         const slug = name.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '') || 'usuario';
         return `${slug}@supercord.app`;
@@ -598,7 +528,7 @@ service cloud.firestore {
 
       async function loadFb() {
         const cfg = getFbConfig();
-        if (!cfg) throw new Error('Firebase no configurado');
+        if (!cfg) throw new Error('Conexión no disponible');
         if (!fbMod) {
           const [appM, authM, fsM] = await Promise.all([
             import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
@@ -644,7 +574,7 @@ service cloud.firestore {
             }
           ],
           messages: [
-            { id: 'm1', channelId: 'ch-gen', authorId: 'u-sofia', content: '¡¡Bienvenido a SuperCord! Tu cuenta se guarda automáticamente al entrar.', createdAt: now - 120000 }
+            { id: 'm1', channelId: 'ch-gen', authorId: 'u-sofia', content: '¡Bienvenido a SuperCord! Tu cuenta se guarda automáticamente al entrar.', createdAt: now - 120000 }
           ]
         };
         localStorage.setItem(LOCAL_KEY, JSON.stringify(data));
@@ -668,6 +598,11 @@ service cloud.firestore {
         localStorage.removeItem(SESSION_KEY);
       };
 
+      const DEFAULT_CHANNELS = [
+        { id: 'ch-general', name: 'general', type: 'text', topic: 'Chat principal con bots (/help, /dado 20, /trivia)' },
+        { id: 'ch-bots', name: 'comandos-bots', type: 'text', topic: 'Prueba los bots aquí' }
+      ];
+
       async function ensureDefaultFbServer(M) {
         const ref = M.doc(fbDb, 'vibechat_servers', 'srv-supercord');
         const snap = await M.getDoc(ref);
@@ -675,7 +610,7 @@ service cloud.firestore {
           await M.setDoc(ref, {
             id: 'srv-supercord',
             name: 'Comunidad SuperCord',
-            description: 'Servidor principal de SuperCord en vivo en Firebase.',
+            description: 'Servidor principal de SuperCord en vivo.',
             iconEmoji: '⚡',
             iconColor: '#5865f2',
             iconImage: '',
@@ -710,7 +645,7 @@ service cloud.firestore {
           state.servers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           if (!state.activeServerId && state.servers.length) {
             state.activeServerId = state.servers[0]?.id || null;
-            state.activeChannelId = state.servers[0].channels[0]?.id || null;
+            state.activeChannelId = state.servers[0].channels?.[0]?.id || null;
           }
           render();
         }));
@@ -731,9 +666,8 @@ service cloud.firestore {
           }
           initialMsgLoad = false;
           renderMessages();
-        }, (err) => {
-          console.error('Error escuchando mensajes:', err);
-          toast('Sin permiso para leer mensajes en Firestore.');
+        }, () => {
+          toast('No se pudieron sincronizar los mensajes en este momento.');
         }));
 
         unsubs.push(M.onSnapshot(M.collection(fbDb, 'vibechat_typing'), (snap) => {
@@ -745,12 +679,7 @@ service cloud.firestore {
         }, () => {}));
       }
 
-      function updateBadge() {}
-function getActiveServer() { return state.servers.find((s) => s.id === state.activeServerId) || state.servers[0] || null; }
-      const DEFAULT_CHANNELS = [
-        { id: 'ch-general', name: 'general', type: 'text', topic: 'Chat principal con bots (/help, /dado 20, /trivia)' },
-        { id: 'ch-bots', name: 'comandos-bots', type: 'text', topic: 'Prueba los bots aquí' }
-      ];
+      function getActiveServer() { return state.servers.find((s) => s.id === state.activeServerId) || state.servers[0] || null; }
       function ensureServerChannels(srv) {
         if (!srv) return [];
         if (!Array.isArray(srv.channels) || srv.channels.length === 0) {
@@ -772,7 +701,6 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
       function isServerOwner(srv, userId = state.me?.id) {
         return !!(srv && userId && srv.ownerId === userId);
       }
-
       function isServerAdmin(srv, userId = state.me?.id) {
         if (!srv || !userId) return false;
         if (srv.ownerId === userId) return true;
@@ -785,9 +713,9 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
           try {
             const M = await loadFb();
             await M.setDoc(M.doc(fbDb, 'vibechat_servers', srv.id), patch, { merge: true });
-          } catch (err) {
+          } catch {
             saveLocal();
-            toast('Error guardando servidor en Firestore: ' + (err.code || err.message));
+            toast('No se pudo guardar el cambio del servidor.');
           }
         } else {
           saveLocal();
@@ -809,7 +737,7 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         state.activeChannelId = newCh.id;
         await persistServerUpdate(srv, { channels });
         render();
-        toast(`Canal #${clean} creado ✅`);
+        toast(`Canal #${clean} creado`);
       }
 
       async function deleteChannelInServer(channelId) {
@@ -821,14 +749,12 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
           state.activeChannelId = fallback[0].id;
           await persistServerUpdate(srv, { channels: fallback });
           render();
-          return toast('Canal restaurado automáticamente para que el chat no quede vacío.');
+          return toast('Canal restaurado automáticamente.');
         }
-        if (state.activeChannelId === channelId) {
-          state.activeChannelId = channels[0].id;
-        }
+        if (state.activeChannelId === channelId) state.activeChannelId = channels[0].id;
         await persistServerUpdate(srv, { channels });
         render();
-        toast('Canal eliminado 🗑️');
+        toast('Canal eliminado');
       }
 
       async function toggleAdminRole(userId) {
@@ -840,7 +766,7 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         const nextAdmins = exists ? current.filter((id) => id !== userId) : [...current, userId];
         await persistServerUpdate(srv, { adminIds: nextAdmins });
         render();
-        toast(exists ? 'Rol de Admin retirado.' : 'Usuario ascendido a Admin 🛡️');
+        toast(exists ? 'Rol de Admin retirado.' : 'Usuario ascendido a Admin');
       }
 
       async function deleteUserAccountByAdmin(targetId) {
@@ -849,33 +775,21 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         if (!targetId || targetId === 'bot-vibe' || u.isBot) return;
         if (!isServerAdmin(srv)) return toast('Solo un Admin o Dueño puede borrar cuentas.');
         if (srv && isServerOwner(srv, targetId)) return toast('No puedes borrar la cuenta de un Dueño.');
-        if (targetId === state.me?.id) return toast('Usa "Borrar cuenta" en Mi cuenta para tu propia cuenta.');
-
+        if (targetId === state.me?.id) return toast('Usa "Borrar cuenta" en Mi cuenta.');
         try {
           if (getBackendMode() === 'firebase') {
             const M = await loadFb();
             await M.deleteDoc(M.doc(fbDb, 'vibechat_users', targetId));
-            for (const s of state.servers) {
-              const nextMembers = (s.memberIds || []).filter((id) => id !== targetId);
-              const nextAdmins = (s.adminIds || []).filter((id) => id !== targetId);
-              if (nextMembers.length !== (s.memberIds || []).length || nextAdmins.length !== (s.adminIds || []).length) {
-                await M.setDoc(M.doc(fbDb, 'vibechat_servers', s.id), { memberIds: nextMembers, adminIds: nextAdmins }, { merge: true });
-              }
-            }
           } else {
             state.users = state.users.filter((usr) => usr.id !== targetId);
             state.messages = state.messages.filter((m) => m.authorId !== targetId);
-            state.servers.forEach((s) => {
-              s.memberIds = (s.memberIds || []).filter((id) => id !== targetId);
-              s.adminIds = (s.adminIds || []).filter((id) => id !== targetId);
-            });
             saveLocal();
           }
           $('modal-overlay').classList.add('hidden');
           render();
-          toast(`Cuenta de ${u.username} eliminada 🗑️`);
-        } catch (err) {
-          toast('No se pudo borrar la cuenta: ' + (err.code || err.message));
+          toast(`Cuenta de ${u.username} eliminada`);
+        } catch {
+          toast('No se pudo borrar la cuenta.');
         }
       }
 
@@ -883,11 +797,8 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         if (!state.me) return;
         const meIdx = state.users.findIndex((u) => u.id === state.me.id);
         if (meIdx >= 0) {
-          if (state.me.avatarImage && !state.users[meIdx].avatarImage) {
-            state.users[meIdx].avatarImage = state.me.avatarImage;
-          } else if (state.users[meIdx].avatarImage && !state.me.avatarImage) {
-            state.me.avatarImage = state.users[meIdx].avatarImage;
-          }
+          if (state.me.avatarImage && !state.users[meIdx].avatarImage) state.users[meIdx].avatarImage = state.me.avatarImage;
+          else if (state.users[meIdx].avatarImage && !state.me.avatarImage) state.me.avatarImage = state.users[meIdx].avatarImage;
         }
         $('auth-screen').classList.add('hidden');
         $('main-app').classList.remove('hidden');
@@ -896,7 +807,6 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         if (srv) state.activeServerId = srv.id;
         if (ch) state.activeChannelId = ch.id;
 
-        // Rail
         $('server-list').innerHTML = state.servers.map((s) => `
           <button class="pill ${srv && s.id === srv.id ? 'active' : ''}" data-srv="${esc(s.id)}" title="${esc(s.name)}" style="background:${srv && s.id === srv.id ? esc(s.iconColor || '#5865f2') : ''}">
             ${s.iconImage ? `<img src="${esc(s.iconImage)}" alt="${esc(s.name)}" />` : esc(s.iconEmoji || '🚀')}
@@ -905,12 +815,12 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         $('server-list').querySelectorAll('[data-srv]').forEach((b) => b.onclick = () => {
           state.activeServerId = b.dataset.srv;
           const ns = getActiveServer();
-          state.activeChannelId = ns?.channels.find((c) => c.type !== 'voice')?.id || ns?.channels[0]?.id || null;
+          state.activeChannelId = ns?.channels?.find((c) => c.type !== 'voice')?.id || ns?.channels?.[0]?.id || null;
+          setDrawerOpen(false);
           render();
         });
 
-        // Sidebar
-        $('srv-title').textContent = srv ? srv.name : 'VibeChat';
+        $('srv-title').textContent = srv ? srv.name : 'SuperCord';
         if ($('srv-icon-btn')) {
           const canEditIcon = !!(srv && isServerOwner(srv));
           $('srv-icon-btn').classList.toggle('hidden', !canEditIcon);
@@ -928,7 +838,6 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
             <div class="cat-title">
               <span>Canales de Texto</span>
               <span style="display:inline-flex;align-items:center;gap:4px">
-                ${isServerAdmin(srv) ? '<button type="button" id="restore-ch-btn" class="cat-add-btn" title="Restaurar canales por defecto">↺</button>' : ''}
                 ${isServerAdmin(srv) ? '<button type="button" id="add-ch-btn" class="cat-add-btn" title="Crear canal">+</button>' : ''}
               </span>
             </div>
@@ -939,34 +848,17 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
               </div>
             `).join('')}
           `;
-          $('channels-scroll').querySelectorAll('[data-ch]').forEach((b) => b.onclick = () => { state.activeChannelId = b.dataset.ch; render(); });
-          if ($('add-ch-btn')) $('add-ch-btn').onclick = openCreateChannelModal;
-          if ($('restore-ch-btn')) $('restore-ch-btn').onclick = async () => {
-            const existingIds = new Set((srv.channels || []).map((c) => c.id));
-            const missing = DEFAULT_CHANNELS.filter((c) => !existingIds.has(c.id));
-            const nextChannels = missing.length ? [...(srv.channels || []), ...missing] : DEFAULT_CHANNELS.map((c) => ({ ...c }));
-            state.activeChannelId = nextChannels[0].id;
-            await persistServerUpdate(srv, { channels: nextChannels });
-            if (getBackendMode() === 'firebase') {
-              try {
-                const M = await loadFb();
-                await M.setDoc(M.doc(fbDb, 'vibechat_servers', srv.id), { channels: nextChannels }, { merge: true });
-              } catch (err) {
-                toast('Error sincronizando canales en Firebase: ' + (err.code || err.message));
-              }
-            }
+          $('channels-scroll').querySelectorAll('[data-ch]').forEach((b) => b.onclick = () => {
+            state.activeChannelId = b.dataset.ch;
+            setDrawerOpen(false);
             render();
-            toast('Canales restaurados en Firebase ✅');
-          };
+          });
+          if ($('add-ch-btn')) $('add-ch-btn').onclick = openCreateChannelModal;
           $('channels-scroll').querySelectorAll('[data-del-ch]').forEach((b) => {
-            b.onclick = (ev) => {
-              ev.stopPropagation();
-              deleteChannelInServer(b.dataset.delCh);
-            };
+            b.onclick = (ev) => { ev.stopPropagation(); deleteChannelInServer(b.dataset.delCh); };
           });
         }
 
-        // Top-right Discord-style profile button
         $('top-profile-slot').innerHTML = `
           <button id="profile-btn" class="top-profile-btn" title="Mi cuenta, foto y descripción">
             <div class="avatar" style="width:26px;height:26px;font-size:13px;background:${esc(state.me.avatarColor || '#5865f2')}">${renderAvatarHtml(state.me)}<span class="dot online" style="width:8px;height:8px"></span></div>
@@ -976,24 +868,19 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         `;
         $('profile-btn').onclick = openProfileModal;
 
-        // Clean bottom bar with just Logout
-        $('user-panel').innerHTML = `
-          <button id="logout-btn" class="btn btn-sec btn-full" style="padding:6px 10px;font-size:12px" title="Cerrar sesión">Cerrar Sesión</button>
-        `;
+        $('user-panel').innerHTML = `<button id="logout-btn" class="btn btn-sec btn-full" style="padding:6px 10px;font-size:12px">Cerrar Sesión</button>`;
         $('logout-btn').onclick = handleLogout;
 
-        // Header
         $('ch-title').textContent = ch ? `# ${ch.name}` : 'Sin canal';
         $('ch-topic').textContent = ch?.topic || '';
         $('msg-input').placeholder = ch ? `Enviar mensaje a #${ch.name} (prueba /help, /dado 20, /trivia)` : 'Crea un canal para chatear';
 
-        // Members
         const mIds = srv ? Array.from(new Set([...(srv.memberIds || []), 'bot-vibe'])) : [];
         $('members-panel').innerHTML = `
           <div class="cat-title"><span>Miembros — ${mIds.length}</span></div>
           ${mIds.map((id) => {
             const u = findUser(id);
-            return `<div class="member-row" data-user-card="${esc(u.id)}" title="Ver perfil de ${esc(u.username)}">
+            return `<div class="member-row" data-user-card="${esc(u.id)}">
               <div class="avatar" style="width:30px;height:30px;font-size:14px;background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}<span class="dot ${u.status === 'offline' ? 'offline' : 'online'}"></span></div>
               <div style="min-width:0">
                 <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
@@ -1006,19 +893,14 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
             </div>`;
           }).join('')}
         `;
-
-        $('members-panel').querySelectorAll('[data-user-card]').forEach((el) => {
-          el.onclick = () => openUserCardModal(el.dataset.userCard);
-        });
+        $('members-panel').querySelectorAll('[data-user-card]').forEach((el) => { el.onclick = () => openUserCardModal(el.dataset.userCard); });
         renderMessages();
       }
 
       async function saveEditedMessage(msgId, newContent) {
         const trimmed = (newContent || '').trim();
         state.editingMessageId = null;
-        if (!trimmed) {
-          return deleteMessageById(msgId);
-        }
+        if (!trimmed) return deleteMessageById(msgId);
         const target = state.messages.find((m) => m.id === msgId);
         if (!target) return renderMessages();
         target.content = trimmed;
@@ -1027,21 +909,12 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         if (getBackendMode() === 'firebase') {
           try {
             const M = await loadFb();
-            await M.setDoc(M.doc(fbDb, 'vibechat_messages', msgId), {
-              content: trimmed,
-              editedAt: target.editedAt
-            }, { merge: true });
-          } catch (err) {
-            saveLocal();
-            toast('No se pudo editar en Firestore (' + (err.code || err.message) + ').');
-          }
-        } else {
-          saveLocal();
-        }
+            await M.setDoc(M.doc(fbDb, 'vibechat_messages', msgId), { content: trimmed, editedAt: target.editedAt }, { merge: true });
+          } catch { saveLocal(); toast('No se pudo editar el mensaje.'); }
+        } else { saveLocal(); }
       }
 
       async function deleteMessageById(msgId) {
-        if (!state._deletedMsgIds) state._deletedMsgIds = new Set();
         state._deletedMsgIds.add(msgId);
         if (state.editingMessageId === msgId) state.editingMessageId = null;
         state.messages = state.messages.filter((m) => m.id !== msgId);
@@ -1050,23 +923,17 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
           try {
             const M = await loadFb();
             await M.deleteDoc(M.doc(fbDb, 'vibechat_messages', msgId));
-          } catch (err) {
-            saveLocal();
-            toast('No se pudo borrar en Firestore (' + (err.code || err.message) + ').');
-          }
-        } else {
-          saveLocal();
-        }
+          } catch { saveLocal(); toast('No se pudo borrar el mensaje.'); }
+        } else { saveLocal(); }
       }
 
       function renderMessages() {
         const ch = getActiveChannel();
         if (!ch) return;
         const srv = getActiveServer();
-        const isOwner = !!(srv && state.me && srv.ownerId === state.me.id);
         const list = state.messages.filter((m) => m.channelId === ch.id);
         const prevScroll = $('messages-list').scrollTop;
-        const wasNearBottom = ($('messages-list').scrollHeight - $('messages-list').clientHeight - prevScroll) < 120;
+        const wasNearBottom = ($('messages-list').scrollHeight - $('messages-list').clientHeight - prevScroll) < 140;
 
         $('messages-list').innerHTML = list.map((m) => {
           const u = findUser(m.authorId);
@@ -1074,27 +941,8 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
           const canEdit = !!(state.me && m.authorId === state.me.id && !m.isBot);
           const canDelete = !!(state.me && (m.authorId === state.me.id || isServerAdmin(srv)));
           const isEditing = state.editingMessageId === m.id;
-          const editedTag = m.editedAt ? `<span class="msg-edited" title="Editado">(editado)</span>` : '';
-
-          const actionsHtml = (canEdit || canDelete) ? `
-            <div class="msg-actions">
-              ${canEdit ? `<button type="button" class="msg-act-btn" data-edit-msg="${esc(m.id)}" title="Editar mensaje">✏️ Editar</button>` : ''}
-              ${canDelete ? `<button type="button" class="msg-act-btn danger" data-del-msg="${esc(m.id)}" title="Eliminar mensaje">🗑️ Borrar</button>` : ''}
-            </div>
-          ` : '';
-
+          const editedTag = m.editedAt ? `<span class="msg-edited">(editado)</span>` : '';
           const isMenuOpen = state.openMsgMenuId === m.id;
-          const inlineBarHtml = (!isEditing && (canEdit || canDelete)) ? `
-            <div class="msg-more-wrap">
-              <button type="button" class="msg-more-btn" data-more-msg="${esc(m.id)}" aria-expanded="${isMenuOpen ? 'true' : 'false'}" title="Opciones del mensaje">⋯</button>
-              ${isMenuOpen ? `
-                <div class="msg-popover" role="menu">
-                  ${canEdit ? `<button type="button" class="msg-popover-item" data-edit-msg="${esc(m.id)}">✏️ Editar mensaje</button>` : ''}
-                  ${canDelete ? `<button type="button" class="msg-popover-item danger" data-del-msg="${esc(m.id)}">🗑️ Borrar mensaje</button>` : ''}
-                </div>
-              ` : ''}
-            </div>
-          ` : '';
 
           const bodyHtml = isEditing
             ? `<div class="msg-edit-box">
@@ -1104,11 +952,17 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
                   <span><button type="button" data-edit-cancel="${esc(m.id)}">Cancelar</button> · <button type="button" data-edit-save="${esc(m.id)}">Guardar</button></span>
                 </div>
               </div>`
-            : `${m.content ? `<div>${formatMentionsHtml(m.content)}${editedTag}</div>` : ''}${inlineBarHtml}`;
+            : `${m.content ? `<div>${formatMentionsHtml(m.content)}${editedTag}</div>` : ''}${(!isEditing && (canEdit || canDelete)) ? `
+              <div class="msg-more-wrap">
+                <button type="button" class="msg-more-btn" data-more-msg="${esc(m.id)}" aria-expanded="${isMenuOpen ? 'true' : 'false'}">⋯</button>
+                ${isMenuOpen ? `<div class="msg-popover" role="menu">
+                  ${canEdit ? `<button type="button" class="msg-popover-item" data-edit-msg="${esc(m.id)}">✏️ Editar mensaje</button>` : ''}
+                  ${canDelete ? `<button type="button" class="msg-popover-item danger" data-del-msg="${esc(m.id)}">🗑️ Borrar mensaje</button>` : ''}
+                </div>` : ''}
+              </div>` : ''}`;
 
           return `<div class="msg" data-msg-id="${esc(m.id)}">
-            ${actionsHtml}
-            <button type="button" class="avatar" data-user-card="${esc(u.id)}" style="background:${esc(u.avatarColor || '#5865f2')}" title="Ver perfil de ${esc(u.username)}">${renderAvatarHtml(u)}</button>
+            <button type="button" class="avatar" data-user-card="${esc(u.id)}" style="background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}</button>
             <div style="flex:1;min-width:0">
               <div class="msg-head">
                 <button type="button" class="msg-author-btn" data-user-card="${esc(u.id)}">${esc(u.username)}</button>
@@ -1121,31 +975,15 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
           </div>`;
         }).join('') || '<div style="color:var(--text-muted);padding:12px">Aún no hay mensajes. ¡Escribe el primero o usa <code>/help</code>!</div>';
 
-        $('messages-list').querySelectorAll('[data-user-card]').forEach((el) => {
-          el.onclick = () => openUserCardModal(el.dataset.userCard);
-        });
+        $('messages-list').querySelectorAll('[data-user-card]').forEach((el) => { el.onclick = () => openUserCardModal(el.dataset.userCard); });
         $('messages-list').querySelectorAll('[data-more-msg]').forEach((btn) => {
-          btn.onclick = (ev) => {
-            ev.stopPropagation();
-            const id = btn.dataset.moreMsg;
-            state.openMsgMenuId = state.openMsgMenuId === id ? null : id;
-            renderMessages();
-          };
+          btn.onclick = (ev) => { ev.stopPropagation(); state.openMsgMenuId = state.openMsgMenuId === btn.dataset.moreMsg ? null : btn.dataset.moreMsg; renderMessages(); };
         });
         $('messages-list').querySelectorAll('[data-edit-msg]').forEach((btn) => {
-          btn.onclick = () => {
-            state.openMsgMenuId = null;
-            state.editingMessageId = btn.dataset.editMsg;
-            renderMessages();
-            const inp = $('messages-list').querySelector(`[data-edit-input="${CSS.escape(btn.dataset.editMsg)}"]`);
-            if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
-          };
+          btn.onclick = () => { state.openMsgMenuId = null; state.editingMessageId = btn.dataset.editMsg; renderMessages(); };
         });
         $('messages-list').querySelectorAll('[data-del-msg]').forEach((btn) => {
-          btn.onclick = () => {
-            state.openMsgMenuId = null;
-            deleteMessageById(btn.dataset.delMsg);
-          };
+          btn.onclick = () => { state.openMsgMenuId = null; deleteMessageById(btn.dataset.delMsg); };
         });
         $('messages-list').querySelectorAll('[data-edit-cancel]').forEach((btn) => {
           btn.onclick = () => { state.editingMessageId = null; renderMessages(); };
@@ -1159,14 +997,8 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         });
         $('messages-list').querySelectorAll('[data-edit-input]').forEach((inp) => {
           inp.onkeydown = (e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              saveEditedMessage(inp.dataset.editInput, inp.value);
-            } else if (e.key === 'Escape') {
-              e.preventDefault();
-              state.editingMessageId = null;
-              renderMessages();
-            }
+            if (e.key === 'Enter') { e.preventDefault(); saveEditedMessage(inp.dataset.editInput, inp.value); }
+            else if (e.key === 'Escape') { e.preventDefault(); state.editingMessageId = null; renderMessages(); }
           };
         });
         if (wasNearBottom || state.editingMessageId === null) {
@@ -1176,7 +1008,7 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
 
       async function sendMessage(text) {
         const ch = getActiveChannel();
-        if (!ch || !text.trim()) return;
+        if (!ch || !text.trim() || !state.me) return;
         const msg = {
           id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
           channelId: ch.id,
@@ -1184,10 +1016,9 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
           content: text.trim(),
           createdAt: Date.now()
         };
-        const botReply = text.trim() ? buildBotReply(text.trim(), ch.id) : null;
-
-        if (!state.messages.some((m) => m.id === msg.id)) state.messages.push(msg);
-        if (botReply && !state.messages.some((m) => m.id === botReply.id)) state.messages.push(botReply);
+        const botReply = buildBotReply(text.trim(), ch.id);
+        state.messages.push(msg);
+        if (botReply) state.messages.push(botReply);
         renderMessages();
 
         if (getBackendMode() === 'firebase') {
@@ -1195,14 +1026,11 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
             const M = await loadFb();
             await M.setDoc(M.doc(fbDb, 'vibechat_messages', msg.id), msg);
             if (botReply) await M.setDoc(M.doc(fbDb, 'vibechat_messages', botReply.id), botReply);
-          } catch (err) {
-            console.error('Error enviando mensaje a Firestore:', err);
+          } catch {
             saveLocal();
-            toast('Firestore bloqueó el envío (' + (err.code || err.message) + '). Guardado local.');
+            toast('No se pudo enviar el mensaje en este momento.');
           }
-        } else {
-          saveLocal();
-        }
+        } else { saveLocal(); }
       }
 
       function getGeneralChannelId(srv) {
@@ -1211,37 +1039,25 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         return gen ? gen.id : (chs[0]?.id || 'ch-general');
       }
 
-      function buildWelcomeMessage(channelId, srv) {
-        const srvName = srv?.name || 'SuperCord';
-        return {
-          id: 'w-' + channelId + '-' + Date.now().toString(36),
-          channelId,
-          authorId: 'bot-vibe',
-          isBot: true,
-          content: `¡Bienvenido/a a **${srvName}**, ${state.me?.username || 'usuario'}! 👋`,
-          createdAt: Date.now()
-        };
-      }
-
       async function triggerServerWelcomeIfNeeded(srv) {
         if (!srv || !state.me) return;
         const generalId = getGeneralChannelId(srv);
         const key = `supercord_welcomed_${srv.id}_${state.me.id}`;
         if (localStorage.getItem(key)) return;
         localStorage.setItem(key, '1');
-        const welcomeMsg = buildWelcomeMessage(generalId, srv);
-        if (!state.messages.some((m) => m.id === welcomeMsg.id)) {
-          state.messages.push(welcomeMsg);
-          renderMessages();
-        }
+        const welcomeMsg = {
+          id: 'w-' + generalId + '-' + Date.now().toString(36),
+          channelId: generalId,
+          authorId: 'bot-vibe',
+          isBot: true,
+          content: `¡Bienvenido/a a ${srv.name || 'SuperCord'}, ${state.me.username || 'usuario'}!`,
+          createdAt: Date.now()
+        };
+        state.messages.push(welcomeMsg);
+        renderMessages();
         if (getBackendMode() === 'firebase') {
-          try {
-            const M = await loadFb();
-            await M.setDoc(M.doc(fbDb, 'vibechat_messages', welcomeMsg.id), welcomeMsg);
-          } catch {}
-        } else {
-          saveLocal();
-        }
+          try { const M = await loadFb(); await M.setDoc(M.doc(fbDb, 'vibechat_messages', welcomeMsg.id), welcomeMsg); } catch {}
+        } else { saveLocal(); }
       }
 
       function buildBotReply(text, channelId) {
@@ -1250,32 +1066,19 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         const srv = getActiveServer();
         const now = Date.now() + 1;
         const bid = () => 'b-' + now + '-' + Math.random().toString(36).slice(2, 5);
-
-        if (cmd === '/help') {
-          return {
-            id: bid(), channelId, authorId: 'bot-vibe', isBot: true,
-            content: 'Comandos estilo Discord de CordBot:',
-            embed: {
-              title: '⚡ Centro de Comandos',
-              desc: '/dado 20 · /moneda · /trivia · /chiste · /8ball · /borrar · /hora'
-            },
-            createdAt: now
-          };
-        }
+        if (cmd === '/help') return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: 'Comandos de CordBot:', embed: { title: '⚡ Centro de Comandos', desc: '/dado 20 · /moneda · /trivia · /chiste · /8ball · /borrar · /hora' }, createdAt: now };
         if (cmd === '/8ball') {
           const q = text.trim().slice(parts[0].length).trim() || 'Tu pregunta';
-          const ans = ['Sí, definitivamente.', 'Sin duda.', 'Pregúntame más tarde.', 'No cuentes con ello.', 'Todo apunta a que sí.', 'Difícil de decir ahora.'];
+          const ans = ['Sí, definitivamente.', 'Sin duda.', 'Pregúntame más tarde.', 'No cuentes con ello.', 'Todo apunta a que sí.'];
           return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🎱 Bola 8', desc: `${q} → ${ans[Math.floor(Math.random() * ans.length)]}` }, createdAt: now };
         }
         if (cmd === '/dado') {
           const sides = Math.max(2, parseInt(parts[1], 10) || 20);
           return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: `🎲 Dado (1-${sides})`, desc: `${state.me.username} sacó: ${Math.floor(Math.random() * sides) + 1}` }, createdAt: now };
         }
-        if (cmd === '/moneda') {
-          return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🪙 Moneda', desc: Math.random() > 0.5 ? '¡Cara!' : '¡Cruz!' }, createdAt: now };
-        }
+        if (cmd === '/moneda') return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🪙 Moneda', desc: Math.random() > 0.5 ? '¡Cara!' : '¡Cruz!' }, createdAt: now };
         if (cmd === '/trivia') {
-          const qs = ['¿En qué año se lanzó Discord? Respuesta: 2015.', '¿Qué planeta es conocido como el planeta rojo? Respuesta: Marte.', '¿Cuántos lados tiene un hexágono? Respuesta: 6.'];
+          const qs = ['¿En qué año se lanzó Discord? Respuesta: 2015.', '¿Qué planeta es conocido como el planeta rojo? Respuesta: Marte.'];
           return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🧠 Trivia rápida', desc: qs[Math.floor(Math.random() * qs.length)] }, createdAt: now };
         }
         if (cmd === '/chiste') {
@@ -1283,20 +1086,12 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
           return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '😂 Chiste', desc: jokes[Math.floor(Math.random() * jokes.length)] }, createdAt: now };
         }
         if (cmd === '/borrar') {
-          if (!isServerAdmin(srv)) {
-            return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '⛔ Permiso denegado', desc: 'Solo un Admin o Dueño puede usar /borrar.' }, createdAt: now };
-          }
+          if (!isServerAdmin(srv)) return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '⛔ Permiso denegado', desc: 'Solo un Admin o Dueño puede usar /borrar.' }, createdAt: now };
           const lastUserMsg = [...state.messages].reverse().find((m) => m.channelId === channelId && !m.isBot && m.authorId !== 'bot-vibe');
-          if (lastUserMsg) {
-            state.messages = state.messages.filter((m) => m.id !== lastUserMsg.id);
-            saveLocal();
-            renderMessages();
-          }
+          if (lastUserMsg) deleteMessageById(lastUserMsg.id);
           return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🧹 Mensaje eliminado', desc: 'Se retiró el último mensaje del canal.' }, createdAt: now };
         }
-        if (cmd === '/hora') {
-          return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🕒 Hora actual', desc: new Date().toLocaleTimeString() }, createdAt: now };
-        }
+        if (cmd === '/hora') return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🕒 Hora actual', desc: new Date().toLocaleTimeString() }, createdAt: now };
         return null;
       }
 
@@ -1306,34 +1101,26 @@ function getActiveServer() { return state.servers.find((s) => s.id === state.act
         ov.innerHTML = `<div class="modal">${html}</div>`;
         ov.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => ov.classList.add('hidden'));
       }
-let typingTimer = null;
-      let localTypingUntil = 0;
 
+      let typingTimer = null, lastTypingSent = 0;
       function getMentionCandidates() {
         const srv = getActiveServer();
         const ids = srv ? Array.from(new Set([...(srv.memberIds || []), 'bot-vibe'])) : ['bot-vibe'];
         return ids.map((id) => findUser(id));
       }
-
       function formatMentionsHtml(text) {
-        const candidates = getMentionCandidates();
         const byName = new Map();
-        candidates.forEach((u) => {
-          if (u && u.username) byName.set(u.username.toLowerCase(), u);
-        });
+        getMentionCandidates().forEach((u) => { if (u && u.username) byName.set(u.username.toLowerCase(), u); });
         const meName = (state.me?.username || '').toLowerCase();
         return esc(text).replace(/(^|\s)@([a-zA-Z0-9_.-]+)/g, (match, lead, rawName) => {
           const low = rawName.toLowerCase();
           const target = byName.get(low);
           if (!target && low !== 'todos' && low !== 'everyone') return match;
           const isMe = low === meName || low === 'todos' || low === 'everyone';
-          if (target) {
-            return `${lead}<button type="button" class="mention-pill ${isMe ? 'me' : ''}" data-user-card="${esc(target.id)}" title="Ver perfil de ${esc(target.username)}">@${esc(rawName)}</button>`;
-          }
+          if (target) return `${lead}<button type="button" class="mention-pill ${isMe ? 'me' : ''}" data-user-card="${esc(target.id)}">@${esc(rawName)}</button>`;
           return `${lead}<span class="mention-pill ${isMe ? 'me' : ''}">@${esc(rawName)}</span>`;
         });
       }
-
       function showMentionBanner(text) {
         const existing = document.querySelector('.mention-notif-bar');
         if (existing) existing.remove();
@@ -1343,55 +1130,32 @@ let typingTimer = null;
         document.body.appendChild(el);
         setTimeout(() => { if (el.parentNode) el.remove(); }, 4500);
       }
-
       function checkMentionNotification(msg) {
         if (!msg || !msg.content || !state.me) return;
-        const content = msg.content;
-        const author = findUser(msg.authorId);
-        const authorName = author?.username || 'Alguien';
+        const author = findUser(msg.authorId)?.username || 'Alguien';
         const ch = (getActiveServer()?.channels || []).find((c) => c.id === msg.channelId);
         const chLabel = ch ? `#${ch.name}` : 'el chat';
         const meName = (state.me.username || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const mentionedMe = meName && new RegExp(`(^|\\s)@${meName}(\\b|\\s|$)`, 'i').test(content);
-        const mentionedAll = /(^|\s)@(todos|everyone)(\b|\s|$)/i.test(content);
-        if (mentionedMe) {
-          showMentionBanner(`${authorName} te mencionó en ${chLabel}`);
-        } else if (mentionedAll) {
-          showMentionBanner(`${authorName} mencionó a @todos en ${chLabel}`);
-        }
+        if (meName && new RegExp(`(^|\\s)@${meName}(\\b|\\s|$)`, 'i').test(msg.content)) showMentionBanner(`${author} te mencionó en ${chLabel}`);
+        else if (/(^|\s)@(todos|everyone)(\b|\s|$)/i.test(msg.content)) showMentionBanner(`${author} mencionó a @todos en ${chLabel}`);
       }
-
-      let lastTypingSent = 0;
       async function sendTypingStatus(isTyping) {
         if (!state.me) return;
         const ch = getActiveChannel();
         if (!ch) return;
         const docId = `${ch.id}_${state.me.id}`;
-        const payload = {
-          channelId: ch.id,
-          userId: state.me.id,
-          username: state.me.username,
-          expiresAt: isTyping ? Date.now() + 4000 : 0
-        };
-        if (!state.typingMap) state.typingMap = {};
-        if (isTyping) {
-          state.typingMap[docId] = payload;
-        } else {
-          delete state.typingMap[docId];
-        }
+        const payload = { channelId: ch.id, userId: state.me.id, username: state.me.username, expiresAt: isTyping ? Date.now() + 4000 : 0 };
+        if (isTyping) state.typingMap[docId] = payload;
+        else delete state.typingMap[docId];
         renderTypingBar();
         if (getBackendMode() === 'firebase') {
           try {
             const M = await loadFb();
-            if (isTyping) {
-              await M.setDoc(M.doc(fbDb, 'vibechat_typing', docId), payload);
-            } else {
-              await M.deleteDoc(M.doc(fbDb, 'vibechat_typing', docId));
-            }
+            if (isTyping) await M.setDoc(M.doc(fbDb, 'vibechat_typing', docId), payload);
+            else await M.deleteDoc(M.doc(fbDb, 'vibechat_typing', docId));
           } catch {}
         }
       }
-
       function renderTypingBar() {
         const bar = $('typing-bar');
         if (!bar) return;
@@ -1400,82 +1164,43 @@ let typingTimer = null;
         const others = [];
         if (ch && state.typingMap) {
           Object.values(state.typingMap).forEach((entry) => {
-            if (entry && entry.channelId === ch.id && entry.expiresAt > now && entry.userId !== state.me?.id) {
-              others.push(entry.username || 'Alguien');
-            }
+            if (entry && entry.channelId === ch.id && entry.expiresAt > now && entry.userId !== state.me?.id) others.push(entry.username || 'Alguien');
           });
         }
-        if (others.length === 0) {
-          bar.classList.add('hidden');
-          bar.innerHTML = '';
-          return;
-        }
-        const label = others.length === 1
-          ? `<strong>${esc(others[0])}</strong> está escribiendo...`
-          : `<strong>${esc(others.slice(0, 2).join(', '))}</strong> están escribiendo...`;
+        if (!others.length) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+        const label = others.length === 1 ? `<strong>${esc(others[0])}</strong> está escribiendo...` : `<strong>${esc(others.slice(0, 2).join(', '))}</strong> están escribiendo...`;
         bar.classList.remove('hidden');
         bar.innerHTML = `<span class="typing-dots"><span></span><span></span><span></span></span><span>${label}</span>`;
       }
-
       function triggerLocalTyping() {
         if (!state.me) return;
         const now = Date.now();
-        if (now - lastTypingSent > 1800) {
-          lastTypingSent = now;
-          sendTypingStatus(true);
-        }
+        if (now - lastTypingSent > 1800) { lastTypingSent = now; sendTypingStatus(true); }
         clearTimeout(typingTimer);
-        typingTimer = setTimeout(() => {
-          sendTypingStatus(false);
-        }, 3200);
+        typingTimer = setTimeout(() => sendTypingStatus(false), 3200);
       }
       setInterval(renderTypingBar, 1200);
 
-      let mentionIndex = 0;
-      let mentionFiltered = [];
-
-      function hideMentionMenu() {
-        const menu = $('mention-menu');
-        if (menu) menu.classList.add('hidden');
-      }
-
+      let mentionIndex = 0, mentionFiltered = [];
+      function hideMentionMenu() { const m = $('mention-menu'); if (m) m.classList.add('hidden'); }
       function applyMention(user) {
         const inp = $('msg-input');
         if (!inp || !user) return;
-        const val = inp.value;
-        const atIdx = val.lastIndexOf('@');
+        const atIdx = inp.value.lastIndexOf('@');
         if (atIdx === -1) return;
-        inp.value = val.slice(0, atIdx) + '@' + user.username + ' ';
+        inp.value = inp.value.slice(0, atIdx) + '@' + user.username + ' ';
         hideMentionMenu();
         inp.focus();
       }
-
       function renderMentionMenu() {
-        const inp = $('msg-input');
-        const menu = $('mention-menu');
+        const inp = $('msg-input'), menu = $('mention-menu');
         if (!inp || !menu) return;
-        const val = inp.value;
-        const atIdx = val.lastIndexOf('@');
-        if (atIdx === -1 || val.startsWith('/')) {
-          menu.classList.add('hidden');
-          return;
-        }
-        const beforeAt = val.slice(0, atIdx);
-        if (beforeAt && !/\s$/.test(beforeAt)) {
-          menu.classList.add('hidden');
-          return;
-        }
+        const val = inp.value, atIdx = val.lastIndexOf('@');
+        if (atIdx === -1 || val.startsWith('/')) return menu.classList.add('hidden');
         const query = val.slice(atIdx + 1).toLowerCase();
-        if (/\s/.test(query)) {
-          menu.classList.add('hidden');
-          return;
-        }
+        if (/\s/.test(query)) return menu.classList.add('hidden');
         mentionFiltered = getMentionCandidates().filter((u) => (u.username || '').toLowerCase().includes(query));
-        if (!mentionFiltered.length) {
-          menu.classList.add('hidden');
-          return;
-        }
-        if (mentionIndex >= mentionFiltered.length) mentionIndex = 0;
+        if (!mentionFiltered.length) return menu.classList.add('hidden');
         menu.innerHTML = mentionFiltered.map((u, idx) => `
           <button type="button" class="mention-item ${idx === mentionIndex ? 'active' : ''}" data-m-idx="${idx}">
             <div class="avatar" style="width:26px;height:26px;font-size:13px;background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}</div>
@@ -1484,84 +1209,32 @@ let typingTimer = null;
         `).join('');
         menu.classList.remove('hidden');
         menu.querySelectorAll('[data-m-idx]').forEach((btn) => {
-          btn.onmousedown = (ev) => {
-            ev.preventDefault();
-            applyMention(mentionFiltered[Number(btn.dataset.mIdx)]);
-          };
+          btn.onmousedown = (ev) => { ev.preventDefault(); applyMention(mentionFiltered[Number(btn.dataset.mIdx)]); };
         });
-      }
-
-      function openFirebaseModal() {
-        const cur = getFbConfig();
-        openModal(`
-          <div class="modal-head"><h3>🔥 Conectar Firebase</h3><button data-close>✕</button></div>
-          <form id="f-fb">
-            <div class="field">
-              <label>Pega tu firebaseConfig en formato JSON</label>
-              <textarea id="fb-json" rows="7" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'>${cur ? esc(JSON.stringify(cur, null, 2)) : ''}</textarea>
-            </div>
-            <div class="field">
-              <label>Reglas recomendadas de Firestore</label>
-              <textarea rows="5" readonly>${esc(RULES_TEXT)}</textarea>
-            </div>
-            <div style="display:flex;gap:8px;justify-content:flex-end">
-              ${cur ? '<button type="button" id="fb-off" class="btn btn-danger">Desconectar</button>' : ''}
-              <button type="submit" class="btn btn-primary">Guardar Y Conectar</button>
-            </div>
-          </form>
-        `);
-        const off = $('fb-off');
-        if (off) off.onclick = () => {
-          localStorage.setItem(FB_KEY, JSON.stringify({ disabled: true }));
-          stopListeners();
-          updateBadge();
-          $('modal-overlay').classList.add('hidden');
-          toast('Firebase desconectado.');
-        };
-        $('f-fb').onsubmit = (e) => {
-          e.preventDefault();
-          try {
-            const cfg = JSON.parse($('fb-json').value.trim());
-            if (!cfg.apiKey || !cfg.projectId) throw new Error('Faltan apiKey o projectId');
-            localStorage.setItem(FB_KEY, JSON.stringify(cfg));
-            fbMod = null;
-            updateBadge();
-            $('modal-overlay').classList.add('hidden');
-            toast(`Firebase guardado (${cfg.projectId}). Inicia sesión para sincronizar.`);
-          } catch (err) {
-            toast('JSON inválido: ' + err.message);
-          }
-        };
       }
 
       function openServerIconModal() {
         const srv = getActiveServer();
-        if (!srv) return;
-        if (!isServerOwner(srv)) return toast('Solo el Dueño puede cambiar el emoji del servidor.');
+        if (!srv || !isServerOwner(srv)) return toast('Solo el Dueño puede cambiar el emoji del servidor.');
         const presets = ['⚡', '🎮', '🔥', '🚀', '🌸', '🎧', '👑', '💎', '🦊', '🌙'];
         openModal(`
           <div class="modal-head"><h3>Emoji del servidor</h3><button data-close>✕</button></div>
           <form id="f-srv-icon">
             <div class="field">
               <label>Emoji</label>
-              <input id="srv-emoji-input" value="${esc(srv.iconEmoji || '⚡')}" maxlength="6" placeholder="Ej. 🎮" />
-              <div class="cmd-chips">
-                ${presets.map((em) => `<button type="button" class="cmd-chip" data-preset-emoji="${esc(em)}">${esc(em)}</button>`).join('')}
-              </div>
+              <input id="srv-emoji-input" value="${esc(srv.iconEmoji || '⚡')}" maxlength="6" />
+              <div class="cmd-chips">${presets.map((em) => `<button type="button" class="cmd-chip" data-preset-emoji="${esc(em)}">${esc(em)}</button>`).join('')}</div>
             </div>
             <button type="submit" class="btn btn-primary btn-full">Guardar Emoji</button>
           </form>
         `);
-        $('modal-overlay').querySelectorAll('[data-preset-emoji]').forEach((b) => {
-          b.onclick = () => { $('srv-emoji-input').value = b.dataset.presetEmoji; };
-        });
+        $('modal-overlay').querySelectorAll('[data-preset-emoji]').forEach((b) => { b.onclick = () => { $('srv-emoji-input').value = b.dataset.presetEmoji; }; });
         $('f-srv-icon').onsubmit = async (e) => {
           e.preventDefault();
-          const emoji = ($('srv-emoji-input').value || '').trim() || '⚡';
-          await persistServerUpdate(srv, { iconEmoji: emoji, iconImage: '' });
+          await persistServerUpdate(srv, { iconEmoji: ($('srv-emoji-input').value || '').trim() || '⚡', iconImage: '' });
           $('modal-overlay').classList.add('hidden');
           render();
-          toast('Emoji del servidor actualizado ✅');
+          toast('Emoji del servidor actualizado');
         };
       }
 
@@ -1571,21 +1244,14 @@ let typingTimer = null;
         openModal(`
           <div class="modal-head"><h3>Crear canal de texto</h3><button data-close>✕</button></div>
           <form id="f-create-ch">
-            <div class="field">
-              <label>Nombre del canal</label>
-              <input id="ch-name-input" placeholder="ej. anuncios, clips, torneo" maxlength="28" required />
-            </div>
-            <div class="field">
-              <label>Tema / descripción (opcional)</label>
-              <input id="ch-topic-input" placeholder="¿De qué trata este canal?" maxlength="120" />
-            </div>
+            <div class="field"><label>Nombre del canal</label><input id="ch-name-input" placeholder="ej. anuncios, clips" maxlength="28" required /></div>
+            <div class="field"><label>Tema (opcional)</label><input id="ch-topic-input" placeholder="¿De qué trata?" maxlength="120" /></div>
             <button type="submit" class="btn btn-primary btn-full">Crear Canal</button>
           </form>
         `);
         $('f-create-ch').onsubmit = (e) => {
           e.preventDefault();
-          const name = $('ch-name-input').value;
-          const topic = $('ch-topic-input').value;
+          const name = $('ch-name-input').value, topic = $('ch-topic-input').value;
           $('modal-overlay').classList.add('hidden');
           createChannelInServer(name, topic);
         };
@@ -1598,44 +1264,23 @@ let typingTimer = null;
         const targetIsAdmin = !!(srv && (srv.adminIds || []).includes(u.id));
         const canToggleAdmin = !!(srv && isServerOwner(srv) && !u.isBot && u.id !== srv.ownerId);
         const canDeleteAcc = !!(srv && isServerAdmin(srv) && !u.isBot && !targetIsOwner && u.id !== state.me?.id);
-
         openModal(`
           <div class="modal-head"><h3>Perfil de usuario</h3><button data-close>✕</button></div>
           <div class="profile-hero">
             <div class="profile-hero-avatar" style="background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}</div>
             <div style="min-width:0">
-              <div style="font-size:18px;font-weight:800">
-                ${esc(u.username)}
-                ${u.isBot ? '<span class="bot-tag">BOT</span>' : ''}
-                ${targetIsOwner ? '<span class="owner-tag">DUEÑO</span>' : (targetIsAdmin ? '<span class="admin-tag">ADMIN</span>' : '')}
-              </div>
+              <div style="font-size:18px;font-weight:800">${esc(u.username)} ${u.isBot ? '<span class="bot-tag">BOT</span>' : ''} ${targetIsOwner ? '<span class="owner-tag">DUEÑO</span>' : (targetIsAdmin ? '<span class="admin-tag">ADMIN</span>' : '')}</div>
               <div style="font-size:12px;color:var(--text-muted)">${u.status === 'offline' ? 'Desconectado' : 'En línea'}</div>
             </div>
           </div>
-          <div class="field">
-            <label>Descripción</label>
-            <div style="background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text-sec)">${esc((u.bio || '').trim() || 'Este usuario aún no escribió una descripción.')}</div>
-          </div>
-          ${(canToggleAdmin || canDeleteAcc) ? `
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-              ${canToggleAdmin ? `<button type="button" id="uc-toggle-admin" class="btn btn-sec">${targetIsAdmin ? 'Quitar Admin' : 'Hacer Admin'}</button>` : ''}
-              ${canDeleteAcc ? `<button type="button" id="uc-delete-acc" class="btn btn-danger">Borrar cuenta</button>` : ''}
-            </div>
-          ` : ''}
-          ${u.isBot ? `<div class="cmd-chips">${['/help','/dado 20','/moneda','/trivia','/chiste','/8ball','/hora'].map((c) => `<button type="button" class="cmd-chip" data-cmd="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+          <div class="field"><label>Descripción</label><div style="background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text-sec)">${esc((u.bio || '').trim() || 'Sin descripción.')}</div></div>
+          ${(canToggleAdmin || canDeleteAcc) ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            ${canToggleAdmin ? `<button type="button" id="uc-toggle-admin" class="btn btn-sec">${targetIsAdmin ? 'Quitar Admin' : 'Hacer Admin'}</button>` : ''}
+            ${canDeleteAcc ? `<button type="button" id="uc-delete-acc" class="btn btn-danger">Borrar cuenta</button>` : ''}
+          </div>` : ''}
         `);
-        $('modal-overlay').querySelectorAll('[data-cmd]').forEach((b) => {
-          b.onclick = () => { $('modal-overlay').classList.add('hidden'); sendMessage(b.dataset.cmd); };
-        });
-        if ($('uc-toggle-admin')) {
-          $('uc-toggle-admin').onclick = async () => {
-            await toggleAdminRole(u.id);
-            openUserCardModal(u.id);
-          };
-        }
-        if ($('uc-delete-acc')) {
-          $('uc-delete-acc').onclick = () => deleteUserAccountByAdmin(u.id);
-        }
+        if ($('uc-toggle-admin')) $('uc-toggle-admin').onclick = async () => { await toggleAdminRole(u.id); openUserCardModal(u.id); };
+        if ($('uc-delete-acc')) $('uc-delete-acc').onclick = () => deleteUserAccountByAdmin(u.id);
       }
 
       function openProfileModal() {
@@ -1649,8 +1294,7 @@ let typingTimer = null;
             </div>
           </div>
           <div id="pf-delete-confirm" class="err hidden" style="margin-bottom:12px">
-            <div style="font-weight:700;margin-bottom:6px">¿Seguro que quieres borrar tu cuenta permanentemente?</div>
-            <div style="font-size:12px;margin-bottom:8px">Se eliminará tu usuario, sesión y participación en servidores locales/Firebase.</div>
+            <div style="font-weight:700;margin-bottom:6px">¿Seguro que quieres borrar tu cuenta?</div>
             <div style="display:flex;gap:8px;justify-content:flex-end">
               <button type="button" id="pf-delete-cancel" class="btn btn-sec" style="padding:5px 10px;font-size:12px">Cancelar</button>
               <button type="button" id="pf-delete-confirm-btn" class="btn btn-danger" style="padding:5px 10px;font-size:12px">Sí, borrar cuenta</button>
@@ -1668,12 +1312,8 @@ let typingTimer = null;
                 <button type="button" id="pf-gallery-btn" class="gallery-btn">Elegir Galería</button>
               </div>
               <input id="pf-img" type="file" accept="image/*" class="hidden" />
-              ${nextImg ? `<button type="button" id="pf-clear-img" class="btn btn-sec" style="margin-top:8px;padding:5px 10px;font-size:12px">Quitar Foto</button>` : ''}
             </div>
-            <div class="field">
-              <label>Descripción / Sobre mí</label>
-              <textarea id="pf-bio" rows="3" maxlength="160" placeholder="Escribe algo sobre ti...">${esc(state.me.bio || '')}</textarea>
-            </div>
+            <div class="field"><label>Descripción / Sobre mí</label><textarea id="pf-bio" rows="3" maxlength="160">${esc(state.me.bio || '')}</textarea></div>
             <button type="submit" class="btn btn-primary btn-full">Guardar Cambios</button>
           </form>
         `);
@@ -1689,78 +1329,36 @@ let typingTimer = null;
           if (th) { th.src = nextImg; th.classList.remove('hidden'); }
           if ($('pf-img-label')) $('pf-img-label').textContent = 'Foto ajustada y lista.';
         };
-        const clr = $('pf-clear-img');
-        if (clr) clr.onclick = () => {
-          nextImg = '';
-          const th = $('pf-img-thumb');
-          if (th) { th.src = ''; th.classList.add('hidden'); }
-          if ($('pf-img-label')) $('pf-img-label').textContent = 'Sin foto seleccionada';
-          clr.remove();
-          toast('Foto quitada');
-        };
-        const delBtn = $('pf-delete-account-btn');
-        const delBox = $('pf-delete-confirm');
-        const delCancel = $('pf-delete-cancel');
-        const delConfirm = $('pf-delete-confirm-btn');
-        if (delBtn && delBox) {
-          delBtn.onclick = () => delBox.classList.toggle('hidden');
-        }
-        if (delCancel && delBox) {
-          delCancel.onclick = () => delBox.classList.add('hidden');
-        }
-        if (delConfirm) {
-          delConfirm.onclick = async () => {
-            const targetId = state.me?.id;
-            if (!targetId) return;
-            try {
-              if (getBackendMode() === 'firebase') {
-                const M = await loadFb();
-                await M.deleteDoc(M.doc(fbDb, 'vibechat_users', targetId));
-                for (const s of state.servers) {
-                  if ((s.memberIds || []).includes(targetId)) {
-                    await M.updateDoc(M.doc(fbDb, 'vibechat_servers', s.id), {
-                      memberIds: M.arrayRemove(targetId)
-                    });
-                  }
-                }
-                if (fbAuth?.currentUser) {
-                  try { await M.deleteUser(fbAuth.currentUser); } catch {}
-                }
-              } else {
-                state.users = state.users.filter((u) => u.id !== targetId);
-                state.messages = state.messages.filter((m) => m.authorId !== targetId);
-                state.servers.forEach((s) => {
-                  s.memberIds = (s.memberIds || []).filter((id) => id !== targetId);
-
-                });
-                saveLocal();
-              }
-              stopListeners();
-              clearSession();
-              state.me = null;
-        $('modal-overlay').classList.add('hidden');
-              $('main-app').classList.add('hidden');
-              $('auth-screen').classList.remove('hidden');
-              showHeroLanding();
-              toast('Cuenta borrada');
-            } catch (err) {
-              toast('No se pudo borrar la cuenta: ' + (err.message || err));
+        if ($('pf-delete-account-btn')) $('pf-delete-account-btn').onclick = () => $('pf-delete-confirm').classList.toggle('hidden');
+        if ($('pf-delete-cancel')) $('pf-delete-cancel').onclick = () => $('pf-delete-confirm').classList.add('hidden');
+        if ($('pf-delete-confirm-btn')) $('pf-delete-confirm-btn').onclick = async () => {
+          const targetId = state.me?.id;
+          if (!targetId) return;
+          try {
+            if (getBackendMode() === 'firebase') {
+              const M = await loadFb();
+              await M.deleteDoc(M.doc(fbDb, 'vibechat_users', targetId));
+              if (fbAuth?.currentUser) { try { await M.deleteUser(fbAuth.currentUser); } catch {} }
+            } else {
+              state.users = state.users.filter((u) => u.id !== targetId);
+              saveLocal();
             }
-          };
-        }
-
+            stopListeners();
+            clearSession();
+            state.me = null;
+            $('modal-overlay').classList.add('hidden');
+            $('main-app').classList.add('hidden');
+            $('auth-screen').classList.remove('hidden');
+            showHeroLanding();
+            toast('Cuenta borrada');
+          } catch { toast('No se pudo borrar la cuenta.'); }
+        };
         $('f-profile').onsubmit = async (e) => {
           e.preventDefault();
           const newName = $('pf-name').value.trim();
           const newBio = $('pf-bio').value.trim();
           if (!newName) return toast('El nombre no puede estar vacío');
-          const patch = {
-            username: newName,
-            avatarImage: nextImg,
-            avatarEmoji: nextImg ? '' : (state.me.avatarEmoji || '🎧'),
-            bio: newBio,
-            avatarColor: state.me.avatarColor || '#5865f2'
-          };
+          const patch = { username: newName, avatarImage: nextImg, avatarEmoji: nextImg ? '' : (state.me.avatarEmoji || '🎧'), bio: newBio, avatarColor: state.me.avatarColor || '#5865f2' };
           state.me = { ...state.me, ...patch };
           if (getBackendMode() === 'firebase') {
             const M = await loadFb();
@@ -1773,19 +1371,20 @@ let typingTimer = null;
           saveSession(state.me);
           $('modal-overlay').classList.add('hidden');
           render();
-          toast('Perfil actualizado ✅');
+          toast('Perfil actualizado');
         };
       }
 
       async function handleLogout() {
         stopListeners();
         clearSession();
+        setDrawerOpen(false);
         if (getBackendMode() === 'firebase') {
           try {
             const M = await loadFb();
             if (state.me) await M.updateDoc(M.doc(fbDb, 'vibechat_users', state.me.id), { status: 'offline' });
             await M.signOut(fbAuth);
-          } catch (e) {}
+          } catch {}
         }
         state.me = null;
         $('main-app').classList.add('hidden');
@@ -1793,33 +1392,28 @@ let typingTimer = null;
         toast('Sesión cerrada');
       }
 
-      // Auto-restaurar sesión si el usuario vuelve a entrar
       async function restoreSession() {
         const raw = localStorage.getItem(SESSION_KEY);
         if (!raw) return;
         let sess = null;
         try { sess = JSON.parse(raw); } catch { return; }
-
         if (getBackendMode() === 'firebase' && sess.mode === 'firebase') {
           try {
             const M = await loadFb();
             M.onAuthStateChanged(fbAuth, async (fbUser) => {
               if (!fbUser) return;
               const snap = await M.getDoc(M.doc(fbDb, 'vibechat_users', fbUser.uid));
-              state.me = snap.exists()
-                ? { id: snap.id, ...snap.data() }
-                : { id: fbUser.uid, username: sess.username, avatarColor: '#5865f2', avatarEmoji: '✨', status: 'online' };
+              state.me = snap.exists() ? { id: snap.id, ...snap.data() } : { id: fbUser.uid, username: sess.username, avatarColor: '#5865f2', avatarEmoji: '✨', status: 'online' };
               await M.setDoc(M.doc(fbDb, 'vibechat_users', fbUser.uid), { status: 'online' }, { merge: true });
               await startFbSync();
             });
-          } catch (e) {}
+          } catch {}
         } else {
           const d = seedLocal();
           state.users = d.users; state.servers = d.servers; state.messages = d.messages;
           const found = state.users.find((u) => u.id === sess.id || u.username.toLowerCase() === (sess.username || '').toLowerCase());
           if (found) {
             state.me = found;
-            if (!state.me.avatarImage && sess.avatarImage) state.me.avatarImage = sess.avatarImage;
             state.activeServerId = state.servers[0]?.id || null;
             state.activeChannelId = state.servers[0].channels[0].id;
             render();
@@ -1828,7 +1422,8 @@ let typingTimer = null;
         }
       }
 
-      // Bindings
+      if ($('drawer-toggle-btn')) $('drawer-toggle-btn').onclick = () => setDrawerOpen(!document.querySelector('#main-app.shell')?.classList.contains('drawer-open'));
+      if ($('drawer-backdrop')) $('drawer-backdrop').onclick = () => setDrawerOpen(false);
       if ($('reg-gallery-btn')) $('reg-gallery-btn').onclick = () => $('reg-img-file').click();
       if ($('reg-img-file')) $('reg-img-file').onchange = async (e) => {
         const file = e.target.files?.[0];
@@ -1837,15 +1432,13 @@ let typingTimer = null;
         e.target.value = '';
         if (!cropped) return;
         regAvatarData = cropped;
-        const thumb = $('reg-img-thumb');
-        thumb.src = regAvatarData;
-        thumb.classList.remove('hidden');
+        $('reg-img-thumb').src = regAvatarData;
+        $('reg-img-thumb').classList.remove('hidden');
         $('reg-img-preview').textContent = 'Foto ajustada y lista.';
       };
 
       function setAuthMode(mode) {
         authMode = mode;
-        document.querySelectorAll('[data-tab]').forEach((x) => x.classList.toggle('active', x.dataset.tab === mode));
         document.querySelector('.hero-landing').classList.add('hidden');
         $('auth-form').classList.remove('hidden');
         const isReg = mode === 'register';
@@ -1862,22 +1455,14 @@ let typingTimer = null;
       if ($('auth-back-btn')) $('auth-back-btn').onclick = showHeroLanding;
       if ($('hero-register-btn')) $('hero-register-btn').onclick = () => setAuthMode('register');
       if ($('hero-login-btn')) $('hero-login-btn').onclick = () => setAuthMode('login');
-      document.querySelectorAll('[data-tab]').forEach((t) => t.onclick = () => setAuthMode(t.dataset.tab));
 
       if ($('auth-form')) $('auth-form').onsubmit = async (e) => {
         e.preventDefault();
         $('auth-err').classList.add('hidden');
         const name = $('auth-name').value.trim();
         const pass = $('auth-pass').value;
-        if (!name) {
-          $('auth-err').textContent = 'Escribe tu nombre de usuario.';
-          return $('auth-err').classList.remove('hidden');
-        }
-        if (pass.length < 6) {
-          $('auth-err').textContent = 'La contraseña debe tener al menos 6 caracteres.';
-          return $('auth-err').classList.remove('hidden');
-        }
-
+        if (!name) { $('auth-err').textContent = 'Escribe tu nombre de usuario.'; return $('auth-err').classList.remove('hidden'); }
+        if (pass.length < 6) { $('auth-err').textContent = 'La contraseña debe tener al menos 6 caracteres.'; return $('auth-err').classList.remove('hidden'); }
         try {
           if (getBackendMode() === 'firebase') {
             const M = await loadFb();
@@ -1885,18 +1470,7 @@ let typingTimer = null;
             let cred;
             if (authMode === 'register') {
               cred = await M.createUserWithEmailAndPassword(fbAuth, email, pass);
-              const passHash = await hashPass(pass);
-              const bioVal = '';
-              const prof = {
-                id: cred.user.uid,
-                username: name,
-                passwordHash: passHash,
-                bio: bioVal,
-                avatarColor: '#5865f2',
-                avatarEmoji: '✨',
-                avatarImage: regAvatarData || '',
-                status: 'online'
-              };
+              const prof = { id: cred.user.uid, username: name, passwordHash: await hashPass(pass), bio: '', avatarColor: '#5865f2', avatarEmoji: '✨', avatarImage: regAvatarData || '', status: 'online' };
               await M.setDoc(M.doc(fbDb, 'vibechat_users', cred.user.uid), prof);
               state.me = prof;
             } else {
@@ -1914,51 +1488,28 @@ let typingTimer = null;
             state.users = d.users; state.servers = d.servers; state.messages = d.messages;
             const passHash = await hashPass(pass);
             const existing = state.users.find((u) => u.username.toLowerCase() === name.toLowerCase());
-
             if (authMode === 'register') {
-              if (existing) {
-                throw new Error('Ese nombre de usuario ya existe. Inicia sesión con tu contraseña.');
-              }
-              const colors = ['#5865f2', '#ec4899', '#23a55a', '#f59e0b', '#06b6d4'];
-              const emojis = ['🎧', '🚀', '✨', '🎮', '⚡', '🦊'];
-              const u = {
-                id: 'u-' + Date.now().toString(36),
-                username: name,
-                passwordHash: passHash,
-                avatarColor: colors[Math.floor(Math.random() * colors.length)],
-                avatarEmoji: emojis[Math.floor(Math.random() * emojis.length)],
-                avatarImage: regAvatarData || '',
-                status: 'online'
-              };
+              if (existing) throw new Error('Ese nombre de usuario ya existe.');
+              const u = { id: 'u-' + Date.now().toString(36), username: name, passwordHash: passHash, avatarColor: '#5865f2', avatarEmoji: '✨', avatarImage: regAvatarData || '', status: 'online' };
               state.users.push(u);
               state.servers[0].memberIds.push(u.id);
               saveLocal();
               state.me = u;
-              toast(`¡Cuenta creada! Bienvenido, ${u.username} 🎉`);
             } else {
-              if (!existing) {
-                throw new Error('No encontramos esa cuenta. Ve a "Crear cuenta" primero.');
-              }
-              if (existing.passwordHash !== passHash) {
-                throw new Error('Contraseña incorrecta.');
-              }
+              if (!existing || existing.passwordHash !== passHash) throw new Error('Nombre o contraseña incorrectos.');
               state.me = existing;
-              toast(`¡Hola de nuevo, ${existing.username}! 👋`);
             }
-
             saveSession(state.me);
             state.activeServerId = state.servers[0]?.id || null;
             state.activeChannelId = state.servers[0].channels[0].id;
             render();
           }
         } catch (err) {
-          $('auth-err').textContent = err.message;
+          $('auth-err').textContent = friendlyAuthError(err, authMode);
           $('auth-err').classList.remove('hidden');
         }
       };
 
-      if ($('open-fb-auth')) $('open-fb-auth').onclick = openFirebaseModal;
-      if ($('srv-fb-btn')) $('srv-fb-btn').onclick = openFirebaseModal;
       if ($('toggle-pass-btn')) $('toggle-pass-btn').onclick = () => {
         const inp = $('auth-pass');
         const showing = inp.type === 'text';
@@ -1966,7 +1517,6 @@ let typingTimer = null;
         $('toggle-pass-btn').textContent = showing ? '👁️' : '🙈';
       };
 
-      if ($('help-bot-btn')) $('help-bot-btn').onclick = () => openUserCardModal('bot-vibe');
       const SLASH_COMMANDS = [
         { cmd: '/help', args: '', desc: 'Muestra todos los comandos disponibles', bot: 'CordBot', icon: '⚡', insert: '/help' },
         { cmd: '/dado', args: '[lados]', desc: 'Lanza un dado (por defecto 20)', bot: 'CordBot', icon: '🎲', insert: '/dado 20' },
@@ -1977,107 +1527,42 @@ let typingTimer = null;
         { cmd: '/borrar', args: '', desc: 'Borra el último mensaje (admin/dueño)', bot: 'ModBot', icon: '🧹', insert: '/borrar' },
         { cmd: '/hora', args: '', desc: 'Muestra la hora actual', bot: 'CordBot', icon: '🕒', insert: '/hora' }
       ];
-      let slashIndex = 0;
-      let slashFiltered = [];
-
-      function hideSlashMenu() {
-        const menu = $('slash-menu');
-        if (menu) menu.classList.add('hidden');
-      }
-
+      let slashIndex = 0, slashFiltered = [];
+      function hideSlashMenu() { const m = $('slash-menu'); if (m) m.classList.add('hidden'); }
       function applySlashCommand(item) {
         const inp = $('msg-input');
         if (!inp || !item) return;
-        const needsArg = item.insert.includes(' ') && item.cmd !== '/help';
-        inp.value = needsArg ? (item.cmd + ' ') : (item.insert + ' ');
-        if (['/help','/moneda','/trivia','/chiste','/hora','/borrar'].includes(item.cmd)) {
-          inp.value = item.cmd;
-        }
+        inp.value = ['/help','/moneda','/trivia','/chiste','/hora','/borrar'].includes(item.cmd) ? item.cmd : (item.cmd + ' ');
         hideSlashMenu();
         inp.focus();
       }
-
       function renderSlashMenu() {
-        const inp = $('msg-input');
-        const menu = $('slash-menu');
+        const inp = $('msg-input'), menu = $('slash-menu');
         if (!inp || !menu) return;
         const raw = inp.value;
-        if (!raw.startsWith('/')) {
-          menu.classList.add('hidden');
-          return;
-        }
-        const query = raw.trim().toLowerCase();
-        slashFiltered = SLASH_COMMANDS.filter((c) =>
-          c.cmd.toLowerCase().startsWith(query) ||
-          c.desc.toLowerCase().includes(query.replace(/^\//, '')) ||
-          c.bot.toLowerCase().includes(query.replace(/^\//, ''))
-        );
+        if (!raw.startsWith('/')) return menu.classList.add('hidden');
+        const q = raw.trim().toLowerCase();
+        slashFiltered = SLASH_COMMANDS.filter((c) => c.cmd.toLowerCase().startsWith(q) || c.desc.toLowerCase().includes(q.replace(/^\//, '')));
         if (!slashFiltered.length) slashFiltered = SLASH_COMMANDS;
-        if (slashIndex >= slashFiltered.length) slashIndex = 0;
-
-        menu.innerHTML = `
-          <div class="slash-head">
-            <span>Comandos de bots</span>
-            <span>${slashFiltered.length} disponibles · ↑↓ · Tab/Enter</span>
-          </div>
-          <div class="slash-list">
-            ${slashFiltered.map((item, idx) => `
-              <button type="button" class="slash-item ${idx === slashIndex ? 'active' : ''}" data-slash-idx="${idx}">
-                <div class="slash-left">
-                  <div class="slash-bot-badge">${esc(item.icon)}</div>
-                  <div style="min-width:0">
-                    <div><span class="slash-cmd">${esc(item.cmd)}</span><span class="slash-args">${esc(item.args)}</span></div>
-                    <div class="slash-desc">${esc(item.desc)}</div>
-                  </div>
-                </div>
-                <span class="slash-tag">${esc(item.bot)}</span>
-              </button>
-            `).join('')}
-          </div>
-        `;
+        menu.innerHTML = `<div class="slash-head"><span>Comandos de bots</span><span>${slashFiltered.length} disponibles</span></div><div class="slash-list">${slashFiltered.map((item, idx) => `
+          <button type="button" class="slash-item ${idx === slashIndex ? 'active' : ''}" data-slash-idx="${idx}">
+            <div class="slash-left"><div class="slash-bot-badge">${esc(item.icon)}</div><div><div><span class="slash-cmd">${esc(item.cmd)}</span><span class="slash-args">${esc(item.args)}</span></div><div class="slash-desc">${esc(item.desc)}</div></div></div>
+            <span class="slash-tag">${esc(item.bot)}</span>
+          </button>`).join('')}</div>`;
         menu.classList.remove('hidden');
-        menu.querySelectorAll('[data-slash-idx]').forEach((btn) => {
-          btn.onmousedown = (ev) => {
-            ev.preventDefault();
-            const idx = Number(btn.dataset.slashIdx);
-            applySlashCommand(slashFiltered[idx]);
-          };
-        });
+        menu.querySelectorAll('[data-slash-idx]').forEach((btn) => { btn.onmousedown = (ev) => { ev.preventDefault(); applySlashCommand(slashFiltered[Number(btn.dataset.slashIdx)]); }; });
       }
 
       if ($('msg-input')) {
-        $('msg-input').addEventListener('input', () => {
-          slashIndex = 0;
-          mentionIndex = 0;
-          triggerLocalTyping();
-          renderSlashMenu();
-          renderMentionMenu();
-        });
-        $('msg-input').addEventListener('focus', () => {
-          if ($('msg-input').value.startsWith('/')) renderSlashMenu();
-        });
-        $('msg-input').addEventListener('blur', () => {
-          setTimeout(hideSlashMenu, 120);
-        });
+        $('msg-input').addEventListener('input', () => { slashIndex = 0; mentionIndex = 0; triggerLocalTyping(); renderSlashMenu(); renderMentionMenu(); });
+        $('msg-input').addEventListener('blur', () => setTimeout(hideSlashMenu, 120));
         $('msg-input').addEventListener('keydown', (e) => {
           const menu = $('slash-menu');
-          const open = menu && !menu.classList.contains('hidden') && slashFiltered.length > 0;
-          if (!open) return;
-          if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            slashIndex = (slashIndex + 1) % slashFiltered.length;
-            renderSlashMenu();
-          } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            slashIndex = (slashIndex - 1 + slashFiltered.length) % slashFiltered.length;
-            renderSlashMenu();
-          } else if (e.key === 'Tab') {
-            e.preventDefault();
-            applySlashCommand(slashFiltered[slashIndex]);
-          } else if (e.key === 'Escape') {
-            e.preventDefault();
-            hideSlashMenu();
-          }
+          if (!menu || menu.classList.contains('hidden') || !slashFiltered.length) return;
+          if (e.key === 'ArrowDown') { e.preventDefault(); slashIndex = (slashIndex + 1) % slashFiltered.length; renderSlashMenu(); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); slashIndex = (slashIndex - 1 + slashFiltered.length) % slashFiltered.length; renderSlashMenu(); }
+          else if (e.key === 'Tab') { e.preventDefault(); applySlashCommand(slashFiltered[slashIndex]); }
+          else if (e.key === 'Escape') { e.preventDefault(); hideSlashMenu(); }
         });
       }
 
@@ -2086,15 +1571,9 @@ let typingTimer = null;
         const val = $('msg-input').value;
         hideSlashMenu();
         $('msg-input').value = '';
-        localTypingUntil = 0;
         clearTimeout(typingTimer);
         sendTypingStatus(false);
         hideMentionMenu();
-        if (state.me?.username && new RegExp(`(^|\\s)@${state.me.username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\b|\\s|$)`, 'i').test(val)) {
-          showMentionBanner(`Te mencionaste en #${getActiveChannel()?.name || 'general'}`);
-        } else if (/(^|\s)@(todos|everyone)(\b|\s|$)/i.test(val)) {
-          showMentionBanner(`Mencionaste a @todos en #${getActiveChannel()?.name || 'general'}`);
-        }
         sendMessage(val);
       };
 
@@ -2105,7 +1584,6 @@ let typingTimer = null;
         renderMessages();
       });
 
-      updateBadge();
       restoreSession();
     })();
   </script>
