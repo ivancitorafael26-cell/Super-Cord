@@ -159,6 +159,11 @@
     .msg-time { font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
     .bot-tag { font-size: 9.5px; font-weight: 800; background: var(--brand); color: #fff; padding: 1px 5px; border-radius: 4px; }
     .embed { margin-top: 6px; max-width: 480px; background: #232428; border-left: 4px solid var(--brand); border-radius: 6px; padding: 10px 12px; font-size: 13px; }
+    .embed-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .embed-btn { padding: 6px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 700; background: #383a40; color: #f2f3f5; border: 1px solid rgba(255,255,255,0.12); transition: 0.14s; }
+    .embed-btn:hover { background: #5865f2; color: #fff; border-color: #5865f2; }
+    .embed-btn.danger { background: rgba(242,63,67,0.22); color: #fecaca; border-color: rgba(242,63,67,0.45); }
+    .embed-btn.danger:hover { background: #f23f43; color: #fff; }
 
     .scroll-bottom-btn { position: absolute; right: 18px; bottom: 80px; background: var(--brand); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 8px 14px; font-size: 12.5px; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 35; display: inline-flex; align-items: center; gap: 6px; transition: transform 0.14s, background 0.14s; }
     .scroll-bottom-btn:hover { background: var(--brand-hover); transform: translateY(-2px); }
@@ -204,7 +209,8 @@
     .msg-author-btn { font-weight: 700; text-align: left; }
     .msg-author-btn:hover { text-decoration: underline; }
     .profile-card-discord { background: #18191e; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 14px; }
-    .profile-banner { height: 96px; width: 100%; position: relative; background: linear-gradient(135deg, #5865f2, #3b429f); }
+    .profile-banner { height: 96px; width: 100%; position: relative; background: linear-gradient(135deg, #5865f2, #3b429f); overflow: hidden; }
+    .profile-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .profile-avatar-row { display: flex; align-items: flex-end; justify-content: space-between; padding: 0 16px; margin-top: -38px; position: relative; z-index: 2; }
     .profile-hero { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 12px; background: var(--bg-input); border: 1px solid var(--border); margin-bottom: 12px; }
     .profile-hero-avatar { width: 76px; height: 76px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 34px; overflow: hidden; flex-shrink: 0; border: 4px solid #18191e; position: relative; }
@@ -768,7 +774,8 @@
         const data = {
           users: [
             { id: 'u-sofia', username: 'Sofia', passwordHash: '', avatarColor: '#ec4899', avatarEmoji: '🌸', status: 'online' },
-            { id: 'bot-vibe', username: 'CordBot', passwordHash: '', avatarColor: '#5865f2', avatarEmoji: '⚡', status: 'online', isBot: true }
+            { id: 'bot-vibe', username: 'CordBot', passwordHash: '', avatarColor: '#5865f2', avatarEmoji: '⚡', avatarImage: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%235865f2'/%3E%3Cpath d='M36 10L18 35h13l-3 19 18-25H33l3-19z' fill='%23ffffff'/%3E%3C/svg%3E", status: 'online', isBot: true },
+            { id: 'bot-mod', username: 'ModBot', passwordHash: '', avatarColor: '#ef4444', avatarEmoji: '🛡️', avatarImage: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ef4444'/%3E%3Cpath d='M32 10l18 7v15c0 12.5-7.6 20.5-18 24-10.4-3.5-18-11.5-18-24V17l18-7z' fill='%2311121a' stroke='%23ffffff' stroke-width='2.5'/%3E%3Cpath d='M32 17l11 4.5V32c0 8.5-4.7 13.9-11 16.5-6.3-2.6-11-8-11-16.5V21.5L32 17z' fill='%23f0b232'/%3E%3C/svg%3E", status: 'online', isBot: true }
           ],
           servers: [
             {
@@ -779,7 +786,7 @@
               inviteCode: 'CORD-2026',
               ownerId: 'u-sofia',
               adminIds: ['u-sofia'],
-              memberIds: ['u-sofia', 'bot-vibe'],
+              memberIds: ['u-sofia', 'bot-vibe', 'bot-mod'],
               channels: [
                 { id: 'ch-gen', name: 'general', type: 'text', topic: 'Chat principal con bots (/help, /dado 20, /trivia)' },
                 { id: 'ch-bots', name: 'comandos-bots', type: 'text', topic: 'Prueba los bots aquí' }
@@ -964,7 +971,8 @@
         return chs.find((c) => c.id === state.activeChannelId) || chs[0] || null;
       }
       function findUser(id) {
-        if (id === 'bot-vibe') return { id: 'bot-vibe', username: 'CordBot', bio: 'Bot de juegos, encuestas, chistes, cálculos y utilidades.', avatarColor: '#5865f2', avatarEmoji: '⚡', avatarImage: '', status: 'online', isBot: true };
+        if (id === 'bot-vibe') return { id: 'bot-vibe', username: 'CordBot', bio: 'Bot de juegos, encuestas, chistes, cálculos y utilidades.', avatarColor: '#5865f2', avatarEmoji: '⚡', avatarImage: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%235865f2'/%3E%3Cpath d='M36 10L18 35h13l-3 19 18-25H33l3-19z' fill='%23ffffff'/%3E%3C/svg%3E", status: 'online', isBot: true };
+        if (id === 'bot-mod') return { id: 'bot-mod', username: 'ModBot', bio: 'Bot de moderación: borrar mensajes, limpiar canales y control del servidor.', avatarColor: '#ef4444', avatarEmoji: '🛡️', avatarImage: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ef4444'/%3E%3Cpath d='M32 10l18 7v15c0 12.5-7.6 20.5-18 24-10.4-3.5-18-11.5-18-24V17l18-7z' fill='%2311121a' stroke='%23ffffff' stroke-width='2.5'/%3E%3Cpath d='M32 17l11 4.5V32c0 8.5-4.7 13.9-11 16.5-6.3-2.6-11-8-11-16.5V21.5L32 17z' fill='%23f0b232'/%3E%3C/svg%3E", status: 'online', isBot: true };
         return state.users.find((u) => u.id === id) || { id, username: 'Usuario', bio: 'Sin descripción.', avatarColor: '#5865f2', avatarEmoji: '👤', avatarImage: '', status: 'offline' };
       }
 
@@ -1149,7 +1157,7 @@
         $('ch-topic').textContent = ch?.topic || '';
         $('msg-input').placeholder = ch ? `Enviar mensaje a #${ch.name} (prueba /help, /dado 20, /trivia)` : 'Crea un canal para chatear';
 
-        const mIds = srv ? Array.from(new Set([...(srv.memberIds || []), 'bot-vibe'])) : [];
+        const mIds = srv ? Array.from(new Set([...(srv.memberIds || []), 'bot-vibe', 'bot-mod'])) : [];
         $('members-panel').innerHTML = `
           <div class="cat-title"><span>Miembros — ${mIds.length}</span></div>
           ${mIds.map((id) => {
@@ -1422,7 +1430,11 @@
                 ${headHtml}
                 ${bodyHtml}
                 ${linkPreviewHtml}
-                ${m.embed ? `<div class="embed"><strong>${esc(m.embed.title)}</strong><div style="margin-top:4px;color:var(--text-sec)">${esc(m.embed.desc)}</div></div>` : ''}
+                ${m.embed ? `<div class="embed">
+                  <strong>${esc(m.embed.title)}</strong>
+                  <div style="margin-top:4px;color:var(--text-sec);white-space:pre-line">${esc(m.embed.desc)}</div>
+                  ${Array.isArray(m.embed.actions) && m.embed.actions.length ? `<div class="embed-actions">${m.embed.actions.map((a) => `<button type="button" class="embed-btn ${a.danger ? 'danger' : ''}" data-embed-act="${esc(a.action)}" data-embed-val="${esc(a.value || '')}" data-embed-ch="${esc(m.channelId)}">${esc(a.label)}</button>`).join('')}</div>` : ''}
+                </div>` : ''}
               </div>
               ${moreBtnHtml}
             </div>
@@ -1452,6 +1464,9 @@
         });
         listEl.querySelectorAll('[data-del-msg]').forEach((btn) => {
           btn.onclick = () => { state.openMsgMenuId = null; deleteMessageById(btn.dataset.delMsg); };
+        });
+        listEl.querySelectorAll('[data-embed-act]').forEach((btn) => {
+          btn.onclick = () => handleEmbedAction(btn.dataset.embedAct, btn.dataset.embedVal, btn.dataset.embedCh);
         });
         listEl.querySelectorAll('[data-edit-cancel]').forEach((btn) => {
           btn.onclick = () => { state.editingMessageId = null; renderMessages(); };
@@ -1584,13 +1599,108 @@
         }
       }
 
+      async function deleteLastNMessages(channelId, countOrAll) {
+        const srv = getActiveServer();
+        if (!isServerAdmin(srv)) {
+          toast('Solo un Admin o Dueño puede borrar mensajes.');
+          return;
+        }
+        if (countOrAll === 'all') {
+          await clearChannelMessages(channelId);
+          const msg = {
+            id: 'b-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+            channelId,
+            authorId: 'bot-mod',
+            isBot: true,
+            content: '',
+            embed: { title: '🗑️ Chat limpiado', desc: 'Se borraron todos los mensajes de este canal.' },
+            createdAt: Date.now()
+          };
+          state.messages.push(msg);
+          renderMessages();
+          await persistMessageWithRetry(msg);
+          return;
+        }
+        const n = Math.max(1, parseInt(countOrAll, 10) || 1);
+        const candidates = state.messages.filter((m) => m.channelId === channelId && !m.embed?.actions);
+        const targets = candidates.slice(-n);
+        for (const t of targets) {
+          await deleteMessageById(t.id);
+        }
+        const msg = {
+          id: 'b-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          channelId,
+          authorId: 'bot-mod',
+          isBot: true,
+          content: '',
+          embed: { title: '🧹 Mensajes eliminados', desc: `Se borraron ${targets.length} mensaje(s) del canal.` },
+          createdAt: Date.now()
+        };
+        state.messages.push(msg);
+        renderMessages();
+        await persistMessageWithRetry(msg);
+      }
+
+      async function handleEmbedAction(action, value, channelId) {
+        const chId = channelId || getActiveChannel()?.id;
+        if (!chId) return;
+        if (action === 'mod_delete') {
+          if (value === 'custom') {
+            const raw = prompt('¿Cuántos mensajes quieres borrar? (escribe un número o "todos")');
+            if (!raw) return;
+            const clean = raw.trim().toLowerCase();
+            if (clean === 'todos' || clean === 'all') await deleteLastNMessages(chId, 'all');
+            else await deleteLastNMessages(chId, parseInt(clean, 10) || 1);
+          } else {
+            await deleteLastNMessages(chId, value);
+          }
+          return;
+        }
+        if (action === 'ppt_pick') {
+          const choices = ['piedra', 'papel', 'tijera'];
+          const icons = { piedra: '🪨 Piedra', papel: '📄 Papel', tijera: '✂️ Tijera' };
+          const userPick = choices.includes(value) ? value : 'piedra';
+          const botPick = choices[Math.floor(Math.random() * choices.length)];
+          let outcome = '🤝 ¡Empate!';
+          if (
+            (userPick === 'piedra' && botPick === 'tijera') ||
+            (userPick === 'papel' && botPick === 'piedra') ||
+            (userPick === 'tijera' && botPick === 'papel')
+          ) {
+            outcome = `🏆 ¡Ganaste, ${state.me?.username || 'tú'}!`;
+          } else if (userPick !== botPick) {
+            outcome = '🤖 ¡Ganó CordBot!';
+          }
+          const msg = {
+            id: 'b-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+            channelId: chId,
+            authorId: 'bot-vibe',
+            isBot: true,
+            content: '',
+            embed: {
+              title: '✊✋✌️ Piedra, Papel o Tijera',
+              desc: `${state.me?.username || 'Tú'}: ${icons[userPick]}  vs  CordBot: ${icons[botPick]}\n${outcome}`,
+              actions: [
+                { label: '🪨 Piedra', action: 'ppt_pick', value: 'piedra' },
+                { label: '📄 Papel', action: 'ppt_pick', value: 'papel' },
+                { label: '✂️ Tijera', action: 'ppt_pick', value: 'tijera' }
+              ]
+            },
+            createdAt: Date.now()
+          };
+          state.messages.push(msg);
+          renderMessages();
+          await persistMessageWithRetry(msg);
+        }
+      }
+
       function buildBotReply(text, channelId) {
         const parts = text.trim().split(/\s+/);
         const cmd = parts[0].toLowerCase();
         const srv = getActiveServer();
         const now = Date.now() + 1;
         const bid = () => 'b-' + now + '-' + Math.random().toString(36).slice(2, 5);
-        if (cmd === '/help') return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: 'Comandos de CordBot:', embed: { title: '⚡ Centro de Comandos', desc: '/dado 20 · /moneda · /trivia · /chiste · /8ball · /dato · /ppt · /abrazo · /borrar · /limpiar · /hora' }, createdAt: now };
+        if (cmd === '/help') return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: 'Comandos de CordBot:', embed: { title: '⚡ Centro de Comandos', desc: '/dado 20 · /moneda · /trivia · /chiste · /8ball · /dato · /ppt · /abrazo · /borrar · /hora' }, createdAt: now };
         if (cmd === '/8ball') {
           const q = text.trim().slice(parts[0].length).trim() || 'Tu pregunta';
           const ans = ['Sí, definitivamente.', 'Sin duda.', 'Pregúntame más tarde.', 'No cuentes con ello.', 'Todo apunta a que sí.'];
@@ -1610,15 +1720,35 @@
           return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '😂 Chiste', desc: jokes[Math.floor(Math.random() * jokes.length)] }, createdAt: now };
         }
         if (cmd === '/borrar') {
-          if (!isServerAdmin(srv)) return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '⛔ Permiso denegado', desc: 'Solo un Admin o Dueño puede usar /borrar.' }, createdAt: now };
-          const lastUserMsg = [...state.messages].reverse().find((m) => m.channelId === channelId && !m.isBot && m.authorId !== 'bot-vibe');
-          if (lastUserMsg) deleteMessageById(lastUserMsg.id);
-          return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🧹 Mensaje eliminado', desc: 'Se retiró el último mensaje del canal.' }, createdAt: now };
-        }
-        if (cmd === '/limpiar' || cmd === '/clear') {
-          if (!isServerAdmin(srv)) return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '⛔ Permiso denegado', desc: 'Solo un Admin o Dueño puede borrar todos los mensajes del chat.' }, createdAt: now };
-          clearChannelMessages(channelId);
-          return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🗑️ Chat limpiado', desc: 'Se borraron todos los mensajes de este canal.' }, createdAt: now };
+          if (!isServerAdmin(srv)) return { id: bid(), channelId, authorId: 'bot-mod', isBot: true, content: '', embed: { title: '⛔ Permiso denegado', desc: 'Solo un Admin o Dueño puede usar comandos de borrado.' }, createdAt: now };
+          const arg = (parts[1] || '').toLowerCase();
+          if (arg === 'todos' || arg === 'all') {
+            deleteLastNMessages(channelId, 'all');
+            return { id: bid(), channelId, authorId: 'bot-mod', isBot: true, content: '', embed: { title: '🗑️ Chat limpiado', desc: 'Se borraron todos los mensajes de este canal.' }, createdAt: now };
+          }
+          if (arg && !Number.isNaN(parseInt(arg, 10))) {
+            const count = Math.max(1, parseInt(arg, 10));
+            deleteLastNMessages(channelId, count);
+            return { id: bid(), channelId, authorId: 'bot-mod', isBot: true, content: '', embed: { title: '🧹 Mensajes eliminados', desc: `Se borraron ${count} mensaje(s) del canal.` }, createdAt: now };
+          }
+          return {
+            id: bid(),
+            channelId,
+            authorId: 'bot-mod',
+            isBot: true,
+            content: '',
+            embed: {
+              title: '🛡️ Moderación — Borrar mensajes',
+              desc: 'Elige cuántos mensajes borrar o borra todos los del canal:',
+              actions: [
+                { label: '1 mensaje', action: 'mod_delete', value: '1' },
+                { label: '5 mensajes', action: 'mod_delete', value: '5' },
+                { label: 'Elegir cantidad...', action: 'mod_delete', value: 'custom' },
+                { label: 'Borrar todos', action: 'mod_delete', value: 'all', danger: true }
+              ]
+            },
+            createdAt: now
+          };
         }
         if (cmd === '/dato') {
           const facts = [
@@ -1634,7 +1764,26 @@
           const choices = ['piedra', 'papel', 'tijera'];
           const icons = { piedra: '🪨 Piedra', papel: '📄 Papel', tijera: '✂️ Tijera' };
           const raw = (parts[1] || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-          const userPick = choices.includes(raw) ? raw : choices[Math.floor(Math.random() * choices.length)];
+          if (!choices.includes(raw)) {
+            return {
+              id: bid(),
+              channelId,
+              authorId: 'bot-vibe',
+              isBot: true,
+              content: '',
+              embed: {
+                title: '✊✋✌️ Piedra, Papel o Tijera',
+                desc: 'Elige tu jugada con los botones:',
+                actions: [
+                  { label: '🪨 Piedra', action: 'ppt_pick', value: 'piedra' },
+                  { label: '📄 Papel', action: 'ppt_pick', value: 'papel' },
+                  { label: '✂️ Tijera', action: 'ppt_pick', value: 'tijera' }
+                ]
+              },
+              createdAt: now
+            };
+          }
+          const userPick = raw;
           const botPick = choices[Math.floor(Math.random() * choices.length)];
           let outcome = '🤝 ¡Empate!';
           if (
@@ -1646,7 +1795,23 @@
           } else if (userPick !== botPick) {
             outcome = '🤖 ¡Ganó CordBot!';
           }
-          return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '✊✋✌️ Piedra, Papel o Tijera', desc: `${state.me.username}: ${icons[userPick]}  vs  CordBot: ${icons[botPick]}\n${outcome}` }, createdAt: now };
+          return {
+            id: bid(),
+            channelId,
+            authorId: 'bot-vibe',
+            isBot: true,
+            content: '',
+            embed: {
+              title: '✊✋✌️ Piedra, Papel o Tijera',
+              desc: `${state.me.username}: ${icons[userPick]}  vs  CordBot: ${icons[botPick]}\n${outcome}`,
+              actions: [
+                { label: '🪨 Piedra', action: 'ppt_pick', value: 'piedra' },
+                { label: '📄 Papel', action: 'ppt_pick', value: 'papel' },
+                { label: '✂️ Tijera', action: 'ppt_pick', value: 'tijera' }
+              ]
+            },
+            createdAt: now
+          };
         }
         if (cmd === '/abrazo') {
           const target = text.trim().slice(parts[0].length).trim() || 'todos en el canal';
@@ -1667,7 +1832,7 @@
       let typingTimer = null, lastTypingSent = 0;
       function getMentionCandidates() {
         const srv = getActiveServer();
-        const ids = srv ? Array.from(new Set([...(srv.memberIds || []), 'bot-vibe'])) : ['bot-vibe'];
+        const ids = srv ? Array.from(new Set([...(srv.memberIds || []), 'bot-vibe', 'bot-mod'])) : ['bot-vibe', 'bot-mod'];
         return ids.map((id) => findUser(id));
       }
       function formatMentionsHtml(text) {
@@ -1863,6 +2028,88 @@
         return '#5865f2';
       }
 
+      function getUserBannerImage(u) {
+        return (u && typeof u.bannerImage === 'string') ? u.bannerImage.trim() : '';
+      }
+
+      function renderBannerHtml(u, overrideImg, overrideColor) {
+        const img = typeof overrideImg === 'string' ? overrideImg.trim() : getUserBannerImage(u);
+        const col = overrideColor || getUserBannerColor(u);
+        if (img) {
+          return `<div class="profile-banner" style="background:${esc(col)}"><img src="${esc(img)}" alt="Banner" /></div>`;
+        }
+        return `<div class="profile-banner" style="background:${esc(col)}"></div>`;
+      }
+
+      function openBannerCropper(file) {
+        return new Promise((resolve) => {
+          if (!file) return resolve('');
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const overlay = document.createElement('div');
+              overlay.className = 'crop-overlay';
+              overlay.innerHTML = `
+                <div class="crop-modal" style="max-width:440px">
+                  <div class="modal-head" style="margin-bottom:6px">
+                    <h3>Ajustar banner</h3>
+                    <button type="button" id="bcrop-close" aria-label="Cerrar">✕</button>
+                  </div>
+                  <p style="font-size:12px;color:var(--text-muted);text-align:center">Arrastra el banner para encuadrar y ajusta el zoom.</p>
+                  <div class="crop-preview-wrap">
+                    <canvas id="bcrop-canvas" style="width:100%;max-width:380px;height:132px;border-radius:12px;border:2px solid var(--brand);background:#11121a;cursor:grab;touch-action:none" width="380" height="132"></canvas>
+                  </div>
+                  <div class="crop-control">
+                    <label><span>Zoom</span><span id="bcrop-zoom-val">100%</span></label>
+                    <input id="bcrop-zoom" type="range" min="1" max="3" step="0.02" value="1" />
+                  </div>
+                  <div class="crop-actions">
+                    <button type="button" id="bcrop-cancel" class="btn btn-sec">Cancelar</button>
+                    <button type="button" id="bcrop-apply" class="btn btn-primary">Usar banner</button>
+                  </div>
+                </div>
+              `;
+              document.body.appendChild(overlay);
+              const canvas = overlay.querySelector('#bcrop-canvas');
+              const ctx = canvas.getContext('2d');
+              const zoomInput = overlay.querySelector('#bcrop-zoom');
+              const zoomVal = overlay.querySelector('#bcrop-zoom-val');
+              const w = 380, h = 132;
+              const baseScale = Math.max(w / img.width, h / img.height);
+              let zoom = 1, ox = 0, oy = 0, lx = 0, ly = 0;
+              function clamp() {
+                const dw = img.width * baseScale * zoom, dh = img.height * baseScale * zoom;
+                const mx = Math.max(0, (dw - w) / 2), my = Math.max(0, (dh - h) / 2);
+                ox = Math.max(-mx, Math.min(mx, ox));
+                oy = Math.max(-my, Math.min(my, oy));
+              }
+              function draw() {
+                clamp();
+                ctx.clearRect(0, 0, w, h);
+                const dw = img.width * baseScale * zoom, dh = img.height * baseScale * zoom;
+                ctx.drawImage(img, (w - dw) / 2 + ox, (h - dh) / 2 + oy, dw, dh);
+              }
+              draw();
+              zoomInput.oninput = () => { zoom = parseFloat(zoomInput.value) || 1; zoomVal.textContent = Math.round(zoom * 100) + '%'; draw(); };
+              canvas.addEventListener('pointerdown', (ev) => { canvas.setPointerCapture(ev.pointerId); lx = ev.clientX; ly = ev.clientY; });
+              canvas.addEventListener('pointermove', (ev) => {
+                if (!ev.buttons && ev.pointerType === 'mouse') return;
+                ox += ev.clientX - lx; oy += ev.clientY - ly; lx = ev.clientX; ly = ev.clientY; draw();
+              });
+              const done = (res) => { overlay.remove(); resolve(res); };
+              overlay.querySelector('#bcrop-close').onclick = () => done('');
+              overlay.querySelector('#bcrop-cancel').onclick = () => done('');
+              overlay.querySelector('#bcrop-apply').onclick = () => { draw(); done(canvas.toDataURL('image/jpeg', 0.85)); };
+            };
+            img.onerror = () => resolve('');
+            img.src = reader.result;
+          };
+          reader.onerror = () => resolve('');
+          reader.readAsDataURL(file);
+        });
+      }
+
       function getUserRoles(u, srv) {
         const roles = [];
         if (u && srv && isServerOwner(srv, u.id)) {
@@ -1931,7 +2178,7 @@
         openModal(`
           <div class="modal-head"><h3>Perfil de usuario</h3><button data-close>✕</button></div>
           <div class="profile-card-discord">
-            <div class="profile-banner" style="background:${esc(bannerColor)}"></div>
+            ${renderBannerHtml(u, undefined, bannerColor)}
             <div class="profile-avatar-row">
               <div class="profile-hero-avatar" style="background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}</div>
             </div>
@@ -1985,6 +2232,7 @@
       function openProfileModal() {
         let nextImg = state.me.avatarImage || '';
         let nextBanner = getUserBannerColor(state.me);
+        let nextBannerImg = getUserBannerImage(state.me);
         const currentPref = getPreferredStatus();
         const srv = getActiveServer();
         const roles = getUserRoles(state.me, srv);
@@ -2005,7 +2253,7 @@
             </div>
           </div>
           <div class="profile-card-discord" style="margin-bottom:14px">
-            <div id="pf-banner-preview" class="profile-banner" style="background:${esc(nextBanner)}"></div>
+            <div id="pf-banner-preview">${renderBannerHtml(state.me, nextBannerImg, nextBanner)}</div>
             <div class="profile-avatar-row">
               <div class="profile-hero-avatar" style="background:${esc(state.me.avatarColor || '#5865f2')}">${renderAvatarHtml({ ...state.me, avatarImage: nextImg })}</div>
             </div>
@@ -2039,6 +2287,17 @@
               <input id="pf-img" type="file" accept="image/*" class="hidden" />
             </div>
             <div class="field">
+              <label>Imagen del banner</label>
+              <div class="gallery-row">
+                <span id="pf-banner-label" style="font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nextBannerImg ? 'Banner con imagen listo.' : 'Sin imagen de banner'}</span>
+                <div style="display:flex;gap:6px;flex-shrink:0">
+                  ${nextBannerImg ? '<button type="button" id="pf-banner-clear-btn" class="btn btn-sec" style="padding:7px 10px;font-size:12px">Quitar</button>' : ''}
+                  <button type="button" id="pf-banner-gallery-btn" class="gallery-btn">Elegir Banner</button>
+                </div>
+              </div>
+              <input id="pf-banner-img" type="file" accept="image/*" class="hidden" />
+            </div>
+            <div class="field">
               <label>Color del banner</label>
               <div style="display:flex;align-items:center;gap:10px">
                 <input id="pf-banner-color" type="color" value="${esc(nextBanner)}" style="width:44px;height:34px;padding:2px;border-radius:8px;border:1px solid var(--border);background:var(--bg-input)" />
@@ -2054,12 +2313,28 @@
         const syncBannerPreview = (col) => {
           nextBanner = col;
           const prev = $('pf-banner-preview');
-          if (prev) prev.style.background = col;
+          if (prev) prev.innerHTML = renderBannerHtml(state.me, nextBannerImg, nextBanner);
           const inp = $('pf-banner-color');
           if (inp) inp.value = col;
           document.querySelectorAll('[data-banner-swatch]').forEach((b) => {
             b.classList.toggle('active', (b.dataset.bannerSwatch || '').toLowerCase() === col.toLowerCase());
           });
+        };
+        if ($('pf-banner-gallery-btn')) $('pf-banner-gallery-btn').onclick = () => $('pf-banner-img').click();
+        if ($('pf-banner-clear-btn')) $('pf-banner-clear-btn').onclick = () => {
+          nextBannerImg = '';
+          if ($('pf-banner-label')) $('pf-banner-label').textContent = 'Sin imagen de banner';
+          syncBannerPreview(nextBanner);
+        };
+        if ($('pf-banner-img')) $('pf-banner-img').onchange = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const cropped = await openBannerCropper(file);
+          e.target.value = '';
+          if (!cropped) return;
+          nextBannerImg = cropped;
+          if ($('pf-banner-label')) $('pf-banner-label').textContent = 'Banner ajustado y listo.';
+          syncBannerPreview(nextBanner);
         };
         if ($('pf-banner-color')) $('pf-banner-color').oninput = (e) => syncBannerPreview(e.target.value);
         document.querySelectorAll('[data-banner-swatch]').forEach((b) => {
@@ -2112,7 +2387,7 @@
           const newStatus = $('pf-status') ? $('pf-status').value : 'online';
           if (!newName) return toast('El nombre no puede estar vacío');
           setPreferredStatus(newStatus);
-          const patch = { username: newName, status: newStatus, avatarImage: nextImg, avatarEmoji: nextImg ? '' : (state.me.avatarEmoji || '🎧'), bio: newBio, avatarColor: state.me.avatarColor || '#5865f2', bannerColor: nextBanner };
+          const patch = { username: newName, status: newStatus, avatarImage: nextImg, avatarEmoji: nextImg ? '' : (state.me.avatarEmoji || '🎧'), bio: newBio, avatarColor: state.me.avatarColor || '#5865f2', bannerColor: nextBanner, bannerImage: nextBannerImg };
           state.me = { ...state.me, ...patch };
           if (getBackendMode() === 'firebase') {
             const M = await loadFb();
@@ -2286,7 +2561,6 @@
         { cmd: '/chiste', args: '', desc: 'Cuenta un chiste corto', bot: 'CordBot', icon: '😂', insert: '/chiste' },
         { cmd: '/8ball', args: '[pregunta]', desc: 'Bola mágica 8 con respuestas', bot: 'CordBot', icon: '🎱', insert: '/8ball ¿Tendré suerte hoy?' },
         { cmd: '/borrar', args: '', desc: 'Borra el último mensaje (admin/dueño)', bot: 'ModBot', icon: '🧹', insert: '/borrar' },
-        { cmd: '/limpiar', args: '', desc: 'Borra todos los mensajes del chat (admin/dueño)', bot: 'ModBot', icon: '🗑️', insert: '/limpiar' },
         { cmd: '/dato', args: '', desc: 'Suelta un dato curioso bien interesante', bot: 'CordBot', icon: '🧠', insert: '/dato' },
         { cmd: '/ppt', args: '[piedra|papel|tijera]', desc: 'Juega piedra, papel o tijera con CordBot', bot: 'CordBot', icon: '✊', insert: '/ppt piedra' },
         { cmd: '/abrazo', args: '[nombre]', desc: 'Envía un abrazo al canal o a alguien', bot: 'CordBot', icon: '🫂', insert: '/abrazo ' },
@@ -2297,7 +2571,7 @@
       function applySlashCommand(item) {
         const inp = $('msg-input');
         if (!inp || !item) return;
-        inp.value = ['/help','/moneda','/trivia','/chiste','/dato','/hora','/borrar','/limpiar','/clear'].includes(item.cmd) ? item.cmd : (item.cmd + ' ');
+        inp.value = ['/help','/moneda','/trivia','/chiste','/dato','/hora','/borrar'].includes(item.cmd) ? item.cmd : (item.cmd + ' ');
         hideSlashMenu();
         inp.focus();
       }
@@ -2309,11 +2583,13 @@
         const q = raw.trim().toLowerCase();
         slashFiltered = SLASH_COMMANDS.filter((c) => c.cmd.toLowerCase().startsWith(q) || c.desc.toLowerCase().includes(q.replace(/^\//, '')));
         if (!slashFiltered.length) slashFiltered = SLASH_COMMANDS;
-        menu.innerHTML = `<div class="slash-head"><span>Comandos de bots</span><span>${slashFiltered.length} disponibles</span></div><div class="slash-list">${slashFiltered.map((item, idx) => `
-          <button type="button" class="slash-item ${idx === slashIndex ? 'active' : ''}" data-slash-idx="${idx}">
-            <div class="slash-left"><div class="slash-bot-badge">${esc(item.icon)}</div><div><div><span class="slash-cmd">${esc(item.cmd)}</span><span class="slash-args">${esc(item.args)}</span></div><div class="slash-desc">${esc(item.desc)}</div></div></div>
+        menu.innerHTML = `<div class="slash-head"><span>Comandos de bots</span><span>${slashFiltered.length} disponibles</span></div><div class="slash-list">${slashFiltered.map((item, idx) => {
+          const botImg = item.bot === 'ModBot' ? "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ef4444'/%3E%3Cpath d='M32 10l18 7v15c0 12.5-7.6 20.5-18 24-10.4-3.5-18-11.5-18-24V17l18-7z' fill='%2311121a' stroke='%23ffffff' stroke-width='2.5'/%3E%3Cpath d='M32 17l11 4.5V32c0 8.5-4.7 13.9-11 16.5-6.3-2.6-11-8-11-16.5V21.5L32 17z' fill='%23f0b232'/%3E%3C/svg%3E" : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%235865f2'/%3E%3Cpath d='M36 10L18 35h13l-3 19 18-25H33l3-19z' fill='%23ffffff'/%3E%3C/svg%3E";
+          return `<button type="button" class="slash-item ${idx === slashIndex ? 'active' : ''}" data-slash-idx="${idx}">
+            <div class="slash-left"><div class="slash-bot-badge" style="background:transparent"><img src="${esc(botImg)}" alt="${esc(item.bot)}" style="width:100%;height:100%;object-fit:cover;border-radius:8px" /></div><div><div><span class="slash-cmd">${esc(item.cmd)}</span><span class="slash-args">${esc(item.args)}</span></div><div class="slash-desc">${esc(item.desc)}</div></div></div>
             <span class="slash-tag">${esc(item.bot)}</span>
-          </button>`).join('')}</div>`;
+          </button>`;
+        }).join('')}</div>`;
         menu.classList.remove('hidden');
         menu.querySelectorAll('[data-slash-idx]').forEach((btn) => { btn.onmousedown = (ev) => { ev.preventDefault(); applySlashCommand(slashFiltered[Number(btn.dataset.slashIdx)]); }; });
       }
