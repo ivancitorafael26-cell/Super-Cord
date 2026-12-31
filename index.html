@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SuperCord — v7.4</title>
-  <meta name="supercord-version" content="7.4" />
+  <title>SuperCord — v7.5</title>
+  <meta name="supercord-version" content="7.5" />
   <meta name="supercord-release-rule" content="7.1 -> 7.2 -> ... -> 7.10 (10 releases) -> 8.0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2322c55e'/%3E%3Cpath d='M12 19c0-3.8 3.1-7 7-7h26c3.9 0 7 3.2 7 7v16c0 3.9-3.1 7-7 7H31l-11 9v-9h-1c-3.9 0-7-3.1-7-7V19z' fill='%23ef4444' stroke='%2311121a' stroke-width='2.5'/%3E%3Ccircle cx='23' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='41' cy='27' r='3.4' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
@@ -54,7 +54,7 @@
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-sec); margin-bottom: 5px; }
     .field input, .field textarea, .field select { width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; outline: none; }
-    .field input:focus, .field textarea:focus { border-color: var(--brand); }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--brand); }
     .btn { padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 13.5px; transition: 0.15s; }
     .btn-primary { background: var(--brand); color: #fff; }
     .btn-primary:hover { background: var(--brand-hover); }
@@ -96,25 +96,33 @@
     .avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; position: relative; }
     .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #1a1b1f; position: absolute; bottom: -1px; right: -1px; }
     .dot.online { background: var(--online); }
+    .dot.idle { background: var(--idle); }
+    .dot.dnd { background: var(--dnd); }
     .dot.offline { background: var(--offline); }
 
     /* Stage */
-    .stage { flex: 1; min-width: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    .stage { flex: 1; min-width: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; position: relative; }
     .stage-header { height: 52px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--border); background: rgba(49,51,56,0.95); flex-shrink: 0; }
     .drawer-btn { display: none; width: 36px; height: 36px; border-radius: 8px; align-items: center; justify-content: center; font-size: 18px; background: var(--bg-elevated); border: 1px solid var(--border); flex-shrink: 0; }
     .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.58); z-index: 22; }
     .messages { flex: 1; overflow-y: auto; padding: 14px 14px; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
-    .msg { position: relative; display: flex; gap: 10px; padding: 6px 8px; border-radius: 8px; }
+    .date-divider { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; color: var(--text-muted); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+    .date-divider::before, .date-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .msg-wrap { display: flex; flex-direction: column; }
+    .slash-interaction { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-sec); margin: 0 0 3px 16px; }
+    .slash-interaction::before { content: ""; width: 22px; height: 10px; border-left: 2px solid #4e5058; border-top: 2px solid #4e5058; border-top-left-radius: 6px; margin-top: 6px; flex-shrink: 0; }
+    .slash-interaction-avatar { width: 16px; height: 16px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
+    .slash-interaction-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .slash-interaction-name { font-weight: 700; color: var(--text); }
+    .slash-interaction-name:hover { text-decoration: underline; }
+    .slash-interaction-cmd { color: #94a3ff; background: rgba(88,101,242,0.16); padding: 0 5px; border-radius: 4px; font-weight: 600; }
+
+    .msg { position: relative; display: flex; gap: 10px; padding: 6px 8px; border-radius: 8px; align-items: flex-start; }
     .msg:hover { background: rgba(0,0,0,0.16); }
-    .msg-actions { position: absolute; top: -10px; right: 10px; display: none; align-items: center; gap: 4px; background: #2b2d31; border: 1px solid var(--border); border-radius: 8px; padding: 3px 5px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); z-index: 10; }
-    .msg:hover .msg-actions, .msg:focus-within .msg-actions, .msg.actions-open .msg-actions { display: flex; }
-    .msg-act-btn { padding: 4px 8px; border-radius: 5px; font-size: 12px; color: var(--text-sec); font-weight: 700; }
-    .msg-act-btn:hover { background: var(--bg-hover); color: var(--text); }
-    .msg-act-btn.danger:hover { background: rgba(242,63,67,0.22); color: #fca5a5; }
-    .msg-more-wrap { position: relative; display: inline-flex; align-items: center; align-self: flex-start; flex-shrink: 0; margin-left: auto; margin-top: 2px; }
+    .msg-more-wrap { position: relative; display: inline-flex; align-items: center; margin-left: auto; align-self: flex-start; flex-shrink: 0; }
     .msg-more-btn { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; line-height: 1; color: var(--text-muted); background: rgba(255,255,255,0.04); border: 1px solid var(--border); transition: background 0.14s, color 0.14s, border-color 0.14s; }
     .msg-more-btn:hover, .msg-more-btn[aria-expanded="true"] { background: var(--bg-hover); color: var(--text); border-color: rgba(255,255,255,0.22); }
-    .msg-popover { position: absolute; right: 0; left: auto; top: calc(100% + 4px); min-width: 148px; background: #1e1f26; border: 1px solid var(--border); border-radius: 8px; padding: 4px; box-shadow: 0 10px 28px rgba(0,0,0,0.55); z-index: 30; display: flex; flex-direction: column; gap: 2px; }
+    .msg-popover { position: absolute; right: 0; left: auto; top: calc(100% + 4px); min-width: 156px; background: #1e1f26; border: 1px solid var(--border); border-radius: 8px; padding: 4px; box-shadow: 0 10px 28px rgba(0,0,0,0.55); z-index: 30; display: flex; flex-direction: column; gap: 2px; }
     .msg-popover-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 700; color: var(--text-sec); text-align: left; }
     .msg-popover-item:hover { background: var(--bg-hover); color: var(--text); }
     .msg-popover-item.danger { color: #fca5a5; }
@@ -124,11 +132,14 @@
     .msg-edit-input { width: 100%; background: var(--bg-input); border: 1px solid var(--brand); border-radius: 8px; padding: 8px 10px; font-size: 13.5px; outline: none; }
     .msg-edit-hint { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--text-muted); }
     .msg-edit-hint button { color: #c9d2ff; font-weight: 700; }
-    .msg-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+    .msg-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; flex-wrap: wrap; }
     .msg-author { font-weight: 700; }
-    .msg-time { font-size: 11px; color: var(--text-muted); }
+    .msg-time { font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
     .bot-tag { font-size: 9.5px; font-weight: 800; background: var(--brand); color: #fff; padding: 1px 5px; border-radius: 4px; }
     .embed { margin-top: 6px; max-width: 480px; background: #232428; border-left: 4px solid var(--brand); border-radius: 6px; padding: 10px 12px; font-size: 13px; }
+
+    .scroll-bottom-btn { position: absolute; right: 18px; bottom: 80px; background: var(--brand); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 8px 14px; font-size: 12.5px; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 35; display: inline-flex; align-items: center; gap: 6px; transition: transform 0.14s, background 0.14s; }
+    .scroll-bottom-btn:hover { background: var(--brand-hover); transform: translateY(-2px); }
 
     .composer-wrap { padding: 0 12px calc(12px + env(safe-area-inset-bottom, 0px)); flex-shrink: 0; }
     .composer { display: flex; align-items: center; gap: 8px; background: var(--bg-elevated); border-radius: 10px; padding: 8px 10px; }
@@ -192,8 +203,8 @@
       .top-profile-btn { max-width: 145px; min-height: 40px; }
       .msg { gap: 10px; padding: 8px 6px; }
       .avatar { width: 38px; height: 38px; font-size: 17px; }
-      .msg-actions { display: none !important; }
       .composer button[type="submit"] { min-height: 42px; padding: 8px 14px; font-size: 14px; border-radius: 10px; }
+      .scroll-bottom-btn { bottom: 76px; right: 12px; }
     }
     .mention-pill { display: inline-block; padding: 1px 6px; border-radius: 5px; background: rgba(88,101,242,0.28); color: #c9d2ff; font-weight: 700; cursor: pointer; border: none; font-family: inherit; font-size: inherit; line-height: inherit; transition: background 0.12s; }
     .mention-pill:hover { background: rgba(88,101,242,0.5); text-decoration: underline; }
@@ -301,6 +312,7 @@
           </div>
         </header>
         <div id="messages-list" class="messages"></div>
+        <button type="button" id="scroll-bottom-btn" class="scroll-bottom-btn hidden" aria-label="Bajar al final">↓ Bajar al final</button>
         <div id="typing-bar" class="typing-bar hidden"></div>
         <div class="composer-wrap">
           <form id="composer-form" class="composer" style="position:relative">
@@ -323,8 +335,8 @@
       'use strict';
       const VERSION_INFO = {
         major: 7,
-        minor: 4,
-        label: '7.4',
+        minor: 5,
+        label: '7.5',
         rule: '7.1 -> 7.2 -> ... -> 7.10 (x10) -> 8.0',
         nextVersion(currentMajor, currentMinor, tenCountAtMinor10 = 0) {
           if (currentMinor < 10) return `${currentMajor}.${currentMinor + 1}`;
@@ -338,7 +350,50 @@
       const SESSION_KEY = 'supercord_session_v1';
       const MSG_CACHE_KEY = 'supercord_msg_cache_v1';
       const MSG_QUEUE_KEY = 'supercord_msg_queue_v1';
+      const STATUS_PREF_KEY = 'supercord_status_pref_v1';
       let regAvatarData = '';
+
+      const STATUS_LABELS = {
+        online: 'En línea',
+        idle: 'Ausente',
+        dnd: 'No molestar',
+        offline: 'Desconectado'
+      };
+
+      function getStatusClass(status) {
+        if (status === 'idle') return 'idle';
+        if (status === 'dnd') return 'dnd';
+        if (status === 'offline') return 'offline';
+        return 'online';
+      }
+
+      function getPreferredStatus() {
+        const s = localStorage.getItem(STATUS_PREF_KEY);
+        if (s === 'dnd' || s === 'idle' || s === 'online') return s;
+        return 'online';
+      }
+
+      function setPreferredStatus(status) {
+        if (status === 'dnd' || status === 'idle' || status === 'online') {
+          localStorage.setItem(STATUS_PREF_KEY, status);
+        }
+      }
+
+      function formatDateLabel(ts) {
+        const d = new Date(ts || Date.now());
+        const now = new Date();
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const startOfMsg = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        const diffDays = Math.round((startOfToday - startOfMsg) / 86400000);
+        if (diffDays === 0) return 'Hoy';
+        if (diffDays === 1) return 'Ayer';
+        return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+      }
+
+      function getDateKey(ts) {
+        const d = new Date(ts || Date.now());
+        return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+      }
 
       function setDrawerOpen(open) {
         const shell = document.querySelector('#main-app.shell');
@@ -599,6 +654,44 @@
         return fbMod;
       }
 
+      async function updateMyPresence(nextStatus) {
+        if (!state.me || !nextStatus) return;
+        if (state.me.status === nextStatus) return;
+        state.me.status = nextStatus;
+        const idx = state.users.findIndex((u) => u.id === state.me.id);
+        if (idx >= 0) state.users[idx].status = nextStatus;
+        render();
+        if (getBackendMode() === 'firebase') {
+          try {
+            const M = await loadFb();
+            await M.setDoc(M.doc(fbDb, 'vibechat_users', state.me.id), { status: nextStatus }, { merge: true });
+          } catch {}
+        } else {
+          saveLocal();
+        }
+      }
+
+      function handleAutoPresenceChange() {
+        if (!state.me) return;
+        const pref = getPreferredStatus();
+        if (document.hidden) {
+          // Cambio automático a Ausente cuando sale de la pestaña/app (si no tiene No molestar)
+          if (pref !== 'dnd') updateMyPresence('idle');
+        } else {
+          updateMyPresence(pref);
+        }
+      }
+
+      document.addEventListener('visibilitychange', handleAutoPresenceChange);
+      window.addEventListener('blur', () => {
+        if (!state.me) return;
+        if (getPreferredStatus() !== 'dnd') updateMyPresence('idle');
+      });
+      window.addEventListener('focus', () => {
+        if (!state.me) return;
+        updateMyPresence(getPreferredStatus());
+      });
+
       function stopListeners() {
         unsubs.forEach((u) => { try { u(); } catch {} });
         unsubs = [];
@@ -739,7 +832,6 @@
         stopListeners();
         await ensureDefaultFbServer(M);
 
-        // Cargar caché inmediata para no mostrar vacío antes del snapshot
         state.messages = mergeMessages([]);
         renderMessages();
         flushMessageQueue();
@@ -974,9 +1066,10 @@
           });
         }
 
+        const myDotClass = getStatusClass(state.me.status || getPreferredStatus());
         $('top-profile-slot').innerHTML = `
-          <button id="profile-btn" class="top-profile-btn" title="Mi cuenta, foto y descripción">
-            <div class="avatar" style="width:26px;height:26px;font-size:13px;background:${esc(state.me.avatarColor || '#5865f2')}">${renderAvatarHtml(state.me)}<span class="dot online" style="width:8px;height:8px"></span></div>
+          <button id="profile-btn" class="top-profile-btn" title="Mi cuenta, foto, estado y descripción">
+            <div class="avatar" style="width:26px;height:26px;font-size:13px;background:${esc(state.me.avatarColor || '#5865f2')}">${renderAvatarHtml(state.me)}<span class="dot ${myDotClass}" style="width:8px;height:8px"></span></div>
             <span class="top-profile-name">${esc(state.me.username)}</span>
             <span class="top-profile-gear">⚙️</span>
           </button>
@@ -995,8 +1088,9 @@
           <div class="cat-title"><span>Miembros — ${mIds.length}</span></div>
           ${mIds.map((id) => {
             const u = findUser(id);
+            const stClass = getStatusClass(u.status);
             return `<div class="member-row" data-user-card="${esc(u.id)}">
-              <div class="avatar" style="width:30px;height:30px;font-size:14px;background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}<span class="dot ${u.status === 'offline' ? 'offline' : 'online'}"></span></div>
+              <div class="avatar" style="width:30px;height:30px;font-size:14px;background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}<span class="dot ${stClass}" title="${esc(STATUS_LABELS[stClass] || 'En línea')}"></span></div>
               <div style="min-width:0">
                 <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
                   ${esc(u.username)}
@@ -1051,22 +1145,52 @@
         } else { saveLocal(); }
       }
 
+      function updateScrollBottomBtn() {
+        const listEl = $('messages-list');
+        const btn = $('scroll-bottom-btn');
+        if (!listEl || !btn) return;
+        const distFromBottom = listEl.scrollHeight - listEl.clientHeight - listEl.scrollTop;
+        btn.classList.toggle('hidden', distFromBottom < 180);
+      }
+
       function renderMessages() {
         const ch = getActiveChannel();
         if (!ch) return;
         const srv = getActiveServer();
         const list = state.messages.filter((m) => m.channelId === ch.id);
-        const prevScroll = $('messages-list').scrollTop;
-        const wasNearBottom = ($('messages-list').scrollHeight - $('messages-list').clientHeight - prevScroll) < 140;
+        const listEl = $('messages-list');
+        const prevScroll = listEl.scrollTop;
+        const wasNearBottom = (listEl.scrollHeight - listEl.clientHeight - prevScroll) < 140;
 
-        $('messages-list').innerHTML = list.map((m) => {
+        let lastDateKey = '';
+        listEl.innerHTML = list.map((m) => {
           const u = findUser(m.authorId);
-          const time = new Date(m.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const ts = m.createdAt || Date.now();
+          const dateKey = getDateKey(ts);
+          const dateDividerHtml = dateKey !== lastDateKey
+            ? `<div class="date-divider"><span>${esc(formatDateLabel(ts))}</span></div>`
+            : '';
+          lastDateKey = dateKey;
+
+          const time = new Date(ts).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false });
           const canEdit = !!(state.me && m.authorId === state.me.id && !m.isBot);
           const canDelete = !!(state.me && (m.authorId === state.me.id || isServerAdmin(srv)));
           const isEditing = state.editingMessageId === m.id;
           const editedTag = m.editedAt ? `<span class="msg-edited">(editado)</span>` : '';
           const isMenuOpen = state.openMsgMenuId === m.id;
+
+          const interactionHtml = m.interaction
+            ? (() => {
+                const iu = findUser(m.interaction.userId);
+                const cmdLabel = (m.interaction.command || '').split(/\s+/)[0] || '/comando';
+                return `<div class="slash-interaction">
+                  <span class="slash-interaction-avatar" style="background:${esc(iu.avatarColor || '#5865f2')}">${renderAvatarHtml(iu)}</span>
+                  <button type="button" class="slash-interaction-name" data-user-card="${esc(m.interaction.userId)}">${esc(m.interaction.username || iu.username)}</button>
+                  <span>usó</span>
+                  <span class="slash-interaction-cmd">${esc(cmdLabel)}</span>
+                </div>`;
+              })()
+            : '';
 
           const bodyHtml = isEditing
             ? `<div class="msg-edit-box">
@@ -1080,57 +1204,72 @@
 
           const moreBtnHtml = (!isEditing && (canEdit || canDelete)) ? `
             <div class="msg-more-wrap">
-              <button type="button" class="msg-more-btn" data-more-msg="${esc(m.id)}" aria-expanded="${isMenuOpen ? 'true' : 'false'}" aria-label="Opciones del mensaje">⋯</button>
+              <button type="button" class="msg-more-btn" data-more-msg="${esc(m.id)}" aria-expanded="${isMenuOpen ? 'true' : 'false'}" title="Opciones del mensaje">⋯</button>
               ${isMenuOpen ? `<div class="msg-popover" role="menu">
                 ${canEdit ? `<button type="button" class="msg-popover-item" data-edit-msg="${esc(m.id)}">✏️ Editar mensaje</button>` : ''}
                 ${canDelete ? `<button type="button" class="msg-popover-item danger" data-del-msg="${esc(m.id)}">🗑️ Borrar mensaje</button>` : ''}
               </div>` : ''}
             </div>` : '';
 
-          return `<div class="msg" data-msg-id="${esc(m.id)}">
-            <button type="button" class="avatar" data-user-card="${esc(u.id)}" style="background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}</button>
-            <div style="flex:1;min-width:0">
-              <div class="msg-head">
-                <button type="button" class="msg-author-btn" data-user-card="${esc(u.id)}">${esc(u.username)}</button>
-                ${u.isBot || m.isBot ? '<span class="bot-tag">BOT</span>' : ''}
-                <span class="msg-time">${time}</span>
+          return `<div class="msg-wrap">
+            ${dateDividerHtml}
+            ${interactionHtml}
+            <div class="msg" data-msg-id="${esc(m.id)}">
+              <button type="button" class="avatar" data-user-card="${esc(u.id)}" style="background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}</button>
+              <div style="flex:1;min-width:0">
+                <div class="msg-head">
+                  <button type="button" class="msg-author-btn" data-user-card="${esc(u.id)}">${esc(u.username)}</button>
+                  ${u.isBot || m.isBot ? '<span class="bot-tag">BOT</span>' : ''}
+                  <span class="msg-time" title="${esc(new Date(ts).toLocaleString('es-ES'))}">${time}</span>
+                </div>
+                ${bodyHtml}
+                ${m.embed ? `<div class="embed"><strong>${esc(m.embed.title)}</strong><div style="margin-top:4px;color:var(--text-sec)">${esc(m.embed.desc)}</div></div>` : ''}
               </div>
-              ${bodyHtml}
-              ${m.embed ? `<div class="embed"><strong>${esc(m.embed.title)}</strong><div style="margin-top:4px;color:var(--text-sec)">${esc(m.embed.desc)}</div></div>` : ''}
+              ${moreBtnHtml}
             </div>
-            ${moreBtnHtml}
           </div>`;
         }).join('') || '<div style="color:var(--text-muted);padding:12px">Aún no hay mensajes. ¡Escribe el primero o usa <code>/help</code>!</div>';
 
-        $('messages-list').querySelectorAll('[data-user-card]').forEach((el) => { el.onclick = () => openUserCardModal(el.dataset.userCard); });
-        $('messages-list').querySelectorAll('[data-more-msg]').forEach((btn) => {
+        listEl.querySelectorAll('[data-user-card]').forEach((el) => { el.onclick = () => openUserCardModal(el.dataset.userCard); });
+        listEl.querySelectorAll('[data-more-msg]').forEach((btn) => {
           btn.onclick = (ev) => { ev.stopPropagation(); state.openMsgMenuId = state.openMsgMenuId === btn.dataset.moreMsg ? null : btn.dataset.moreMsg; renderMessages(); };
         });
-        $('messages-list').querySelectorAll('[data-edit-msg]').forEach((btn) => {
+        listEl.querySelectorAll('[data-edit-msg]').forEach((btn) => {
           btn.onclick = () => { state.openMsgMenuId = null; state.editingMessageId = btn.dataset.editMsg; renderMessages(); };
         });
-        $('messages-list').querySelectorAll('[data-del-msg]').forEach((btn) => {
+        listEl.querySelectorAll('[data-del-msg]').forEach((btn) => {
           btn.onclick = () => { state.openMsgMenuId = null; deleteMessageById(btn.dataset.delMsg); };
         });
-        $('messages-list').querySelectorAll('[data-edit-cancel]').forEach((btn) => {
+        listEl.querySelectorAll('[data-edit-cancel]').forEach((btn) => {
           btn.onclick = () => { state.editingMessageId = null; renderMessages(); };
         });
-        $('messages-list').querySelectorAll('[data-edit-save]').forEach((btn) => {
+        listEl.querySelectorAll('[data-edit-save]').forEach((btn) => {
           btn.onclick = () => {
             const id = btn.dataset.editSave;
-            const inp = $('messages-list').querySelector(`[data-edit-input="${CSS.escape(id)}"]`);
+            const inp = listEl.querySelector(`[data-edit-input="${CSS.escape(id)}"]`);
             saveEditedMessage(id, inp ? inp.value : '');
           };
         });
-        $('messages-list').querySelectorAll('[data-edit-input]').forEach((inp) => {
+        listEl.querySelectorAll('[data-edit-input]').forEach((inp) => {
           inp.onkeydown = (e) => {
             if (e.key === 'Enter') { e.preventDefault(); saveEditedMessage(inp.dataset.editInput, inp.value); }
             else if (e.key === 'Escape') { e.preventDefault(); state.editingMessageId = null; renderMessages(); }
           };
         });
         if (wasNearBottom || state.editingMessageId === null) {
-          $('messages-list').scrollTop = $('messages-list').scrollHeight;
+          listEl.scrollTop = listEl.scrollHeight;
         }
+        updateScrollBottomBtn();
+      }
+
+      if ($('messages-list')) {
+        $('messages-list').addEventListener('scroll', updateScrollBottomBtn);
+      }
+      if ($('scroll-bottom-btn')) {
+        $('scroll-bottom-btn').onclick = () => {
+          const listEl = $('messages-list');
+          if (listEl) listEl.scrollTo({ top: listEl.scrollHeight, behavior: 'smooth' });
+        };
       }
 
       async function persistMessageWithRetry(msg) {
@@ -1153,21 +1292,32 @@
 
       async function sendMessage(text) {
         const ch = getActiveChannel();
-        if (!ch || !text.trim() || !state.me) return;
+        const clean = text.trim();
+        if (!ch || !clean || !state.me) return;
+
+        const botReply = buildBotReply(clean, ch.id);
+        if (botReply) {
+          botReply.interaction = {
+            userId: state.me.id,
+            username: state.me.username || 'Usuario',
+            command: clean
+          };
+          state.messages.push(botReply);
+          renderMessages();
+          await persistMessageWithRetry(botReply);
+          return;
+        }
+
         const msg = {
           id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
           channelId: ch.id,
           authorId: state.me.id,
-          content: text.trim(),
+          content: clean,
           createdAt: Date.now()
         };
-        const botReply = buildBotReply(text.trim(), ch.id);
         state.messages.push(msg);
-        if (botReply) state.messages.push(botReply);
         renderMessages();
-
         await persistMessageWithRetry(msg);
-        if (botReply) await persistMessageWithRetry(botReply);
       }
 
       function getGeneralChannelId(srv) {
@@ -1395,6 +1545,7 @@
       function openUserCardModal(userId) {
         const u = findUser(userId);
         const srv = getActiveServer();
+        const stClass = getStatusClass(u.status);
         const targetIsOwner = !!(srv && isServerOwner(srv, u.id));
         const targetIsAdmin = !!(srv && (srv.adminIds || []).includes(u.id));
         const canToggleAdmin = !!(srv && isServerOwner(srv) && !u.isBot && u.id !== srv.ownerId);
@@ -1405,7 +1556,7 @@
             <div class="profile-hero-avatar" style="background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}</div>
             <div style="min-width:0">
               <div style="font-size:18px;font-weight:800">${esc(u.username)} ${u.isBot ? '<span class="bot-tag">BOT</span>' : ''} ${targetIsOwner ? '<span class="owner-tag">DUEÑO</span>' : (targetIsAdmin ? '<span class="admin-tag">ADMIN</span>' : '')}</div>
-              <div style="font-size:12px;color:var(--text-muted)">${u.status === 'offline' ? 'Desconectado' : 'En línea'}</div>
+              <div style="font-size:12px;color:var(--text-muted)">${esc(STATUS_LABELS[stClass] || 'En línea')}</div>
             </div>
           </div>
           <div class="field"><label>Descripción</label><div style="background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text-sec)">${esc((u.bio || '').trim() || 'Sin descripción.')}</div></div>
@@ -1420,6 +1571,7 @@
 
       function openProfileModal() {
         let nextImg = state.me.avatarImage || '';
+        const currentPref = getPreferredStatus();
         openModal(`
           <div class="modal-head" style="gap:10px;flex-wrap:wrap">
             <h3>Mi cuenta y descripción</h3>
@@ -1437,6 +1589,14 @@
           </div>
           <form id="f-profile">
             <div class="field"><label>Nombre de usuario</label><input id="pf-name" value="${esc(state.me.username || '')}" required maxlength="24" /></div>
+            <div class="field">
+              <label>Estado (Ausente se activa solo al salir)</label>
+              <select id="pf-status">
+                <option value="online" ${currentPref === 'online' ? 'selected' : ''}>🟢 En línea</option>
+                <option value="idle" ${currentPref === 'idle' ? 'selected' : ''}>🟡 Ausente</option>
+                <option value="dnd" ${currentPref === 'dnd' ? 'selected' : ''}>🔴 No molestar</option>
+              </select>
+            </div>
             <div class="field">
               <label>Foto de perfil</label>
               <div class="gallery-row">
@@ -1492,8 +1652,10 @@
           e.preventDefault();
           const newName = $('pf-name').value.trim();
           const newBio = $('pf-bio').value.trim();
+          const newStatus = $('pf-status') ? $('pf-status').value : 'online';
           if (!newName) return toast('El nombre no puede estar vacío');
-          const patch = { username: newName, avatarImage: nextImg, avatarEmoji: nextImg ? '' : (state.me.avatarEmoji || '🎧'), bio: newBio, avatarColor: state.me.avatarColor || '#5865f2' };
+          setPreferredStatus(newStatus);
+          const patch = { username: newName, status: newStatus, avatarImage: nextImg, avatarEmoji: nextImg ? '' : (state.me.avatarEmoji || '🎧'), bio: newBio, avatarColor: state.me.avatarColor || '#5865f2' };
           state.me = { ...state.me, ...patch };
           if (getBackendMode() === 'firebase') {
             const M = await loadFb();
@@ -1532,14 +1694,15 @@
         if (!raw) return;
         let sess = null;
         try { sess = JSON.parse(raw); } catch { return; }
+        const prefStatus = getPreferredStatus();
         if (getBackendMode() === 'firebase' && sess.mode === 'firebase') {
           try {
             const M = await loadFb();
             M.onAuthStateChanged(fbAuth, async (fbUser) => {
               if (!fbUser) return;
               const snap = await M.getDoc(M.doc(fbDb, 'vibechat_users', fbUser.uid));
-              state.me = snap.exists() ? { id: snap.id, ...snap.data() } : { id: fbUser.uid, username: sess.username, avatarColor: '#5865f2', avatarEmoji: '✨', status: 'online' };
-              await M.setDoc(M.doc(fbDb, 'vibechat_users', fbUser.uid), { status: 'online' }, { merge: true });
+              state.me = snap.exists() ? { id: snap.id, ...snap.data(), status: prefStatus } : { id: fbUser.uid, username: sess.username, avatarColor: '#5865f2', avatarEmoji: '✨', status: prefStatus };
+              await M.setDoc(M.doc(fbDb, 'vibechat_users', fbUser.uid), { status: prefStatus }, { merge: true });
               await startFbSync();
             });
           } catch {}
@@ -1548,6 +1711,7 @@
           state.users = d.users; state.servers = d.servers; state.messages = mergeMessages(d.messages);
           const found = state.users.find((u) => u.id === sess.id || u.username.toLowerCase() === (sess.username || '').toLowerCase());
           if (found) {
+            found.status = prefStatus;
             state.me = found;
             state.activeServerId = state.servers[0]?.id || null;
             const chs = ensureServerChannels(state.servers[0]);
@@ -1600,20 +1764,21 @@
         if (!name) { $('auth-err').textContent = 'Escribe tu nombre de usuario.'; return $('auth-err').classList.remove('hidden'); }
         if (pass.length < 6) { $('auth-err').textContent = 'La contraseña debe tener al menos 6 caracteres.'; return $('auth-err').classList.remove('hidden'); }
         try {
+          const prefStatus = getPreferredStatus();
           if (getBackendMode() === 'firebase') {
             const M = await loadFb();
             const email = nameToEmail(name);
             let cred;
             if (authMode === 'register') {
               cred = await M.createUserWithEmailAndPassword(fbAuth, email, pass);
-              const prof = { id: cred.user.uid, username: name, passwordHash: await hashPass(pass), bio: '', avatarColor: '#5865f2', avatarEmoji: '✨', avatarImage: regAvatarData || '', status: 'online' };
+              const prof = { id: cred.user.uid, username: name, passwordHash: await hashPass(pass), bio: '', avatarColor: '#5865f2', avatarEmoji: '✨', avatarImage: regAvatarData || '', status: prefStatus };
               await M.setDoc(M.doc(fbDb, 'vibechat_users', cred.user.uid), prof);
               state.me = prof;
             } else {
               cred = await M.signInWithEmailAndPassword(fbAuth, email, pass);
               const snap = await M.getDoc(M.doc(fbDb, 'vibechat_users', cred.user.uid));
-              state.me = snap.exists() ? { id: snap.id, ...snap.data() } : { id: cred.user.uid, username: name, avatarColor: '#5865f2', avatarEmoji: '✨', status: 'online' };
-              await M.setDoc(M.doc(fbDb, 'vibechat_users', cred.user.uid), { status: 'online' }, { merge: true });
+              state.me = snap.exists() ? { id: snap.id, ...snap.data(), status: prefStatus } : { id: cred.user.uid, username: name, avatarColor: '#5865f2', avatarEmoji: '✨', status: prefStatus };
+              await M.setDoc(M.doc(fbDb, 'vibechat_users', cred.user.uid), { status: prefStatus }, { merge: true });
             }
             saveSession(state.me);
             await startFbSync();
@@ -1626,7 +1791,7 @@
             const existing = state.users.find((u) => u.username.toLowerCase() === name.toLowerCase());
             if (authMode === 'register') {
               if (existing) { const err = new Error('exists'); err.code = 'auth/email-already-in-use'; throw err; }
-              const u = { id: 'u-' + Date.now().toString(36), username: name, passwordHash: passHash, avatarColor: '#5865f2', avatarEmoji: '✨', avatarImage: regAvatarData || '', status: 'online' };
+              const u = { id: 'u-' + Date.now().toString(36), username: name, passwordHash: passHash, avatarColor: '#5865f2', avatarEmoji: '✨', avatarImage: regAvatarData || '', status: prefStatus };
               state.users.push(u);
               state.servers[0].memberIds.push(u.id);
               saveLocal();
@@ -1634,6 +1799,7 @@
             } else {
               if (!existing) { const err = new Error('not-found'); err.code = 'auth/user-not-found'; throw err; }
               if (existing.passwordHash !== passHash) { const err = new Error('wrong-pass'); err.code = 'auth/wrong-password'; throw err; }
+              existing.status = prefStatus;
               state.me = existing;
             }
             saveSession(state.me);
