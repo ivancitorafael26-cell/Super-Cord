@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SuperCord — v7.2</title>
-  <meta name="supercord-version" content="7.2" />
+  <title>SuperCord — v7.4</title>
+  <meta name="supercord-version" content="7.4" />
   <meta name="supercord-release-rule" content="7.1 -> 7.2 -> ... -> 7.10 (10 releases) -> 8.0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2322c55e'/%3E%3Cpath d='M12 19c0-3.8 3.1-7 7-7h26c3.9 0 7 3.2 7 7v16c0 3.9-3.1 7-7 7H31l-11 9v-9h-1c-3.9 0-7-3.1-7-7V19z' fill='%23ef4444' stroke='%2311121a' stroke-width='2.5'/%3E%3Ccircle cx='23' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='41' cy='27' r='3.4' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
@@ -111,10 +111,10 @@
     .msg-act-btn { padding: 4px 8px; border-radius: 5px; font-size: 12px; color: var(--text-sec); font-weight: 700; }
     .msg-act-btn:hover { background: var(--bg-hover); color: var(--text); }
     .msg-act-btn.danger:hover { background: rgba(242,63,67,0.22); color: #fca5a5; }
-    .msg-more-wrap { position: relative; display: inline-flex; align-items: center; margin-top: 4px; }
-    .msg-more-btn { width: 28px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 900; letter-spacing: 1px; color: var(--text-muted); background: rgba(255,255,255,0.04); border: 1px solid var(--border); }
-    .msg-more-btn:hover, .msg-more-btn[aria-expanded="true"] { background: var(--bg-hover); color: var(--text); }
-    .msg-popover { position: absolute; left: 0; top: calc(100% + 4px); min-width: 148px; background: #1e1f26; border: 1px solid var(--border); border-radius: 8px; padding: 4px; box-shadow: 0 10px 28px rgba(0,0,0,0.55); z-index: 30; display: flex; flex-direction: column; gap: 2px; }
+    .msg-more-wrap { position: relative; display: inline-flex; align-items: center; align-self: flex-start; flex-shrink: 0; margin-left: auto; margin-top: 2px; }
+    .msg-more-btn { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; line-height: 1; color: var(--text-muted); background: rgba(255,255,255,0.04); border: 1px solid var(--border); transition: background 0.14s, color 0.14s, border-color 0.14s; }
+    .msg-more-btn:hover, .msg-more-btn[aria-expanded="true"] { background: var(--bg-hover); color: var(--text); border-color: rgba(255,255,255,0.22); }
+    .msg-popover { position: absolute; right: 0; left: auto; top: calc(100% + 4px); min-width: 148px; background: #1e1f26; border: 1px solid var(--border); border-radius: 8px; padding: 4px; box-shadow: 0 10px 28px rgba(0,0,0,0.55); z-index: 30; display: flex; flex-direction: column; gap: 2px; }
     .msg-popover-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 700; color: var(--text-sec); text-align: left; }
     .msg-popover-item:hover { background: var(--bg-hover); color: var(--text); }
     .msg-popover-item.danger { color: #fca5a5; }
@@ -323,8 +323,8 @@
       'use strict';
       const VERSION_INFO = {
         major: 7,
-        minor: 2,
-        label: '7.2',
+        minor: 4,
+        label: '7.4',
         rule: '7.1 -> 7.2 -> ... -> 7.10 (x10) -> 8.0',
         nextVersion(currentMajor, currentMinor, tenCountAtMinor10 = 0) {
           if (currentMinor < 10) return `${currentMajor}.${currentMinor + 1}`;
@@ -336,6 +336,8 @@
       const FB_KEY = 'supercord_fb_cfg_v1';
       const LOCAL_KEY = 'supercord_local_v1';
       const SESSION_KEY = 'supercord_session_v1';
+      const MSG_CACHE_KEY = 'supercord_msg_cache_v1';
+      const MSG_QUEUE_KEY = 'supercord_msg_queue_v1';
       let regAvatarData = '';
 
       function setDrawerOpen(open) {
@@ -346,14 +348,68 @@
 
       function friendlyAuthError(err, mode) {
         const code = err && err.code ? String(err.code) : '';
-        if (code === 'auth/email-already-in-use') return 'Ese nombre de usuario ya está registrado.';
+        if (code === 'auth/email-already-in-use') return 'Ese nombre de usuario ya está registrado. Elige otro.';
         if (code === 'auth/weak-password') return 'La contraseña debe tener al menos 6 caracteres.';
-        if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-          return 'Nombre o contraseña incorrectos.';
+        if (code === 'auth/invalid-credential' || code === 'auth/wrong-password') {
+          return 'La contraseña o el nombre no coinciden con una cuenta existente.';
+        }
+        if (code === 'auth/user-not-found') return 'No existe una cuenta con ese nombre. Revisa o crea una.';
+        if (code === 'auth/network-request-failed') return 'No hay conexión o el servidor tardó demasiado. Revisa tu internet.';
+        if (code === 'auth/too-many-requests') return 'Demasiados intentos seguidos. Espera un minuto y vuelve a probar.';
+        if (code === 'auth/user-disabled') return 'Esta cuenta está deshabilitada temporalmente.';
+        if (code === 'auth/invalid-email') return 'Usa un nombre con letras o números válidos (sin símbolos raros).';
+        if (code === 'auth/operation-not-allowed' || code === 'auth/configuration-not-found') {
+          return 'El acceso está temporalmente deshabilitado en el servidor (no es tu culpa).';
         }
         return mode === 'register'
-          ? 'No se pudo crear la cuenta. Intenta con otro nombre.'
-          : 'No se pudo iniciar sesión. Revisa tus datos.';
+          ? 'No se pudo completar el registro. Intenta de nuevo en unos segundos.'
+          : 'No se pudo iniciar sesión por un fallo temporal. Intenta de nuevo.';
+      }
+
+      function readJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed ?? fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function writeJson(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch {}
+      }
+
+      function saveMessageCache(messages) {
+        const trimmed = (Array.isArray(messages) ? messages : []).slice(-300);
+        writeJson(MSG_CACHE_KEY, trimmed);
+      }
+
+      function loadMessageCache() {
+        const list = readJson(MSG_CACHE_KEY, []);
+        return Array.isArray(list) ? list : [];
+      }
+
+      function enqueuePendingMessage(msg) {
+        if (!msg || !msg.id) return;
+        const queue = readJson(MSG_QUEUE_KEY, []);
+        const map = new Map(queue.map((m) => [m.id, m]));
+        map.set(msg.id, msg);
+        writeJson(MSG_QUEUE_KEY, Array.from(map.values()).slice(-300));
+      }
+
+      function dequeuePendingMessage(msgId) {
+        if (!msgId) return;
+        const queue = readJson(MSG_QUEUE_KEY, []).filter((m) => m.id !== msgId);
+        writeJson(MSG_QUEUE_KEY, queue);
+      }
+
+      function getPendingMessages() {
+        const queue = readJson(MSG_QUEUE_KEY, []);
+        return Array.isArray(queue) ? queue : [];
       }
 
       function openImageCropper(file) {
@@ -479,7 +535,7 @@
         typingMap: {},
         editingMessageId: null,
         openMsgMenuId: null,
-        _deletedMsgIds: new Set()
+        _deletedMsgIds: new Set(readJson('supercord_deleted_msg_ids_v1', []))
       };
 
       const $ = (id) => document.getElementById(id);
@@ -550,7 +606,9 @@
 
       function seedLocal() {
         const saved = localStorage.getItem(LOCAL_KEY);
-        if (saved) return JSON.parse(saved);
+        if (saved) {
+          try { return JSON.parse(saved); } catch {}
+        }
         const now = Date.now();
         const data = {
           users: [
@@ -583,6 +641,7 @@
 
       const saveLocal = () => {
         localStorage.setItem(LOCAL_KEY, JSON.stringify({ users: state.users, servers: state.servers, messages: state.messages }));
+        saveMessageCache(state.messages);
       };
 
       const saveSession = (user) => {
@@ -630,10 +689,60 @@
         }
       }
 
+      async function flushMessageQueue() {
+        if (getBackendMode() !== 'firebase') return;
+        const pending = getPendingMessages();
+        if (!pending.length) return;
+        try {
+          const M = await loadFb();
+          for (const msg of pending) {
+            if (state._deletedMsgIds.has(msg.id)) {
+              dequeuePendingMessage(msg.id);
+              continue;
+            }
+            await M.setDoc(M.doc(fbDb, 'vibechat_messages', msg.id), msg, { merge: true });
+            dequeuePendingMessage(msg.id);
+          }
+        } catch {}
+      }
+
+      function mergeMessages(remoteList) {
+        const deletedIds = state._deletedMsgIds || new Set();
+        const byId = new Map();
+
+        loadMessageCache().forEach((m) => {
+          if (m && m.id && !deletedIds.has(m.id)) byId.set(m.id, m);
+        });
+        getPendingMessages().forEach((m) => {
+          if (m && m.id && !deletedIds.has(m.id)) byId.set(m.id, m);
+        });
+        (Array.isArray(state.messages) ? state.messages : []).forEach((m) => {
+          if (m && m.id && !deletedIds.has(m.id)) byId.set(m.id, m);
+        });
+        (Array.isArray(remoteList) ? remoteList : []).forEach((m) => {
+          if (!m || !m.id || deletedIds.has(m.id)) return;
+          const prev = byId.get(m.id);
+          if (prev && (prev.editedAt || 0) > (m.editedAt || 0)) {
+            byId.set(m.id, prev);
+          } else {
+            byId.set(m.id, m);
+          }
+        });
+
+        const merged = Array.from(byId.values()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        saveMessageCache(merged);
+        return merged;
+      }
+
       async function startFbSync() {
         const M = await loadFb();
         stopListeners();
         await ensureDefaultFbServer(M);
+
+        // Cargar caché inmediata para no mostrar vacío antes del snapshot
+        state.messages = mergeMessages([]);
+        renderMessages();
+        flushMessageQueue();
 
         unsubs.push(M.onSnapshot(M.collection(fbDb, 'vibechat_users'), (snap) => {
           state.users = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -650,25 +759,27 @@
           render();
         }));
         let initialMsgLoad = true;
-        unsubs.push(M.onSnapshot(M.query(M.collection(fbDb, 'vibechat_messages'), M.limitToLast(250)), (snap) => {
-          const prevIds = new Set(state.messages.map((m) => m.id));
-          const remote = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          const remoteIds = new Set(remote.map((m) => m.id));
-          const deletedLocalIds = state._deletedMsgIds || new Set();
-          const pendingLocal = state.messages.filter((m) => !remoteIds.has(m.id) && !deletedLocalIds.has(m.id) && String(m.id).startsWith('m-'));
-          state.messages = [...remote, ...pendingLocal].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-          if (!initialMsgLoad && state.me) {
-            remote.forEach((m) => {
-              if (!prevIds.has(m.id) && m.authorId !== state.me.id) {
-                checkMentionNotification(m);
-              }
-            });
+        unsubs.push(M.onSnapshot(
+          M.query(M.collection(fbDb, 'vibechat_messages'), M.orderBy('createdAt', 'asc'), M.limitToLast(250)),
+          (snap) => {
+            const prevIds = new Set(state.messages.map((m) => m.id));
+            const remote = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            remote.forEach((m) => dequeuePendingMessage(m.id));
+            state.messages = mergeMessages(remote);
+            if (!initialMsgLoad && state.me) {
+              remote.forEach((m) => {
+                if (!prevIds.has(m.id) && m.authorId !== state.me.id) {
+                  checkMentionNotification(m);
+                }
+              });
+            }
+            initialMsgLoad = false;
+            renderMessages();
+          },
+          () => {
+            toast('No se pudieron sincronizar los mensajes en este momento.');
           }
-          initialMsgLoad = false;
-          renderMessages();
-        }, () => {
-          toast('No se pudieron sincronizar los mensajes en este momento.');
-        }));
+        ));
 
         unsubs.push(M.onSnapshot(M.collection(fbDb, 'vibechat_typing'), (snap) => {
           state.typingMap = {};
@@ -678,6 +789,10 @@
           renderTypingBar();
         }, () => {}));
       }
+
+      window.addEventListener('online', () => {
+        flushMessageQueue();
+      });
 
       function getActiveServer() { return state.servers.find((s) => s.id === state.activeServerId) || state.servers[0] || null; }
       function ensureServerChannels(srv) {
@@ -905,25 +1020,34 @@
         if (!target) return renderMessages();
         target.content = trimmed;
         target.editedAt = Date.now();
+        saveMessageCache(state.messages);
         renderMessages();
         if (getBackendMode() === 'firebase') {
           try {
             const M = await loadFb();
             await M.setDoc(M.doc(fbDb, 'vibechat_messages', msgId), { content: trimmed, editedAt: target.editedAt }, { merge: true });
-          } catch { saveLocal(); toast('No se pudo editar el mensaje.'); }
+            dequeuePendingMessage(msgId);
+          } catch {
+            enqueuePendingMessage(target);
+            saveLocal();
+            toast('Guardado localmente; se reintentará al reconectar.');
+          }
         } else { saveLocal(); }
       }
 
       async function deleteMessageById(msgId) {
         state._deletedMsgIds.add(msgId);
+        writeJson('supercord_deleted_msg_ids_v1', Array.from(state._deletedMsgIds).slice(-300));
+        dequeuePendingMessage(msgId);
         if (state.editingMessageId === msgId) state.editingMessageId = null;
         state.messages = state.messages.filter((m) => m.id !== msgId);
+        saveMessageCache(state.messages);
         renderMessages();
         if (getBackendMode() === 'firebase') {
           try {
             const M = await loadFb();
             await M.deleteDoc(M.doc(fbDb, 'vibechat_messages', msgId));
-          } catch { saveLocal(); toast('No se pudo borrar el mensaje.'); }
+          } catch { saveLocal(); toast('No se pudo borrar el mensaje en la nube.'); }
         } else { saveLocal(); }
       }
 
@@ -952,14 +1076,16 @@
                   <span><button type="button" data-edit-cancel="${esc(m.id)}">Cancelar</button> · <button type="button" data-edit-save="${esc(m.id)}">Guardar</button></span>
                 </div>
               </div>`
-            : `${m.content ? `<div>${formatMentionsHtml(m.content)}${editedTag}</div>` : ''}${(!isEditing && (canEdit || canDelete)) ? `
-              <div class="msg-more-wrap">
-                <button type="button" class="msg-more-btn" data-more-msg="${esc(m.id)}" aria-expanded="${isMenuOpen ? 'true' : 'false'}">⋯</button>
-                ${isMenuOpen ? `<div class="msg-popover" role="menu">
-                  ${canEdit ? `<button type="button" class="msg-popover-item" data-edit-msg="${esc(m.id)}">✏️ Editar mensaje</button>` : ''}
-                  ${canDelete ? `<button type="button" class="msg-popover-item danger" data-del-msg="${esc(m.id)}">🗑️ Borrar mensaje</button>` : ''}
-                </div>` : ''}
-              </div>` : ''}`;
+            : `${m.content ? `<div>${formatMentionsHtml(m.content)}${editedTag}</div>` : ''}`;
+
+          const moreBtnHtml = (!isEditing && (canEdit || canDelete)) ? `
+            <div class="msg-more-wrap">
+              <button type="button" class="msg-more-btn" data-more-msg="${esc(m.id)}" aria-expanded="${isMenuOpen ? 'true' : 'false'}" aria-label="Opciones del mensaje">⋯</button>
+              ${isMenuOpen ? `<div class="msg-popover" role="menu">
+                ${canEdit ? `<button type="button" class="msg-popover-item" data-edit-msg="${esc(m.id)}">✏️ Editar mensaje</button>` : ''}
+                ${canDelete ? `<button type="button" class="msg-popover-item danger" data-del-msg="${esc(m.id)}">🗑️ Borrar mensaje</button>` : ''}
+              </div>` : ''}
+            </div>` : '';
 
           return `<div class="msg" data-msg-id="${esc(m.id)}">
             <button type="button" class="avatar" data-user-card="${esc(u.id)}" style="background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}</button>
@@ -972,6 +1098,7 @@
               ${bodyHtml}
               ${m.embed ? `<div class="embed"><strong>${esc(m.embed.title)}</strong><div style="margin-top:4px;color:var(--text-sec)">${esc(m.embed.desc)}</div></div>` : ''}
             </div>
+            ${moreBtnHtml}
           </div>`;
         }).join('') || '<div style="color:var(--text-muted);padding:12px">Aún no hay mensajes. ¡Escribe el primero o usa <code>/help</code>!</div>';
 
@@ -1006,6 +1133,24 @@
         }
       }
 
+      async function persistMessageWithRetry(msg) {
+        enqueuePendingMessage(msg);
+        saveMessageCache(state.messages);
+        if (getBackendMode() === 'firebase') {
+          try {
+            const M = await loadFb();
+            await M.setDoc(M.doc(fbDb, 'vibechat_messages', msg.id), msg, { merge: true });
+            dequeuePendingMessage(msg.id);
+          } catch {
+            saveLocal();
+            toast('Guardado en respaldo local; reintentando conexión...');
+          }
+        } else {
+          dequeuePendingMessage(msg.id);
+          saveLocal();
+        }
+      }
+
       async function sendMessage(text) {
         const ch = getActiveChannel();
         if (!ch || !text.trim() || !state.me) return;
@@ -1021,16 +1166,8 @@
         if (botReply) state.messages.push(botReply);
         renderMessages();
 
-        if (getBackendMode() === 'firebase') {
-          try {
-            const M = await loadFb();
-            await M.setDoc(M.doc(fbDb, 'vibechat_messages', msg.id), msg);
-            if (botReply) await M.setDoc(M.doc(fbDb, 'vibechat_messages', botReply.id), botReply);
-          } catch {
-            saveLocal();
-            toast('No se pudo enviar el mensaje en este momento.');
-          }
-        } else { saveLocal(); }
+        await persistMessageWithRetry(msg);
+        if (botReply) await persistMessageWithRetry(botReply);
       }
 
       function getGeneralChannelId(srv) {
@@ -1055,9 +1192,7 @@
         };
         state.messages.push(welcomeMsg);
         renderMessages();
-        if (getBackendMode() === 'firebase') {
-          try { const M = await loadFb(); await M.setDoc(M.doc(fbDb, 'vibechat_messages', welcomeMsg.id), welcomeMsg); } catch {}
-        } else { saveLocal(); }
+        await persistMessageWithRetry(welcomeMsg);
       }
 
       function buildBotReply(text, channelId) {
@@ -1410,12 +1545,13 @@
           } catch {}
         } else {
           const d = seedLocal();
-          state.users = d.users; state.servers = d.servers; state.messages = d.messages;
+          state.users = d.users; state.servers = d.servers; state.messages = mergeMessages(d.messages);
           const found = state.users.find((u) => u.id === sess.id || u.username.toLowerCase() === (sess.username || '').toLowerCase());
           if (found) {
             state.me = found;
             state.activeServerId = state.servers[0]?.id || null;
-            state.activeChannelId = state.servers[0].channels[0].id;
+            const chs = ensureServerChannels(state.servers[0]);
+            state.activeChannelId = chs[0]?.id || null;
             render();
             triggerServerWelcomeIfNeeded(state.servers[0]);
           }
@@ -1485,23 +1621,25 @@
             if (s0) triggerServerWelcomeIfNeeded(s0);
           } else {
             const d = seedLocal();
-            state.users = d.users; state.servers = d.servers; state.messages = d.messages;
+            state.users = d.users; state.servers = d.servers; state.messages = mergeMessages(d.messages);
             const passHash = await hashPass(pass);
             const existing = state.users.find((u) => u.username.toLowerCase() === name.toLowerCase());
             if (authMode === 'register') {
-              if (existing) throw new Error('Ese nombre de usuario ya existe.');
+              if (existing) { const err = new Error('exists'); err.code = 'auth/email-already-in-use'; throw err; }
               const u = { id: 'u-' + Date.now().toString(36), username: name, passwordHash: passHash, avatarColor: '#5865f2', avatarEmoji: '✨', avatarImage: regAvatarData || '', status: 'online' };
               state.users.push(u);
               state.servers[0].memberIds.push(u.id);
               saveLocal();
               state.me = u;
             } else {
-              if (!existing || existing.passwordHash !== passHash) throw new Error('Nombre o contraseña incorrectos.');
+              if (!existing) { const err = new Error('not-found'); err.code = 'auth/user-not-found'; throw err; }
+              if (existing.passwordHash !== passHash) { const err = new Error('wrong-pass'); err.code = 'auth/wrong-password'; throw err; }
               state.me = existing;
             }
             saveSession(state.me);
             state.activeServerId = state.servers[0]?.id || null;
-            state.activeChannelId = state.servers[0].channels[0].id;
+            const chs = ensureServerChannels(state.servers[0]);
+            state.activeChannelId = chs[0]?.id || null;
             render();
           }
         } catch (err) {
