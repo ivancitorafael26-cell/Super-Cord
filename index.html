@@ -87,7 +87,7 @@
     .side-header { height: 52px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.28); font-weight: 800; font-size: 15px; box-shadow: 0 1px 0 rgba(0,0,0,0.2); }
     .srv-banner-card { padding: 10px 12px; margin: 4px 2px 10px; border-radius: 8px; background: #1e1f22; border: 1px solid var(--border); }
     .srv-banner-img { width: 100%; height: 68px; border-radius: 6px; object-fit: cover; margin-bottom: 8px; display: block; }
-    .side-scroll { flex: 1; overflow-y: auto; padding: 10px 8px; }
+    .side-scroll { flex: 1; overflow-y: auto; padding: 4px 8px 10px; }
     .cat-title { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 4px; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); }
     .cat-add-btn { width: 20px; height: 20px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 900; color: var(--text-sec); background: rgba(255,255,255,0.06); }
     .cat-add-btn:hover { background: var(--brand); color: #fff; }
@@ -1198,12 +1198,7 @@
           ensureServerChannels(srv);
           const textChs = (srv.channels || []).filter((c) => c.type !== 'voice');
           $('channels-scroll').innerHTML = `
-            <div class="srv-banner-card">
-              ${srv.iconImage ? `<img class="srv-banner-img" src="${esc(srv.iconImage)}" alt="${esc(srv.name)}" />` : ''}
-              <div style="font-weight:800;font-size:13px;margin-bottom:3px">${esc(srv.name)}</div>
-              <div style="font-size:12px;color:var(--text-sec);line-height:1.35">${esc(srv.description || 'Servidor de SuperCord')}</div>
-            </div>
-            <div class="cat-title">
+            <div class="cat-title" style="padding-top:2px;margin-bottom:4px">
               <span>Canales de Texto</span>
               <span style="display:inline-flex;align-items:center;gap:4px">
                 ${isServerAdmin(srv) ? '<button type="button" id="add-ch-btn" class="cat-add-btn" title="Crear canal">+</button>' : ''}
@@ -2175,7 +2170,7 @@
             e.preventDefault();
             if (!owner) return;
             const nextName = ($('srv-meta-name').value || '').trim().slice(0, 40);
-            const nextEmoji = (srv.iconEmoji || '✦').trim() || '✦';
+            const nextEmoji = (srv.iconEmoji || '⚡').trim() || '⚡';
             if (!nextName) return toast('Escribe un nombre para el servidor.');
             await persistServerUpdate(srv, { name: nextName, iconEmoji: nextEmoji, iconImage: '' });
             render();
@@ -2210,18 +2205,19 @@
           const catNow = getServerRoleCatalog(srvNow);
           const target = catNow.find((x) => x.name.toLowerCase() === String(roleName || '').toLowerCase());
           if (!target) return;
+          const membersNow = getMemberIdsForServer(srvNow).map((id) => findUser(id)).filter((u) => !u.isBot);
           openModal(`
             <div class="srv-modal-head">
               <div class="srv-modal-title-wrap">
                 <div class="srv-modal-badge" style="background:${esc(target.color)}">✏️</div>
                 <div>
-                  <h3>Editar rol</h3>
-                  <div style="font-size:11.5px;color:var(--text-muted)">${esc(srvNow.name)}</div>
+                  <h3>Editar rol y miembros</h3>
+                  <div style="font-size:11.5px;color:var(--text-muted)">${esc(target.name)} · ${esc(srvNow.name)}</div>
                 </div>
               </div>
               <button type="button" id="edit-role-back" class="btn btn-sec" style="padding:6px 10px;font-size:12px">← Volver</button>
             </div>
-            <form id="f-role-modal-edit" class="srv-card" style="margin-bottom:0">
+            <form id="f-role-modal-edit" class="srv-card">
               <div class="field">
                 <label>Nombre del rol</label>
                 <input id="role-modal-name" value="${esc(target.name)}" maxlength="24" required />
@@ -2232,18 +2228,39 @@
               </div>
               <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
                 <button type="button" id="role-modal-cancel" class="btn btn-sec">Cancelar</button>
-                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                <button type="submit" class="btn btn-primary">Guardar rol</button>
               </div>
             </form>
+            <div class="srv-card" style="margin-bottom:0">
+              <div class="srv-card-title"><span>Miembros con este rol</span><span>${membersNow.length}</span></div>
+              <div style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto">
+                ${membersNow.map((m) => {
+                  const hasRole = Array.isArray(srvNow.userRoles?.[m.id]) && srvNow.userRoles[m.id].some((ur) => String(ur.name || '').toLowerCase() === target.name.toLowerCase());
+                  return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:var(--bg-elevated)">
+                    <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                      <div class="avatar" style="width:26px;height:26px;font-size:12px;background:${esc(m.avatarColor || '#5865f2')}">${renderAvatarHtml(m)}</div>
+                      <span style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.username)}</span>
+                    </div>
+                    <button type="button" class="btn ${hasRole ? 'btn-primary' : 'btn-sec'}" data-role-modal-member="${esc(m.id)}" style="padding:5px 10px;font-size:12px">${hasRole ? '✓ Tiene el rol' : '+ Dar rol'}</button>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>
           `);
           $('edit-role-back').onclick = () => openServerMenuModal(target.name);
           $('role-modal-cancel').onclick = () => openServerMenuModal(target.name);
+          $('modal-overlay').querySelectorAll('[data-role-modal-member]').forEach((btn) => {
+            btn.onclick = async () => {
+              await toggleRoleForMember(btn.dataset.roleModalMember, target.name, target.color);
+              openEditRoleModal(target.name);
+            };
+          });
           $('f-role-modal-edit').onsubmit = async (ev) => {
             ev.preventDefault();
             const newName = ($('role-modal-name').value || '').trim().slice(0, 24);
             const newColor = $('role-modal-color').value || '#a78bfa';
             await renameRoleInServer(target.name, newName, newColor);
-            openServerMenuModal(newName);
+            openEditRoleModal(newName);
           };
         }
 
@@ -2284,13 +2301,13 @@
       function openServerIconModal() {
         const srv = getActiveServer();
         if (!srv || !isServerOwner(srv)) return toast('Solo el Dueño puede cambiar el emoji del servidor.');
-        const presets = ['✦', '✧', '❖', '◈', '♔', '♕', '♛', '☾', '✺', '✵', '⚜', '⌘'];
+        const presets = ['⚡', '🔥', '🎮', '🦊', '💎', '👑', '🚀', '🌙', '🌟', '🎧', '🛡️', '💜'];
         openModal(`
           <div class="modal-head"><h3>Emoji del servidor</h3><button data-close>✕</button></div>
           <form id="f-srv-icon">
             <div class="field">
               <label>Emoji</label>
-              <input id="srv-emoji-input" value="${esc(srv.iconEmoji || '✦')}" maxlength="6" />
+              <input id="srv-emoji-input" value="${esc(srv.iconEmoji || '⚡')}" maxlength="6" />
               <div class="cmd-chips">${presets.map((em) => `<button type="button" class="cmd-chip" data-preset-emoji="${esc(em)}">${esc(em)}</button>`).join('')}</div>
             </div>
             <button type="submit" class="btn btn-primary btn-full">Guardar Emoji</button>
@@ -2299,7 +2316,7 @@
         $('modal-overlay').querySelectorAll('[data-preset-emoji]').forEach((b) => { b.onclick = () => { $('srv-emoji-input').value = b.dataset.presetEmoji; }; });
         $('f-srv-icon').onsubmit = async (e) => {
           e.preventDefault();
-          await persistServerUpdate(srv, { iconEmoji: ($('srv-emoji-input').value || '').trim() || '✦', iconImage: '' });
+          await persistServerUpdate(srv, { iconEmoji: ($('srv-emoji-input').value || '').trim() || '⚡', iconImage: '' });
           $('modal-overlay').classList.add('hidden');
           render();
           toast('Emoji del servidor actualizado');
