@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SuperCord — v7.6</title>
-  <meta name="supercord-version" content="7.6" />
+  <title>SuperCord — v7.7</title>
+  <meta name="supercord-version" content="7.7" />
   <meta name="supercord-release-rule" content="7.1 -> 7.2 -> ... -> 7.10 (10 releases) -> 8.0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2322c55e'/%3E%3Cpath d='M12 19c0-3.8 3.1-7 7-7h26c3.9 0 7 3.2 7 7v16c0 3.9-3.1 7-7 7H31l-11 9v-9h-1c-3.9 0-7-3.1-7-7V19z' fill='%23ef4444' stroke='%2311121a' stroke-width='2.5'/%3E%3Ccircle cx='23' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='41' cy='27' r='3.4' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
@@ -203,8 +203,26 @@
     .avatar img, .pill img, .profile-hero-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
     .msg-author-btn { font-weight: 700; text-align: left; }
     .msg-author-btn:hover { text-decoration: underline; }
+    .profile-card-discord { background: #18191e; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 14px; }
+    .profile-banner { height: 96px; width: 100%; position: relative; background: linear-gradient(135deg, #5865f2, #3b429f); }
+    .profile-avatar-row { display: flex; align-items: flex-end; justify-content: space-between; padding: 0 16px; margin-top: -38px; position: relative; z-index: 2; }
     .profile-hero { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 12px; background: var(--bg-input); border: 1px solid var(--border); margin-bottom: 12px; }
-    .profile-hero-avatar { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; overflow: hidden; flex-shrink: 0; }
+    .profile-hero-avatar { width: 76px; height: 76px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 34px; overflow: hidden; flex-shrink: 0; border: 4px solid #18191e; position: relative; }
+    .profile-body { padding: 10px 16px 16px; }
+    .profile-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .profile-name { font-size: 20px; font-weight: 900; color: var(--text); }
+    .profile-status-line { font-size: 12px; color: var(--text-muted); margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+    .profile-section-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin: 12px 0 6px; }
+    .profile-bio-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; color: var(--text-sec); line-height: 1.45; white-space: pre-wrap; }
+    .profile-roles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .role-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: var(--text); }
+    .role-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .banner-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .banner-swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.22); cursor: pointer; }
+    .banner-swatch.active { border-color: #fff; box-shadow: 0 0 0 2px var(--brand); }
+    .role-manage-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+    .role-manage-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+    .role-chip-rm { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); }
     .cmd-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .cmd-chip { background: var(--bg-elevated); border: 1px solid var(--border); padding: 5px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; }
     .cmd-chip:hover { background: var(--brand); color: #fff; }
@@ -254,7 +272,24 @@
 </head>
 <body>
   <div id="app">
-    <div id="auth-screen" class="auth-screen">
+    <script>
+    (function() {
+      try {
+        var raw = localStorage.getItem('supercord_session_v1');
+        if (raw) {
+          var s = JSON.parse(raw);
+          if (s && (s.id || s.username)) {
+            document.documentElement.classList.add('has-saved-session');
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    html.has-saved-session #auth-screen { display: none !important; }
+    html.has-saved-session #main-app { display: flex !important; }
+  </style>
+  <div id="auth-screen" class="auth-screen">
       <div class="auth-card">
         <div class="hero-landing">
           <div class="hero-logo-wrap" aria-hidden="true">
@@ -361,8 +396,8 @@
       'use strict';
       const VERSION_INFO = {
         major: 7,
-        minor: 6,
-        label: '7.6',
+        minor: 7,
+        label: '7.7',
         rule: '7.1 -> 7.2 -> ... -> 7.10 (x10) -> 8.0',
         nextVersion(currentMajor, currentMinor, tenCountAtMinor10 = 0) {
           if (currentMinor < 10) return `${currentMajor}.${currentMinor + 1}`;
@@ -775,6 +810,7 @@
 
       const clearSession = () => {
         localStorage.removeItem(SESSION_KEY);
+        document.documentElement.classList.remove('has-saved-session');
       };
 
       const DEFAULT_CHANNELS = [
@@ -1525,13 +1561,36 @@
         await persistMessageWithRetry(welcomeMsg);
       }
 
+      async function clearChannelMessages(channelId) {
+        if (!channelId) return;
+        const targets = state.messages.filter((m) => m.channelId === channelId);
+        targets.forEach((m) => {
+          state._deletedMsgIds.add(m.id);
+          dequeuePendingMessage(m.id);
+        });
+        writeJson('supercord_deleted_msg_ids_v1', Array.from(state._deletedMsgIds).slice(-300));
+        state.messages = state.messages.filter((m) => m.channelId !== channelId);
+        saveMessageCache(state.messages);
+        renderMessages();
+        if (getBackendMode() === 'firebase') {
+          try {
+            const M = await loadFb();
+            for (const m of targets) {
+              try { await M.deleteDoc(M.doc(fbDb, 'vibechat_messages', m.id)); } catch {}
+            }
+          } catch { saveLocal(); }
+        } else {
+          saveLocal();
+        }
+      }
+
       function buildBotReply(text, channelId) {
         const parts = text.trim().split(/\s+/);
         const cmd = parts[0].toLowerCase();
         const srv = getActiveServer();
         const now = Date.now() + 1;
         const bid = () => 'b-' + now + '-' + Math.random().toString(36).slice(2, 5);
-        if (cmd === '/help') return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: 'Comandos de CordBot:', embed: { title: '⚡ Centro de Comandos', desc: '/dado 20 · /moneda · /trivia · /chiste · /8ball · /borrar · /hora' }, createdAt: now };
+        if (cmd === '/help') return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: 'Comandos de CordBot:', embed: { title: '⚡ Centro de Comandos', desc: '/dado 20 · /moneda · /trivia · /chiste · /8ball · /dato · /ppt · /abrazo · /borrar · /limpiar · /hora' }, createdAt: now };
         if (cmd === '/8ball') {
           const q = text.trim().slice(parts[0].length).trim() || 'Tu pregunta';
           const ans = ['Sí, definitivamente.', 'Sin duda.', 'Pregúntame más tarde.', 'No cuentes con ello.', 'Todo apunta a que sí.'];
@@ -1556,6 +1615,44 @@
           if (lastUserMsg) deleteMessageById(lastUserMsg.id);
           return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🧹 Mensaje eliminado', desc: 'Se retiró el último mensaje del canal.' }, createdAt: now };
         }
+        if (cmd === '/limpiar' || cmd === '/clear') {
+          if (!isServerAdmin(srv)) return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '⛔ Permiso denegado', desc: 'Solo un Admin o Dueño puede borrar todos los mensajes del chat.' }, createdAt: now };
+          clearChannelMessages(channelId);
+          return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🗑️ Chat limpiado', desc: 'Se borraron todos los mensajes de este canal.' }, createdAt: now };
+        }
+        if (cmd === '/dato') {
+          const facts = [
+            'Los pulpos tienen tres corazones, sangre azul y cerca de dos tercios de sus neuronas están repartidos en sus brazos.',
+            'Venus rota tan lento y en sentido inverso que un día venusiano dura más que su año orbital.',
+            'El software de guiado del Apollo 11 usó memoria de núcleo magnético tejida a mano por operadoras textiles.',
+            'Los tardígrados pueden sobrevivir al vacío del espacio, radiación extrema y temperaturas cercanas al cero absoluto.',
+            'Las nutrias marinas se toman de las manos mientras duermen para no separarse con la corriente.'
+          ];
+          return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🧠 Dato Curioso', desc: facts[Math.floor(Math.random() * facts.length)] }, createdAt: now };
+        }
+        if (cmd === '/ppt') {
+          const choices = ['piedra', 'papel', 'tijera'];
+          const icons = { piedra: '🪨 Piedra', papel: '📄 Papel', tijera: '✂️ Tijera' };
+          const raw = (parts[1] || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          const userPick = choices.includes(raw) ? raw : choices[Math.floor(Math.random() * choices.length)];
+          const botPick = choices[Math.floor(Math.random() * choices.length)];
+          let outcome = '🤝 ¡Empate!';
+          if (
+            (userPick === 'piedra' && botPick === 'tijera') ||
+            (userPick === 'papel' && botPick === 'piedra') ||
+            (userPick === 'tijera' && botPick === 'papel')
+          ) {
+            outcome = `🏆 ¡Ganaste, ${state.me.username}!`;
+          } else if (userPick !== botPick) {
+            outcome = '🤖 ¡Ganó CordBot!';
+          }
+          return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '✊✋✌️ Piedra, Papel o Tijera', desc: `${state.me.username}: ${icons[userPick]}  vs  CordBot: ${icons[botPick]}\n${outcome}` }, createdAt: now };
+        }
+        if (cmd === '/abrazo') {
+          const target = text.trim().slice(parts[0].length).trim() || 'todos en el canal';
+          const hugs = ['🤗', '🫂', '💛', '✨'];
+          return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🫂 Abrazo', desc: `${state.me.username} le dio un abrazo enorme a ${target} ${hugs[Math.floor(Math.random() * hugs.length)]}` }, createdAt: now };
+        }
         if (cmd === '/hora') return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🕒 Hora actual', desc: new Date().toLocaleTimeString() }, createdAt: now };
         return null;
       }
@@ -1579,9 +1676,10 @@
         const meName = (state.me?.username || '').toLowerCase();
         return esc(text).replace(/(^|\s)@([a-zA-Z0-9_.-]+)/g, (match, lead, rawName) => {
           const low = rawName.toLowerCase();
+          if (low === 'everyone') return match;
           const target = byName.get(low);
-          if (!target && low !== 'todos' && low !== 'everyone') return match;
-          const isMe = low === meName || low === 'todos' || low === 'everyone';
+          if (!target && low !== 'todos') return match;
+          const isMe = low === meName || low === 'todos';
           if (target) return `${lead}<button type="button" class="mention-pill ${isMe ? 'me' : ''}" data-user-card="${esc(target.id)}">@${esc(rawName)}</button>`;
           return `${lead}<span class="mention-pill ${isMe ? 'me' : ''}">@${esc(rawName)}</span>`;
         });
@@ -1602,7 +1700,7 @@
         const chLabel = ch ? `#${ch.name}` : 'el chat';
         const meName = (state.me.username || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         if (meName && new RegExp(`(^|\\s)@${meName}(\\b|\\s|$)`, 'i').test(msg.content)) showMentionBanner(`${author} te mencionó en ${chLabel}`);
-        else if (/(^|\s)@(todos|everyone)(\b|\s|$)/i.test(msg.content)) showMentionBanner(`${author} mencionó a @todos en ${chLabel}`);
+        else if (/(^|\s)@todos(\b|\s|$)/i.test(msg.content)) showMentionBanner(`${author} mencionó a @todos en ${chLabel}`);
       }
       async function sendTypingStatus(isTyping) {
         if (!state.me) return;
@@ -1664,12 +1762,14 @@
         if (atIdx === -1 || val.startsWith('/')) return menu.classList.add('hidden');
         const query = val.slice(atIdx + 1).toLowerCase();
         if (/\s/.test(query)) return menu.classList.add('hidden');
-        mentionFiltered = getMentionCandidates().filter((u) => (u.username || '').toLowerCase().includes(query));
+        const todosEntry = { id: '__todos__', username: 'todos', avatarColor: '#f0b232', avatarEmoji: '📣', isTodos: true };
+        const candidates = [todosEntry, ...getMentionCandidates()];
+        mentionFiltered = candidates.filter((u) => (u.username || '').toLowerCase().includes(query));
         if (!mentionFiltered.length) return menu.classList.add('hidden');
         menu.innerHTML = mentionFiltered.map((u, idx) => `
           <button type="button" class="mention-item ${idx === mentionIndex ? 'active' : ''}" data-m-idx="${idx}">
-            <div class="avatar" style="width:26px;height:26px;font-size:13px;background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}</div>
-            <div style="font-weight:700">${esc(u.username)} ${u.isBot ? '<span class="bot-tag">BOT</span>' : ''}</div>
+            <div class="avatar" style="width:26px;height:26px;font-size:13px;background:${esc(u.avatarColor || '#5865f2')}">${u.isTodos ? '📣' : renderAvatarHtml(u)}</div>
+            <div style="font-weight:700">${u.isTodos ? '@todos' : esc(u.username)} ${u.isBot ? '<span class="bot-tag">BOT</span>' : ''}</div>
           </button>
         `).join('');
         menu.classList.remove('hidden');
@@ -1722,36 +1822,173 @@
         };
       }
 
+      function extractDominantColorFromImage(dataUrl) {
+        return new Promise((resolve) => {
+          if (!dataUrl || typeof dataUrl !== 'string') return resolve('#5865f2');
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const c = document.createElement('canvas');
+              c.width = 24;
+              c.height = 24;
+              const ctx = c.getContext('2d');
+              ctx.drawImage(img, 0, 0, 24, 24);
+              const data = ctx.getImageData(0, 0, 24, 24).data;
+              let r = 0, g = 0, b = 0, count = 0;
+              for (let i = 0; i < data.length; i += 4) {
+                const a = data[i + 3];
+                if (a < 128) continue;
+                r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
+              }
+              if (!count) return resolve('#5865f2');
+              r = Math.round(r / count); g = Math.round(g / count); b = Math.round(b / count);
+              const toHex = (n) => n.toString(16).padStart(2, '0');
+              resolve(`#${toHex(r)}${toHex(g)}${toHex(b)}`);
+            } catch {
+              resolve('#5865f2');
+            }
+          };
+          img.onerror = () => resolve('#5865f2');
+          img.src = dataUrl;
+        });
+      }
+
+      function getUserBannerColor(u) {
+        if (u && typeof u.bannerColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(u.bannerColor.trim())) {
+          return u.bannerColor.trim();
+        }
+        if (u && typeof u.avatarColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(u.avatarColor.trim())) {
+          return u.avatarColor.trim();
+        }
+        return '#5865f2';
+      }
+
+      function getUserRoles(u, srv) {
+        const roles = [];
+        if (u && srv && isServerOwner(srv, u.id)) {
+          roles.push({ name: 'Dueño', color: '#23a55a' });
+        }
+        if (u && srv && Array.isArray(srv.adminIds) && srv.adminIds.includes(u.id) && !isServerOwner(srv, u.id)) {
+          roles.push({ name: 'Admin', color: '#f0b232' });
+        }
+        if (u && u.isBot) {
+          roles.push({ name: 'Bot', color: '#5865f2' });
+        }
+        if (!roles.length) {
+          roles.push({ name: 'Miembro', color: '#949ba4' });
+        }
+        if (srv && srv.userRoles && typeof srv.userRoles === 'object' && u && srv.userRoles[u.id]) {
+          const list = Array.isArray(srv.userRoles[u.id]) ? srv.userRoles[u.id] : [];
+          list.forEach((r) => {
+            if (r && r.name) roles.push({ name: String(r.name), color: r.color || '#a78bfa' });
+          });
+        }
+        if (Array.isArray(u?.customRoles)) {
+          u.customRoles.forEach((r) => {
+            if (r && r.name) roles.push({ name: String(r.name), color: r.color || '#a78bfa' });
+          });
+        }
+        return roles;
+      }
+
+      async function addUserCustomRole(userId, roleName, roleColor) {
+        const srv = getActiveServer();
+        if (!srv || !isServerAdmin(srv)) return toast('Solo un Admin o Dueño puede asignar roles.');
+        const clean = (roleName || '').trim().slice(0, 24);
+        if (!clean) return toast('Escribe un nombre de rol.');
+        const color = /^#[0-9a-fA-F]{6}$/.test((roleColor || '').trim()) ? roleColor.trim() : '#a78bfa';
+        const map = { ...(srv.userRoles && typeof srv.userRoles === 'object' ? srv.userRoles : {}) };
+        const current = Array.isArray(map[userId]) ? [...map[userId]] : [];
+        if (current.some((r) => String(r.name || '').toLowerCase() === clean.toLowerCase())) {
+          return toast('Ese rol ya está asignado.');
+        }
+        current.push({ name: clean, color });
+        map[userId] = current;
+        await persistServerUpdate(srv, { userRoles: map });
+        toast(`Rol "${clean}" asignado`);
+      }
+
+      async function removeUserCustomRole(userId, roleName) {
+        const srv = getActiveServer();
+        if (!srv || !isServerAdmin(srv)) return toast('Solo un Admin o Dueño puede quitar roles.');
+        const map = { ...(srv.userRoles && typeof srv.userRoles === 'object' ? srv.userRoles : {}) };
+        const current = Array.isArray(map[userId]) ? map[userId].filter((r) => r.name !== roleName) : [];
+        map[userId] = current;
+        await persistServerUpdate(srv, { userRoles: map });
+        toast(`Rol "${roleName}" quitado`);
+      }
+
       function openUserCardModal(userId) {
         const u = findUser(userId);
         const srv = getActiveServer();
         const stClass = getStatusClass(u.status);
+        const bannerColor = getUserBannerColor(u);
+        const roles = getUserRoles(u, srv);
         const targetIsOwner = !!(srv && isServerOwner(srv, u.id));
         const targetIsAdmin = !!(srv && (srv.adminIds || []).includes(u.id));
         const canToggleAdmin = !!(srv && isServerOwner(srv) && !u.isBot && u.id !== srv.ownerId);
         const canDeleteAcc = !!(srv && isServerAdmin(srv) && !u.isBot && !targetIsOwner && u.id !== state.me?.id);
         openModal(`
           <div class="modal-head"><h3>Perfil de usuario</h3><button data-close>✕</button></div>
-          <div class="profile-hero">
-            <div class="profile-hero-avatar" style="background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}</div>
-            <div style="min-width:0">
-              <div style="font-size:18px;font-weight:800">${esc(u.username)} ${u.isBot ? '<span class="bot-tag">BOT</span>' : ''} ${targetIsOwner ? '<span class="owner-tag">DUEÑO</span>' : (targetIsAdmin ? '<span class="admin-tag">ADMIN</span>' : '')}</div>
-              <div style="font-size:12px;color:var(--text-muted)">${esc(STATUS_LABELS[stClass] || 'En línea')}</div>
+          <div class="profile-card-discord">
+            <div class="profile-banner" style="background:${esc(bannerColor)}"></div>
+            <div class="profile-avatar-row">
+              <div class="profile-hero-avatar" style="background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}</div>
+            </div>
+            <div class="profile-body">
+              <div class="profile-name-row">
+                <span class="profile-name">${esc(u.username)}</span>
+                ${u.isBot ? '<span class="bot-tag">BOT</span>' : ''}
+              </div>
+              <div class="profile-status-line">
+                <span class="dot ${stClass}" style="position:static;border:none"></span>
+                <span>${esc(STATUS_LABELS[stClass] || 'En línea')}</span>
+              </div>
+              <div class="profile-section-label">Sobre mí</div>
+              <div class="profile-bio-box">${esc((u.bio || '').trim() || 'Sin descripción.')}</div>
+              <div class="profile-section-label">Roles</div>
+              <div class="profile-roles">
+                ${roles.map((r) => `<span class="role-pill"><span class="role-dot" style="background:${esc(r.color)}"></span>${esc(r.name)}</span>`).join('')}
+              </div>
             </div>
           </div>
-          <div class="field"><label>Descripción</label><div style="background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text-sec)">${esc((u.bio || '').trim() || 'Sin descripción.')}</div></div>
+          ${(srv && isServerAdmin(srv) && !u.isBot) ? `<div class="role-manage-box">
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted)">Gestionar roles del servidor</div>
+            <div class="role-manage-row">
+              <input id="uc-role-name" placeholder="Ej. VIP, Moderador, DJ" maxlength="24" style="flex:1;min-width:120px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:7px 10px" />
+              <input id="uc-role-color" type="color" value="#a78bfa" style="width:38px;height:34px;padding:2px;border-radius:8px;border:1px solid var(--border);background:var(--bg-elevated)" />
+              <button type="button" id="uc-add-role" class="btn btn-primary" style="padding:7px 12px;font-size:12.5px">Añadir rol</button>
+            </div>
+            ${(Array.isArray(srv.userRoles?.[u.id]) && srv.userRoles[u.id].length) ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+              ${srv.userRoles[u.id].map((r) => `<button type="button" class="role-chip-rm" data-rm-role="${esc(r.name)}" title="Quitar rol"><span class="role-dot" style="background:${esc(r.color || '#a78bfa')}"></span>${esc(r.name)} ✕</button>`).join('')}
+            </div>` : ''}
+          </div>` : ''}
           ${(canToggleAdmin || canDeleteAcc) ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
             ${canToggleAdmin ? `<button type="button" id="uc-toggle-admin" class="btn btn-sec">${targetIsAdmin ? 'Quitar Admin' : 'Hacer Admin'}</button>` : ''}
             ${canDeleteAcc ? `<button type="button" id="uc-delete-acc" class="btn btn-danger">Borrar cuenta</button>` : ''}
           </div>` : ''}
         `);
+        if ($('uc-add-role')) $('uc-add-role').onclick = async () => {
+          await addUserCustomRole(u.id, $('uc-role-name')?.value || '', $('uc-role-color')?.value || '#a78bfa');
+          openUserCardModal(u.id);
+        };
+        $('modal-overlay').querySelectorAll('[data-rm-role]').forEach((btn) => {
+          btn.onclick = async () => {
+            await removeUserCustomRole(u.id, btn.dataset.rmRole);
+            openUserCardModal(u.id);
+          };
+        });
         if ($('uc-toggle-admin')) $('uc-toggle-admin').onclick = async () => { await toggleAdminRole(u.id); openUserCardModal(u.id); };
         if ($('uc-delete-acc')) $('uc-delete-acc').onclick = () => deleteUserAccountByAdmin(u.id);
       }
 
       function openProfileModal() {
         let nextImg = state.me.avatarImage || '';
+        let nextBanner = getUserBannerColor(state.me);
         const currentPref = getPreferredStatus();
+        const srv = getActiveServer();
+        const roles = getUserRoles(state.me, srv);
+        const swatches = ['#5865f2', '#ec4899', '#23a55a', '#f0b232', '#f23f43', '#06b6d4', '#a855f7', '#fb923c'];
         openModal(`
           <div class="modal-head" style="gap:10px;flex-wrap:wrap">
             <h3>Mi cuenta y descripción</h3>
@@ -1767,6 +2004,19 @@
               <button type="button" id="pf-delete-confirm-btn" class="btn btn-danger" style="padding:5px 10px;font-size:12px">Sí, borrar cuenta</button>
             </div>
           </div>
+          <div class="profile-card-discord" style="margin-bottom:14px">
+            <div id="pf-banner-preview" class="profile-banner" style="background:${esc(nextBanner)}"></div>
+            <div class="profile-avatar-row">
+              <div class="profile-hero-avatar" style="background:${esc(state.me.avatarColor || '#5865f2')}">${renderAvatarHtml({ ...state.me, avatarImage: nextImg })}</div>
+            </div>
+            <div class="profile-body">
+              <div class="profile-name">${esc(state.me.username || '')}</div>
+              <div class="profile-section-label">Roles</div>
+              <div class="profile-roles">
+                ${roles.map((r) => `<span class="role-pill"><span class="role-dot" style="background:${esc(r.color)}"></span>${esc(r.name)}</span>`).join('')}
+              </div>
+            </div>
+          </div>
           <form id="f-profile">
             <div class="field"><label>Nombre de usuario</label><input id="pf-name" value="${esc(state.me.username || '')}" required maxlength="24" /></div>
             <div class="field">
@@ -1778,7 +2028,7 @@
               </select>
             </div>
             <div class="field">
-              <label>Foto de perfil</label>
+              <label>Foto de perfil (elige banner automático de tu foto)</label>
               <div class="gallery-row">
                 <div style="display:flex;align-items:center;gap:10px;min-width:0">
                   <img id="pf-img-thumb" class="gallery-thumb ${nextImg ? '' : 'hidden'}" src="${esc(nextImg)}" alt="Vista previa" />
@@ -1788,10 +2038,33 @@
               </div>
               <input id="pf-img" type="file" accept="image/*" class="hidden" />
             </div>
+            <div class="field">
+              <label>Color del banner</label>
+              <div style="display:flex;align-items:center;gap:10px">
+                <input id="pf-banner-color" type="color" value="${esc(nextBanner)}" style="width:44px;height:34px;padding:2px;border-radius:8px;border:1px solid var(--border);background:var(--bg-input)" />
+                <div class="banner-swatches" style="margin-top:0">
+                  ${swatches.map((c) => `<button type="button" class="banner-swatch ${nextBanner.toLowerCase() === c ? 'active' : ''}" data-banner-swatch="${c}" style="background:${c}" title="${c}"></button>`).join('')}
+                </div>
+              </div>
+            </div>
             <div class="field"><label>Descripción / Sobre mí</label><textarea id="pf-bio" rows="3" maxlength="160">${esc(state.me.bio || '')}</textarea></div>
             <button type="submit" class="btn btn-primary btn-full">Guardar Cambios</button>
           </form>
         `);
+        const syncBannerPreview = (col) => {
+          nextBanner = col;
+          const prev = $('pf-banner-preview');
+          if (prev) prev.style.background = col;
+          const inp = $('pf-banner-color');
+          if (inp) inp.value = col;
+          document.querySelectorAll('[data-banner-swatch]').forEach((b) => {
+            b.classList.toggle('active', (b.dataset.bannerSwatch || '').toLowerCase() === col.toLowerCase());
+          });
+        };
+        if ($('pf-banner-color')) $('pf-banner-color').oninput = (e) => syncBannerPreview(e.target.value);
+        document.querySelectorAll('[data-banner-swatch]').forEach((b) => {
+          b.onclick = () => syncBannerPreview(b.dataset.bannerSwatch);
+        });
         if ($('pf-gallery-btn')) $('pf-gallery-btn').onclick = () => $('pf-img').click();
         $('pf-img').onchange = async (e) => {
           const file = e.target.files?.[0];
@@ -1802,7 +2075,11 @@
           nextImg = cropped;
           const th = $('pf-img-thumb');
           if (th) { th.src = nextImg; th.classList.remove('hidden'); }
-          if ($('pf-img-label')) $('pf-img-label').textContent = 'Foto ajustada y lista.';
+          const heroAv = document.querySelector('#modal-overlay .profile-hero-avatar');
+          if (heroAv) heroAv.innerHTML = `<img src="${esc(nextImg)}" alt="Avatar" />`;
+          const autoColor = await extractDominantColorFromImage(nextImg);
+          syncBannerPreview(autoColor);
+          if ($('pf-img-label')) $('pf-img-label').textContent = 'Foto ajustada · banner automático listo.';
         };
         if ($('pf-delete-account-btn')) $('pf-delete-account-btn').onclick = () => $('pf-delete-confirm').classList.toggle('hidden');
         if ($('pf-delete-cancel')) $('pf-delete-cancel').onclick = () => $('pf-delete-confirm').classList.add('hidden');
@@ -1835,7 +2112,7 @@
           const newStatus = $('pf-status') ? $('pf-status').value : 'online';
           if (!newName) return toast('El nombre no puede estar vacío');
           setPreferredStatus(newStatus);
-          const patch = { username: newName, status: newStatus, avatarImage: nextImg, avatarEmoji: nextImg ? '' : (state.me.avatarEmoji || '🎧'), bio: newBio, avatarColor: state.me.avatarColor || '#5865f2' };
+          const patch = { username: newName, status: newStatus, avatarImage: nextImg, avatarEmoji: nextImg ? '' : (state.me.avatarEmoji || '🎧'), bio: newBio, avatarColor: state.me.avatarColor || '#5865f2', bannerColor: nextBanner };
           state.me = { ...state.me, ...patch };
           if (getBackendMode() === 'firebase') {
             const M = await loadFb();
@@ -1871,9 +2148,9 @@
 
       async function restoreSession() {
         const raw = localStorage.getItem(SESSION_KEY);
-        if (!raw) return;
+        if (!raw) { document.documentElement.classList.remove('has-saved-session'); return; }
         let sess = null;
-        try { sess = JSON.parse(raw); } catch { return; }
+        try { sess = JSON.parse(raw); } catch { document.documentElement.classList.remove('has-saved-session'); return; }
         const prefStatus = getPreferredStatus();
         if (getBackendMode() === 'firebase' && sess.mode === 'firebase') {
           try {
@@ -2009,6 +2286,10 @@
         { cmd: '/chiste', args: '', desc: 'Cuenta un chiste corto', bot: 'CordBot', icon: '😂', insert: '/chiste' },
         { cmd: '/8ball', args: '[pregunta]', desc: 'Bola mágica 8 con respuestas', bot: 'CordBot', icon: '🎱', insert: '/8ball ¿Tendré suerte hoy?' },
         { cmd: '/borrar', args: '', desc: 'Borra el último mensaje (admin/dueño)', bot: 'ModBot', icon: '🧹', insert: '/borrar' },
+        { cmd: '/limpiar', args: '', desc: 'Borra todos los mensajes del chat (admin/dueño)', bot: 'ModBot', icon: '🗑️', insert: '/limpiar' },
+        { cmd: '/dato', args: '', desc: 'Suelta un dato curioso bien interesante', bot: 'CordBot', icon: '🧠', insert: '/dato' },
+        { cmd: '/ppt', args: '[piedra|papel|tijera]', desc: 'Juega piedra, papel o tijera con CordBot', bot: 'CordBot', icon: '✊', insert: '/ppt piedra' },
+        { cmd: '/abrazo', args: '[nombre]', desc: 'Envía un abrazo al canal o a alguien', bot: 'CordBot', icon: '🫂', insert: '/abrazo ' },
         { cmd: '/hora', args: '', desc: 'Muestra la hora actual', bot: 'CordBot', icon: '🕒', insert: '/hora' }
       ];
       let slashIndex = 0, slashFiltered = [];
@@ -2016,7 +2297,7 @@
       function applySlashCommand(item) {
         const inp = $('msg-input');
         if (!inp || !item) return;
-        inp.value = ['/help','/moneda','/trivia','/chiste','/hora','/borrar'].includes(item.cmd) ? item.cmd : (item.cmd + ' ');
+        inp.value = ['/help','/moneda','/trivia','/chiste','/dato','/hora','/borrar','/limpiar','/clear'].includes(item.cmd) ? item.cmd : (item.cmd + ' ');
         hideSlashMenu();
         inp.focus();
       }
