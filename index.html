@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SuperCord — v7.9</title>
-  <meta name="supercord-version" content="7.9" />
+  <title>SuperCord — v8.0</title>
+  <meta name="supercord-version" content="8.0" />
   <meta name="supercord-release-rule" content="7.1 -> 7.2 -> ... -> 7.10 (10 releases) -> 8.0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2322c55e'/%3E%3Cpath d='M12 19c0-3.8 3.1-7 7-7h26c3.9 0 7 3.2 7 7v16c0 3.9-3.1 7-7 7H31l-11 9v-9h-1c-3.9 0-7-3.1-7-7V19z' fill='%23ef4444' stroke='%2311121a' stroke-width='2.5'/%3E%3Ccircle cx='23' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='41' cy='27' r='3.4' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
@@ -28,6 +28,14 @@
       --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Custom scrollbars like Gemini */
+    * { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.16) transparent; }
+    *::-webkit-scrollbar { width: 6px; height: 6px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 999px; }
+    *::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.32); }
+
     html, body, #app { width: 100%; height: 100dvh; min-height: 100dvh; overflow: hidden; background: var(--bg-stage); color: var(--text); font-family: var(--font); font-size: 14px; }
     .hidden { display: none !important; }
     button, input, textarea, select { font-family: inherit; color: inherit; }
@@ -92,7 +100,7 @@
     .ch-item { width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px; color: var(--text-sec); font-weight: 600; text-align: left; margin-bottom: 2px; }
     .ch-item:hover { background: rgba(255,255,255,0.06); color: var(--text); }
     .ch-item.active { background: rgba(88,101,242,0.24); color: #fff; }
-    .user-panel { background: #1a1b1f; padding: 9px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--border); }
+    .user-panel { display: none; }
     .avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; position: relative; }
     .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #1a1b1f; position: absolute; bottom: -1px; right: -1px; }
     .dot.online { background: var(--online); }
@@ -141,8 +149,12 @@
 
     .msg { position: relative; display: flex; gap: 10px; padding: 6px 8px; border-radius: 8px; align-items: flex-start; }
     .msg:hover { background: rgba(0,0,0,0.16); }
-    .msg-more-wrap { position: relative; display: inline-flex; align-items: center; margin-left: auto; align-self: flex-start; flex-shrink: 0; }
-    .msg-more-btn { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; line-height: 1; color: var(--text-muted); background: rgba(255,255,255,0.04); border: 1px solid var(--border); transition: background 0.14s, color 0.14s, border-color 0.14s; }
+    .msg-more-wrap { position: relative; display: inline-flex; align-items: center; margin-left: auto; align-self: flex-start; flex-shrink: 0; opacity: 0; pointer-events: none; transition: opacity 0.14s ease; }
+    .msg:hover .msg-more-wrap,
+    .msg.tap-actions .msg-more-wrap,
+    .msg-more-wrap:focus-within,
+    .msg-more-wrap.open { opacity: 1; pointer-events: auto; }
+    .msg-more-btn { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 900; line-height: 1; color: var(--text-muted); background: var(--bg-elevated); border: 1px solid var(--border); transition: background 0.14s, color 0.14s, border-color 0.14s; }
     .msg-more-btn:hover, .msg-more-btn[aria-expanded="true"] { background: var(--bg-hover); color: var(--text); border-color: rgba(255,255,255,0.22); }
     .msg-popover { position: absolute; right: 0; left: auto; top: calc(100% + 4px); min-width: 156px; background: #1e1f26; border: 1px solid var(--border); border-radius: 8px; padding: 4px; box-shadow: 0 10px 28px rgba(0,0,0,0.55); z-index: 30; display: flex; flex-direction: column; gap: 2px; }
     .msg-popover-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 700; color: var(--text-sec); text-align: left; }
@@ -170,7 +182,7 @@
     .embed-btn.danger { background: rgba(242,63,67,0.22); color: #fecaca; border-color: rgba(242,63,67,0.45); }
     .embed-btn.danger:hover { background: #f23f43; color: #fff; }
 
-    .scroll-bottom-btn { position: absolute; right: 18px; bottom: 80px; background: var(--brand); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 8px 14px; font-size: 12.5px; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 35; display: inline-flex; align-items: center; gap: 6px; transition: transform 0.14s, background 0.14s; }
+    .scroll-bottom-btn { position: absolute; right: 18px; bottom: 96px; background: var(--bg-elevated); color: var(--text); border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; width: 34px; height: 34px; padding: 0; font-size: 15px; font-weight: 900; box-shadow: 0 6px 18px rgba(0,0,0,0.42); z-index: 35; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.14s, background 0.14s; }
     .scroll-bottom-btn:hover { background: var(--brand-hover); transform: translateY(-2px); }
 
     .composer-wrap { padding: 0 12px calc(12px + env(safe-area-inset-bottom, 0px)); flex-shrink: 0; }
@@ -362,8 +374,8 @@
       </nav>
       <aside class="sidebar">
         <div class="side-header">
-          <span id="srv-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">SuperCord</span>
-          <button type="button" id="srv-icon-btn" class="cat-add-btn" title="Cambiar icono del servidor" style="width:28px;height:28px;font-size:14px">🎨</button>
+          <button type="button" id="srv-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800;font-size:15px;text-align:left;padding:4px 6px;border-radius:6px;flex:1;min-width:0" title="Abrir menú del servidor y roles">SuperCord ▾</button>
+          
         </div>
         <div id="channels-scroll" class="side-scroll"></div>
         <div id="user-panel" class="user-panel"></div>
@@ -380,7 +392,7 @@
           </div>
         </header>
         <div id="messages-list" class="messages"></div>
-        <button type="button" id="scroll-bottom-btn" class="scroll-bottom-btn hidden" aria-label="Bajar al final">↓ Bajar al final</button>
+        <button type="button" id="scroll-bottom-btn" class="scroll-bottom-btn hidden" aria-label="Bajar al final" title="Bajar al final">↓</button>
         <div id="typing-bar" class="typing-bar hidden"></div>
         <div class="composer-wrap">
           <div id="reply-bar" class="reply-bar hidden">
@@ -406,9 +418,9 @@
     (() => {
       'use strict';
       const VERSION_INFO = {
-        major: 7,
-        minor: 9,
-        label: '7.9',
+        major: 8,
+        minor: 0,
+        label: '8.0',
         rule: '7.1 -> 7.2 -> ... -> 7.10 (x10) -> 8.0',
         nextVersion(currentMajor, currentMinor, tenCountAtMinor10 = 0) {
           if (currentMinor < 10) return `${currentMajor}.${currentMinor + 1}`;
@@ -1158,7 +1170,8 @@
           restoreChannelDraft(state.activeChannelId);
         });
 
-        $('srv-title').textContent = srv ? srv.name : 'SuperCord';
+        $('srv-title').textContent = srv ? `${srv.name} ▾` : 'SuperCord ▾';
+        $('srv-title').onclick = openServerMenuModal;
         if ($('srv-icon-btn')) {
           const canEditIcon = !!(srv && isServerOwner(srv));
           $('srv-icon-btn').classList.toggle('hidden', !canEditIcon);
@@ -1176,12 +1189,13 @@
             <div class="cat-title">
               <span>Canales de Texto</span>
               <span style="display:inline-flex;align-items:center;gap:4px">
-                ${isServerAdmin(srv) ? '<button type="button" id="reset-ch-btn" class="cat-add-btn" title="Reiniciar canales (dejar solo el último)">↺</button><button type="button" id="add-ch-btn" class="cat-add-btn" title="Crear canal">+</button>' : ''}
+                ${isServerAdmin(srv) ? '<button type="button" id="add-ch-btn" class="cat-add-btn" title="Crear canal">+</button>' : ''}
               </span>
             </div>
             ${textChs.map((c) => `
               <div class="ch-row">
                 <button class="ch-item ${ch && c.id === ch.id ? 'active' : ''}" data-ch="${esc(c.id)}" style="margin-bottom:0"><span>#</span><span>${esc(c.name)}</span></button>
+                ${isServerAdmin(srv) ? `<button type="button" class="ch-del-btn" data-edit-ch="${esc(c.id)}" title="Editar canal #${esc(c.name)}" style="opacity:1">✏️</button>` : ''}
                 ${isServerAdmin(srv) && textChs.length > 1 ? `<button type="button" class="ch-del-btn" data-del-ch="${esc(c.id)}" title="Borrar canal #${esc(c.name)}">🗑️</button>` : ''}
               </div>
             `).join('')}
@@ -1195,6 +1209,9 @@
           });
           if ($('reset-ch-btn')) $('reset-ch-btn').onclick = resetChannelsToLast;
           if ($('add-ch-btn')) $('add-ch-btn').onclick = openCreateChannelModal;
+          $('channels-scroll').querySelectorAll('[data-edit-ch]').forEach((b) => {
+            b.onclick = (ev) => { ev.stopPropagation(); openEditChannelModal(b.dataset.editCh); };
+          });
           $('channels-scroll').querySelectorAll('[data-del-ch]').forEach((b) => {
             b.onclick = (ev) => { ev.stopPropagation(); deleteChannelInServer(b.dataset.delCh); };
           });
@@ -1459,7 +1476,7 @@
             : `${m.content ? `<div>${formatMentionsHtml(m.content)}${editedTag}</div>` : ''}`;
 
           const moreBtnHtml = !isEditing ? `
-            <div class="msg-more-wrap">
+            <div class="msg-more-wrap ${isMenuOpen ? 'open' : ''}">
               <button type="button" class="msg-more-btn" data-more-msg="${esc(m.id)}" aria-expanded="${isMenuOpen ? 'true' : 'false'}" title="Opciones del mensaje">⋯</button>
               ${isMenuOpen ? `<div class="msg-popover" role="menu">
                 <button type="button" class="msg-popover-item" data-reply-msg="${esc(m.id)}">↩️ Responder</button>
@@ -1484,7 +1501,7 @@
           return `<div class="msg-wrap ${canGrouped ? 'grouped' : ''}">
             ${dateDividerHtml}
             ${interactionHtml}
-            <div class="msg ${canGrouped ? 'grouped-msg' : ''}" data-msg-id="${esc(m.id)}">
+            <div class="msg ${canGrouped ? 'grouped-msg' : ''} ${isMenuOpen ? 'tap-actions' : ''}" data-msg-id="${esc(m.id)}">
               ${leftAvatarHtml}
               <div style="flex:1;min-width:0">
                 ${headHtml}
@@ -1506,6 +1523,14 @@
         }).join('') || '<div style="color:var(--text-muted);padding:12px">Aún no hay mensajes. ¡Escribe el primero!</div>';
 
         listEl.querySelectorAll('[data-user-card]').forEach((el) => { el.onclick = () => openUserCardModal(el.dataset.userCard); });
+        listEl.querySelectorAll('.msg[data-msg-id]').forEach((row) => {
+          row.addEventListener('click', (ev) => {
+            if (ev.target.closest('[data-more-msg], .msg-popover, [data-user-card], a, button, input')) return;
+            const already = row.classList.contains('tap-actions');
+            listEl.querySelectorAll('.msg.tap-actions').forEach((r) => r.classList.remove('tap-actions'));
+            if (!already) row.classList.add('tap-actions');
+          });
+        });
         listEl.querySelectorAll('[data-more-msg]').forEach((btn) => {
           btn.onclick = (ev) => { ev.stopPropagation(); state.openMsgMenuId = state.openMsgMenuId === btn.dataset.moreMsg ? null : btn.dataset.moreMsg; renderMessages(); };
         });
@@ -1799,7 +1824,7 @@
         const srv = getActiveServer();
         const now = Date.now() + 1;
         const bid = () => 'b-' + now + '-' + Math.random().toString(36).slice(2, 5);
-        if (cmd === '/modhelp') return { id: bid(), channelId, authorId: 'bot-mod', isBot: true, content: '', embed: { title: '🛡️ Comandos de ModBot (v7.9)', desc: '/borrar — Borra mensajes del canal\n/modhelp — Ayuda de moderación' }, createdAt: now };
+        if (cmd === '/modhelp') return { id: bid(), channelId, authorId: 'bot-mod', isBot: true, content: '', embed: { title: '🛡️ Comandos de ModBot', desc: '/borrar — Borra mensajes del canal\n/modhelp — Ayuda de moderación' }, createdAt: now };
         if (cmd === '/cordhelp') return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '⚡ Comandos de CordBot', desc: '/moneda — Cara o cruz\n/trivia — Trivia rápida\n/chiste — Chiste corto\n/dato — Dato curioso\n/hora — Hora actual\n/cordhelp — Ayuda de CordBot' }, createdAt: now };
         if (cmd === '/moneda') return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🪙 Moneda', desc: Math.random() > 0.5 ? '¡Cara!' : '¡Cruz!' }, createdAt: now };
         if (cmd === '/trivia') {
@@ -1982,6 +2007,202 @@
         });
       }
 
+      function getMemberIdsForServer(srv) {
+        if (!srv) return [];
+        const base = Array.isArray(srv.memberIds) ? srv.memberIds : [];
+        return Array.from(new Set([...base, ...(state.users || []).filter((u) => !u.isBot).map((u) => u.id)]));
+      }
+
+      async function renameRoleInServer(oldName, newName, newColor) {
+        const srv = getActiveServer();
+        if (!srv || !isServerAdmin(srv)) return toast('Solo un Admin o Dueño puede editar roles.');
+        const cleanNew = (newName || '').trim().slice(0, 24);
+        if (!cleanNew) return toast('Escribe un nombre de rol.');
+        const cleanColor = /^#[0-9a-fA-F]{6}$/.test((newColor || '').trim()) ? newColor.trim() : '#a78bfa';
+
+        const catalog = getServerRoleCatalog(srv).map((r) =>
+          r.name.toLowerCase() === oldName.toLowerCase() ? { name: cleanNew, color: cleanColor } : r
+        );
+        const map = { ...(srv.userRoles && typeof srv.userRoles === 'object' ? srv.userRoles : {}) };
+        Object.keys(map).forEach((uid) => {
+          const list = Array.isArray(map[uid]) ? map[uid] : [];
+          map[uid] = list.map((r) =>
+            String(r.name || '').toLowerCase() === oldName.toLowerCase() ? { ...r, name: cleanNew, color: cleanColor } : r
+          );
+        });
+        await persistServerUpdate(srv, { roleCatalog: catalog, userRoles: map });
+        toast(`Rol "${cleanNew}" actualizado`);
+      }
+
+      async function toggleRoleForMember(userId, roleName, roleColor) {
+        const srv = getActiveServer();
+        if (!srv || !isServerAdmin(srv)) return toast('Solo un Admin o Dueño puede asignar roles.');
+        const map = { ...(srv.userRoles && typeof srv.userRoles === 'object' ? srv.userRoles : {}) };
+        const current = Array.isArray(map[userId]) ? [...map[userId]] : [];
+        const exists = current.some((r) => String(r.name || '').toLowerCase() === roleName.toLowerCase());
+        if (exists) {
+          map[userId] = current.filter((r) => String(r.name || '').toLowerCase() !== roleName.toLowerCase());
+          await persistServerUpdate(srv, { userRoles: map });
+          toast(`Rol "${roleName}" quitado`);
+        } else {
+          current.push({ name: roleName, color: roleColor || '#a78bfa' });
+          map[userId] = current;
+          await persistServerUpdate(srv, { userRoles: map });
+          toast(`Rol "${roleName}" asignado`);
+        }
+      }
+
+      async function deleteRoleFromServer(roleName) {
+        const srv = getActiveServer();
+        if (!srv || !isServerAdmin(srv)) return toast('Solo un Admin o Dueño puede borrar roles.');
+        const catalog = getServerRoleCatalog(srv).filter((r) => r.name.toLowerCase() !== roleName.toLowerCase());
+        const map = { ...(srv.userRoles && typeof srv.userRoles === 'object' ? srv.userRoles : {}) };
+        Object.keys(map).forEach((uid) => {
+          const list = Array.isArray(map[uid]) ? map[uid] : [];
+          map[uid] = list.filter((r) => String(r.name || '').toLowerCase() !== roleName.toLowerCase());
+        });
+        await persistServerUpdate(srv, { roleCatalog: catalog, userRoles: map });
+        toast(`Rol "${roleName}" eliminado`);
+      }
+
+      function openServerMenuModal(selectedRoleName = '') {
+        const srv = getActiveServer();
+        if (!srv) return;
+        const owner = isServerOwner(srv);
+        const admin = isServerAdmin(srv);
+        const catalog = getServerRoleCatalog(srv);
+        const activeRole = catalog.find((r) => r.name.toLowerCase() === String(selectedRoleName || '').toLowerCase()) || catalog[0] || null;
+        const members = getMemberIdsForServer(srv).map((id) => findUser(id)).filter((u) => !u.isBot);
+
+        openModal(`
+          <div class="modal-head"><h3>${esc(srv.iconEmoji || '⚡')} ${esc(srv.name)}</h3><button data-close>✕</button></div>
+
+          ${owner ? `
+            <form id="f-srv-meta" class="role-manage-box" style="margin-top:0;margin-bottom:12px">
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px">Ajustes del servidor (Solo Dueño)</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <input id="srv-meta-emoji" value="${esc(srv.iconEmoji || '⚡')}" maxlength="6" style="width:64px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center" title="Emoji" />
+                <input id="srv-meta-name" value="${esc(srv.name || '')}" maxlength="40" required style="flex:1;min-width:160px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:8px 10px" placeholder="Nombre del servidor" />
+                <button type="submit" class="btn btn-primary" style="padding:8px 12px;font-size:12.5px">Guardar</button>
+                <button type="button" id="srv-open-emoji-modal" class="btn btn-sec" style="padding:8px 12px;font-size:12.5px">🎨 Emojis</button>
+              </div>
+            </form>
+          ` : ''}
+
+          <div class="role-manage-box" style="margin-top:0">
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted)">Roles del servidor (${catalog.length})</div>
+            ${admin ? `
+              <form id="f-create-role" class="role-manage-row">
+                <input id="new-role-name" placeholder="Nombre del nuevo rol..." maxlength="24" required style="flex:1;min-width:140px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:7px 10px" />
+                <input id="new-role-color" type="color" value="#a78bfa" style="width:40px;height:34px;padding:2px;border-radius:8px;border:1px solid var(--border);background:var(--bg-elevated)" />
+                <button type="submit" class="btn btn-primary" style="padding:7px 12px;font-size:12.5px">Crear rol</button>
+              </form>
+            ` : ''}
+
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">
+              ${catalog.length ? catalog.map((r) => {
+                const count = members.filter((m) => Array.isArray(srv.userRoles?.[m.id]) && srv.userRoles[m.id].some((ur) => String(ur.name || '').toLowerCase() === r.name.toLowerCase())).length;
+                const isSel = activeRole && activeRole.name.toLowerCase() === r.name.toLowerCase();
+                return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:${isSel ? 'rgba(88,101,242,0.22)' : 'var(--bg-elevated)'};border:1px solid var(--border)">
+                  <button type="button" data-pick-role="${esc(r.name)}" style="display:flex;align-items:center;gap:8px;flex:1;text-align:left;font-weight:700">
+                    <span class="role-dot" style="background:${esc(r.color)}"></span>
+                    <span>${esc(r.name)}</span>
+                    <span style="font-size:11px;color:var(--text-muted)">(${count})</span>
+                  </button>
+                  ${admin ? `<button type="button" class="btn btn-danger" data-del-role="${esc(r.name)}" style="padding:4px 8px;font-size:11.5px">Borrar</button>` : ''}
+                </div>`;
+              }).join('') : '<div style="font-size:12.5px;color:var(--text-muted);padding:6px 0">Aún no hay roles creados.</div>'}
+            </div>
+          </div>
+
+          ${activeRole ? `
+            <div class="role-manage-box">
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">Editar rol y miembros</div>
+              ${admin ? `
+                <form id="f-edit-role" class="role-manage-row" style="margin-top:0;margin-bottom:10px">
+                  <input id="edit-role-name" value="${esc(activeRole.name)}" maxlength="24" required style="flex:1;min-width:140px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:7px 10px" />
+                  <input id="edit-role-color" type="color" value="${esc(activeRole.color)}" style="width:40px;height:34px;padding:2px;border-radius:8px;border:1px solid var(--border);background:var(--bg-elevated)" />
+                  <button type="submit" class="btn btn-sec" style="padding:7px 12px;font-size:12.5px">Guardar rol</button>
+                </form>
+              ` : ''}
+              <div style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto">
+                ${members.map((m) => {
+                  const hasRole = Array.isArray(srv.userRoles?.[m.id]) && srv.userRoles[m.id].some((ur) => String(ur.name || '').toLowerCase() === activeRole.name.toLowerCase());
+                  return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:var(--bg-elevated)">
+                    <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                      <div class="avatar" style="width:26px;height:26px;font-size:12px;background:${esc(m.avatarColor || '#5865f2')}">${renderAvatarHtml(m)}</div>
+                      <span style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.username)}</span>
+                    </div>
+                    ${admin ? `<button type="button" class="btn ${hasRole ? 'btn-primary' : 'btn-sec'}" data-toggle-member="${esc(m.id)}" style="padding:5px 10px;font-size:12px">${hasRole ? '✓ Tiene el rol' : '+ Dar rol'}</button>` : `<span style="font-size:12px;color:var(--text-muted)">${hasRole ? 'Tiene el rol' : '—'}</span>`}
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+        `);
+
+        if ($('srv-open-emoji-modal')) $('srv-open-emoji-modal').onclick = openServerIconModal;
+        if ($('f-srv-meta')) {
+          $('f-srv-meta').onsubmit = async (e) => {
+            e.preventDefault();
+            if (!owner) return;
+            const nextName = ($('srv-meta-name').value || '').trim().slice(0, 40);
+            const nextEmoji = ($('srv-meta-emoji').value || '').trim() || '⚡';
+            if (!nextName) return toast('Escribe un nombre para el servidor.');
+            await persistServerUpdate(srv, { name: nextName, iconEmoji: nextEmoji, iconImage: '' });
+            render();
+            openServerMenuModal(activeRole?.name || '');
+            toast('Servidor actualizado');
+          };
+        }
+
+        if ($('f-create-role')) {
+          $('f-create-role').onsubmit = async (e) => {
+            e.preventDefault();
+            const rName = ($('new-role-name').value || '').trim().slice(0, 24);
+            const rColor = $('new-role-color').value || '#a78bfa';
+            if (!rName) return;
+            const catalogNext = getServerRoleCatalog(srv);
+            if (!catalogNext.some((r) => r.name.toLowerCase() === rName.toLowerCase())) {
+              catalogNext.push({ name: rName, color: rColor });
+              await persistServerUpdate(srv, { roleCatalog: catalogNext });
+              toast(`Rol "${rName}" creado`);
+            }
+            openServerMenuModal(rName);
+          };
+        }
+
+        $('modal-overlay').querySelectorAll('[data-pick-role]').forEach((btn) => {
+          btn.onclick = () => openServerMenuModal(btn.dataset.pickRole);
+        });
+
+        $('modal-overlay').querySelectorAll('[data-del-role]').forEach((btn) => {
+          btn.onclick = async () => {
+            await deleteRoleFromServer(btn.dataset.delRole);
+            openServerMenuModal('');
+          };
+        });
+
+        if ($('f-edit-role') && activeRole) {
+          $('f-edit-role').onsubmit = async (e) => {
+            e.preventDefault();
+            const newName = ($('edit-role-name').value || '').trim().slice(0, 24);
+            const newColor = $('edit-role-color').value || '#a78bfa';
+            await renameRoleInServer(activeRole.name, newName, newColor);
+            openServerMenuModal(newName);
+          };
+        }
+
+        if (activeRole) {
+          $('modal-overlay').querySelectorAll('[data-toggle-member]').forEach((btn) => {
+            btn.onclick = async () => {
+              await toggleRoleForMember(btn.dataset.toggleMember, activeRole.name, activeRole.color);
+              openServerMenuModal(activeRole.name);
+            };
+          });
+        }
+      }
+
       function openServerIconModal() {
         const srv = getActiveServer();
         if (!srv || !isServerOwner(srv)) return toast('Solo el Dueño puede cambiar el emoji del servidor.');
@@ -2004,6 +2225,32 @@
           $('modal-overlay').classList.add('hidden');
           render();
           toast('Emoji del servidor actualizado');
+        };
+      }
+
+      function openEditChannelModal(channelId) {
+        const srv = getActiveServer();
+        if (!srv || !isServerAdmin(srv)) return toast('Solo un Admin o Dueño puede editar canales.');
+        const ch = (srv.channels || []).find((c) => c.id === channelId);
+        if (!ch) return;
+        openModal(`
+          <div class="modal-head"><h3>Editar canal #${esc(ch.name)}</h3><button data-close>✕</button></div>
+          <form id="f-edit-ch">
+            <div class="field"><label>Nombre del canal</label><input id="ch-edit-name" value="${esc(ch.name)}" maxlength="28" required /></div>
+            <div class="field"><label>Descripción / Tema</label><input id="ch-edit-topic" value="${esc(ch.topic || '')}" maxlength="120" /></div>
+            <button type="submit" class="btn btn-primary btn-full">Guardar cambios</button>
+          </form>
+        `);
+        $('f-edit-ch').onsubmit = async (e) => {
+          e.preventDefault();
+          const clean = ($('ch-edit-name').value || '').trim().toLowerCase().replace(/[^a-z0-9áéíóúñ_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28);
+          if (!clean) return toast('Escribe un nombre válido.');
+          const topic = ($('ch-edit-topic').value || '').trim().slice(0, 120);
+          const channels = (srv.channels || []).map((c) => c.id === channelId ? { ...c, name: clean, topic } : c);
+          $('modal-overlay').classList.add('hidden');
+          await persistServerUpdate(srv, { channels });
+          render();
+          toast(`Canal #${clean} actualizado`);
         };
       }
 
@@ -2177,20 +2424,44 @@
         return roles;
       }
 
+      function getServerRoleCatalog(srv) {
+        const catalog = [];
+        const seen = new Set();
+        const pushRole = (r) => {
+          if (!r || !r.name) return;
+          const key = String(r.name).trim().toLowerCase();
+          if (!key || seen.has(key)) return;
+          seen.add(key);
+          catalog.push({ name: String(r.name).trim(), color: /^#[0-9a-fA-F]{6}$/.test(r.color || '') ? r.color : '#a78bfa' });
+        };
+        if (Array.isArray(srv?.roleCatalog)) srv.roleCatalog.forEach(pushRole);
+        if (srv?.userRoles && typeof srv.userRoles === 'object') {
+          Object.values(srv.userRoles).forEach((list) => {
+            if (Array.isArray(list)) list.forEach(pushRole);
+          });
+        }
+        return catalog;
+      }
+
       async function addUserCustomRole(userId, roleName, roleColor) {
         const srv = getActiveServer();
         if (!srv || !isServerAdmin(srv)) return toast('Solo un Admin o Dueño puede asignar roles.');
         const clean = (roleName || '').trim().slice(0, 24);
         if (!clean) return toast('Escribe un nombre de rol.');
         const color = /^#[0-9a-fA-F]{6}$/.test((roleColor || '').trim()) ? roleColor.trim() : '#a78bfa';
+        const catalog = getServerRoleCatalog(srv);
+        if (!catalog.some((r) => r.name.toLowerCase() === clean.toLowerCase())) {
+          catalog.push({ name: clean, color });
+        }
         const map = { ...(srv.userRoles && typeof srv.userRoles === 'object' ? srv.userRoles : {}) };
         const current = Array.isArray(map[userId]) ? [...map[userId]] : [];
         if (current.some((r) => String(r.name || '').toLowerCase() === clean.toLowerCase())) {
+          await persistServerUpdate(srv, { roleCatalog: catalog });
           return toast('Ese rol ya está asignado.');
         }
         current.push({ name: clean, color });
         map[userId] = current;
-        await persistServerUpdate(srv, { userRoles: map });
+        await persistServerUpdate(srv, { userRoles: map, roleCatalog: catalog });
         toast(`Rol "${clean}" asignado`);
       }
 
@@ -2238,32 +2509,13 @@
               </div>
             </div>
           </div>
-          ${(srv && isServerAdmin(srv) && !u.isBot) ? `<div class="role-manage-box">
-            <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted)">Gestionar roles del servidor</div>
-            <div class="role-manage-row">
-              <input id="uc-role-name" placeholder="Ej. VIP, Moderador, DJ" maxlength="24" style="flex:1;min-width:120px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:7px 10px" />
-              <input id="uc-role-color" type="color" value="#a78bfa" style="width:38px;height:34px;padding:2px;border-radius:8px;border:1px solid var(--border);background:var(--bg-elevated)" />
-              <button type="button" id="uc-add-role" class="btn btn-primary" style="padding:7px 12px;font-size:12.5px">Añadir rol</button>
-            </div>
-            ${(Array.isArray(srv.userRoles?.[u.id]) && srv.userRoles[u.id].length) ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
-              ${srv.userRoles[u.id].map((r) => `<button type="button" class="role-chip-rm" data-rm-role="${esc(r.name)}" title="Quitar rol"><span class="role-dot" style="background:${esc(r.color || '#a78bfa')}"></span>${esc(r.name)} ✕</button>`).join('')}
-            </div>` : ''}
-          </div>` : ''}
+
           ${(canToggleAdmin || canDeleteAcc) ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
             ${canToggleAdmin ? `<button type="button" id="uc-toggle-admin" class="btn btn-sec">${targetIsAdmin ? 'Quitar Admin' : 'Hacer Admin'}</button>` : ''}
             ${canDeleteAcc ? `<button type="button" id="uc-delete-acc" class="btn btn-danger">Borrar cuenta</button>` : ''}
           </div>` : ''}
         `);
-        if ($('uc-add-role')) $('uc-add-role').onclick = async () => {
-          await addUserCustomRole(u.id, $('uc-role-name')?.value || '', $('uc-role-color')?.value || '#a78bfa');
-          openUserCardModal(u.id);
-        };
-        $('modal-overlay').querySelectorAll('[data-rm-role]').forEach((btn) => {
-          btn.onclick = async () => {
-            await removeUserCustomRole(u.id, btn.dataset.rmRole);
-            openUserCardModal(u.id);
-          };
-        });
+
         if ($('uc-toggle-admin')) $('uc-toggle-admin').onclick = async () => { await toggleAdminRole(u.id); openUserCardModal(u.id); };
         if ($('uc-delete-acc')) $('uc-delete-acc').onclick = () => deleteUserAccountByAdmin(u.id);
       }
@@ -2277,12 +2529,9 @@
         const roles = getUserRoles(state.me, srv);
         const swatches = ['#5865f2', '#ec4899', '#23a55a', '#f0b232', '#f23f43', '#06b6d4', '#a855f7', '#fb923c'];
         openModal(`
-          <div class="modal-head" style="gap:10px;flex-wrap:wrap">
+          <div class="modal-head" style="gap:12px">
             <h3>Mi cuenta y descripción</h3>
-            <div style="display:flex;align-items:center;gap:8px">
-              <button type="button" id="pf-delete-account-btn" class="btn btn-danger" style="padding:6px 11px;font-size:12px">Borrar cuenta</button>
-              <button data-close>✕</button>
-            </div>
+            <button data-close style="padding:4px 8px">✕</button>
           </div>
           <div id="pf-delete-confirm" class="err hidden" style="margin-bottom:12px">
             <div style="font-weight:700;margin-bottom:6px">¿Seguro que quieres borrar tu cuenta?</div>
@@ -2340,6 +2589,10 @@
             <div class="field"><label>Descripción / Sobre mí</label><textarea id="pf-bio" rows="3" maxlength="160">${esc(state.me.bio || '')}</textarea></div>
             <button type="submit" class="btn btn-primary btn-full">Guardar Cambios</button>
           </form>
+          <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px">
+            <button type="button" id="pf-logout-btn" class="btn btn-sec btn-full">Cerrar sesión</button>
+            <button type="button" id="pf-delete-account-btn" class="btn btn-danger btn-full">Borrar cuenta</button>
+          </div>
         `);
         const syncBannerPreview = (col) => {
           nextBanner = col;
@@ -2384,7 +2637,8 @@
           syncBannerPreview(autoColor);
           if ($('pf-img-label')) $('pf-img-label').textContent = 'Foto ajustada · banner automático listo.';
         };
-        if ($('pf-delete-account-btn')) $('pf-delete-account-btn').onclick = () => $('pf-delete-confirm').classList.toggle('hidden');
+        if ($('pf-logout-btn')) $('pf-logout-btn').onclick = () => { $('modal-overlay').classList.add('hidden'); handleLogout(); };
+        if ($('pf-delete-account-btn')) $('pf-delete-account-btn').onclick = () => { $('pf-delete-confirm').classList.toggle('hidden'); $('pf-delete-confirm').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
         if ($('pf-delete-cancel')) $('pf-delete-cancel').onclick = () => $('pf-delete-confirm').classList.add('hidden');
         if ($('pf-delete-confirm-btn')) $('pf-delete-confirm-btn').onclick = async () => {
           const targetId = state.me?.id;
