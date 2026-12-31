@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SuperCord — v7.8</title>
-  <meta name="supercord-version" content="7.8" />
+  <title>SuperCord — v7.9</title>
+  <meta name="supercord-version" content="7.9" />
   <meta name="supercord-release-rule" content="7.1 -> 7.2 -> ... -> 7.10 (10 releases) -> 8.0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2322c55e'/%3E%3Cpath d='M12 19c0-3.8 3.1-7 7-7h26c3.9 0 7 3.2 7 7v16c0 3.9-3.1 7-7 7H31l-11 9v-9h-1c-3.9 0-7-3.1-7-7V19z' fill='%23ef4444' stroke='%2311121a' stroke-width='2.5'/%3E%3Ccircle cx='23' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='41' cy='27' r='3.4' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
@@ -407,8 +407,8 @@
       'use strict';
       const VERSION_INFO = {
         major: 7,
-        minor: 8,
-        label: '7.8',
+        minor: 9,
+        label: '7.9',
         rule: '7.1 -> 7.2 -> ... -> 7.10 (x10) -> 8.0',
         nextVersion(currentMajor, currentMinor, tenCountAtMinor10 = 0) {
           if (currentMinor < 10) return `${currentMajor}.${currentMinor + 1}`;
@@ -1799,7 +1799,7 @@
         const srv = getActiveServer();
         const now = Date.now() + 1;
         const bid = () => 'b-' + now + '-' + Math.random().toString(36).slice(2, 5);
-        if (cmd === '/modhelp') return { id: bid(), channelId, authorId: 'bot-mod', isBot: true, content: '', embed: { title: '🛡️ Comandos de ModBot (v7.8)', desc: '/borrar — Borra mensajes del canal\n/modhelp — Ayuda de moderación' }, createdAt: now };
+        if (cmd === '/modhelp') return { id: bid(), channelId, authorId: 'bot-mod', isBot: true, content: '', embed: { title: '🛡️ Comandos de ModBot (v7.9)', desc: '/borrar — Borra mensajes del canal\n/modhelp — Ayuda de moderación' }, createdAt: now };
         if (cmd === '/cordhelp') return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '⚡ Comandos de CordBot', desc: '/moneda — Cara o cruz\n/trivia — Trivia rápida\n/chiste — Chiste corto\n/dato — Dato curioso\n/hora — Hora actual\n/cordhelp — Ayuda de CordBot' }, createdAt: now };
         if (cmd === '/moneda') return { id: bid(), channelId, authorId: 'bot-vibe', isBot: true, content: '', embed: { title: '🪙 Moneda', desc: Math.random() > 0.5 ? '¡Cara!' : '¡Cruz!' }, createdAt: now };
         if (cmd === '/trivia') {
@@ -2592,7 +2592,7 @@
         { cmd: '/modhelp', args: '', desc: 'Muestra los comandos de moderación de ModBot', bot: 'ModBot', icon: '🛡️', insert: '/modhelp' },
         { cmd: '/hora', args: '', desc: 'Muestra la hora actual', bot: 'CordBot', icon: '🕒', insert: '/hora' }
       ];
-      let slashIndex = 0, slashFiltered = [];
+      let slashIndex = -1, slashFiltered = [];
       function hideSlashMenu() { const m = $('slash-menu'); if (m) m.classList.add('hidden'); }
       function applySlashCommand(item) {
         const inp = $('msg-input');
@@ -2607,12 +2607,12 @@
         const raw = inp.value;
         if (!raw.startsWith('/') || /\s/.test(raw.slice(1))) return menu.classList.add('hidden');
         const q = raw.trim().toLowerCase();
-        slashFiltered = SLASH_COMMANDS.filter((c) => c.cmd.toLowerCase().startsWith(q) || c.desc.toLowerCase().includes(q.replace(/^\//, '')));
-        if (!slashFiltered.length) slashFiltered = [...SLASH_COMMANDS];
+        const prefixMatches = SLASH_COMMANDS.filter((c) => c.cmd.toLowerCase().startsWith(q));
+        slashFiltered = prefixMatches.length ? [...prefixMatches] : [...SLASH_COMMANDS];
         slashFiltered.sort((a, b) => a.cmd.localeCompare(b.cmd, 'es', { sensitivity: 'base' }));
         menu.innerHTML = `<div class="slash-head"><span>Comandos de bots</span><span>${slashFiltered.length} disponibles</span></div><div class="slash-list">${slashFiltered.map((item, idx) => {
           const botImg = item.bot === 'ModBot' ? "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ef4444'/%3E%3Cpath d='M32 10l18 7v15c0 12.5-7.6 20.5-18 24-10.4-3.5-18-11.5-18-24V17l18-7z' fill='%2311121a' stroke='%23ffffff' stroke-width='2.5'/%3E%3Cpath d='M32 17l11 4.5V32c0 8.5-4.7 13.9-11 16.5-6.3-2.6-11-8-11-16.5V21.5L32 17z' fill='%23f0b232'/%3E%3C/svg%3E" : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%235865f2'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23121426'/%3E%3Cpath d='M32 9l18 7.2v15.8c0 12.6-7.7 20.8-18 24.4-10.3-3.6-18-11.8-18-24.4V16.2L32 9z' fill='url(%23g)' stroke='%23c4b5fd' stroke-width='2.2'/%3E%3Cpath d='M36.5 17L22 36.5h10l-2.5 11.5L44 28.5H34l2.5-11.5z' fill='%23ffffff'/%3E%3C/svg%3E";
-          return `<button type="button" class="slash-item ${idx === slashIndex ? 'active' : ''}" data-slash-idx="${idx}">
+          return `<button type="button" class="slash-item ${slashIndex >= 0 && idx === slashIndex ? 'active' : ''}" data-slash-idx="${idx}">
             <div class="slash-left"><div class="slash-bot-badge" style="background:transparent"><img src="${esc(botImg)}" alt="${esc(item.bot)}" style="width:100%;height:100%;object-fit:cover;border-radius:8px" /></div><div><div><span class="slash-cmd">${esc(item.cmd)}</span><span class="slash-args">${esc(item.args)}</span></div><div class="slash-desc">${esc(item.desc)}</div></div></div>
             <span class="slash-tag">${esc(item.bot)}</span>
           </button>`;
@@ -2622,14 +2622,14 @@
       }
 
       if ($('msg-input')) {
-        $('msg-input').addEventListener('input', () => { slashIndex = 0; mentionIndex = 0; saveChannelDraft(state.activeChannelId, $('msg-input').value); triggerLocalTyping(); renderSlashMenu(); renderMentionMenu(); });
+        $('msg-input').addEventListener('input', () => { slashIndex = -1; mentionIndex = 0; saveChannelDraft(state.activeChannelId, $('msg-input').value); triggerLocalTyping(); renderSlashMenu(); renderMentionMenu(); });
         $('msg-input').addEventListener('blur', () => setTimeout(hideSlashMenu, 120));
         $('msg-input').addEventListener('keydown', (e) => {
           const menu = $('slash-menu');
           if (!menu || menu.classList.contains('hidden') || !slashFiltered.length) return;
-          if (e.key === 'ArrowDown') { e.preventDefault(); slashIndex = (slashIndex + 1) % slashFiltered.length; renderSlashMenu(); }
-          else if (e.key === 'ArrowUp') { e.preventDefault(); slashIndex = (slashIndex - 1 + slashFiltered.length) % slashFiltered.length; renderSlashMenu(); }
-          else if (e.key === 'Tab') { e.preventDefault(); applySlashCommand(slashFiltered[slashIndex]); }
+          if (e.key === 'ArrowDown') { e.preventDefault(); slashIndex = slashIndex < 0 ? 0 : (slashIndex + 1) % slashFiltered.length; renderSlashMenu(); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); slashIndex = slashIndex <= 0 ? slashFiltered.length - 1 : slashIndex - 1; renderSlashMenu(); }
+          else if (e.key === 'Tab') { e.preventDefault(); applySlashCommand(slashFiltered[slashIndex >= 0 ? slashIndex : 0]); }
           else if (e.key === 'Escape') { e.preventDefault(); hideSlashMenu(); }
         });
       }
