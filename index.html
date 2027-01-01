@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SuperCord — v8.3</title>
-  <meta name="supercord-version" content="8.3" />
+  <title>SuperCord — v8.4</title>
+  <meta name="supercord-version" content="8.4" />
   <meta name="supercord-release-rule" content="7.1 -> 7.2 -> ... -> 7.10 (10 releases) -> 8.0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2322c55e'/%3E%3Cpath d='M12 19c0-3.8 3.1-7 7-7h26c3.9 0 7 3.2 7 7v16c0 3.9-3.1 7-7 7H31l-11 9v-9h-1c-3.9 0-7-3.1-7-7V19z' fill='%23ef4444' stroke='%2311121a' stroke-width='2.5'/%3E%3Ccircle cx='23' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='41' cy='27' r='3.4' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
@@ -82,6 +82,10 @@
     .pill.active::before, .pill:hover::before { content: ""; position: absolute; left: -12px; width: 4px; border-radius: 0 4px 4px 0; background: #fff; transition: height 0.16s ease; }
     .pill.active::before { height: 36px; }
     .pill:hover::before { height: 20px; }
+    .pill-add { background: #232428; color: #23a55a; border: 1px dashed rgba(35,165,90,0.45); font-size: 24px; }
+    .pill-add:hover { background: #23a55a; color: #fff; border-style: solid; }
+    .pill-join { background: #232428; color: #818cf8; border: 1px dashed rgba(129,140,248,0.5); font-size: 18px; }
+    .pill-join:hover { background: #5865f2; color: #fff; border-style: solid; }
 
     .sidebar { width: 256px; background: #2b2d31; display: flex; flex-direction: column; border-right: 1px solid var(--border); flex-shrink: 0; z-index: 24; }
     .side-header { height: 52px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.28); font-weight: 800; font-size: 15px; box-shadow: 0 1px 0 rgba(0,0,0,0.2); }
@@ -125,6 +129,12 @@
     .stage-header { height: 52px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--border); background: rgba(49,51,56,0.95); flex-shrink: 0; }
     .drawer-btn { display: none; width: 36px; height: 36px; border-radius: 8px; align-items: center; justify-content: center; font-size: 18px; background: var(--bg-elevated); border: 1px solid var(--border); flex-shrink: 0; }
     .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.58); z-index: 22; }
+    .pinned-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #232428; border-bottom: 1px solid var(--border); font-size: 12.5px; cursor: pointer; flex-shrink: 0; }
+    .pinned-bar:hover { background: #292b30; }
+    .pinned-bar-main { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .pinned-bar-label { font-weight: 800; color: #fde68a; white-space: nowrap; }
+    .pinned-bar-snippet { color: var(--text-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .msg-pinned-tag { font-size: 10.5px; font-weight: 800; color: #fde68a; background: rgba(240,178,50,0.16); border: 1px solid rgba(240,178,50,0.35); padding: 1px 6px; border-radius: 999px; }
     .messages { flex: 1; overflow-y: auto; padding: 14px 14px; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
     .date-divider { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; color: var(--text-muted); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
     .date-divider::before, .date-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
@@ -330,6 +340,23 @@
     .srv-member-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; border-radius:9px; background:#23242c; border:1px solid rgba(255,255,255,0.05); }
     @media (max-width:520px) { .srv-meta-grid { grid-template-columns:1fr; } }
 
+  
+    .srv-settings-shell { display: grid; grid-template-columns: 185px 1fr; gap: 14px; min-height: 360px; }
+    .srv-nav { display: flex; flex-direction: column; gap: 6px; border-right: 1px solid var(--border); padding-right: 10px; }
+    .srv-nav-btn { text-align: left; padding: 9px 11px; border-radius: 9px; font-weight: 700; font-size: 13px; color: var(--text-sec); }
+    .srv-nav-btn:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+    .srv-nav-btn.active { background: rgba(88,101,242,0.28); color: #fff; border: 1px solid rgba(129,140,248,0.45); }
+    .srv-pane { min-width: 0; }
+    .cat-group-box { background: #1c1d24; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    .cat-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+    .reorder-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 8px; background: var(--bg-elevated); border: 1px solid var(--border); margin-bottom: 6px; }
+    .perm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 8px; }
+    .perm-toggle { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: var(--bg-elevated); border: 1px solid var(--border); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    @media (max-width: 620px) {
+      .srv-settings-shell { grid-template-columns: 1fr; }
+      .srv-nav { flex-direction: row; flex-wrap: wrap; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 8px; }
+    }
+
   </style>
 </head>
 <body>
@@ -433,6 +460,7 @@
             <div id="top-profile-slot"></div>
           </div>
         </header>
+        <div id="pinned-bar" class="pinned-bar hidden" title="Ver mensajes fijados"><div class="pinned-bar-main"><span>📌</span><span id="pinned-bar-label" class="pinned-bar-label">Mensaje fijado</span><span id="pinned-bar-snippet" class="pinned-bar-snippet"></span></div><span style="font-size:11.5px;color:var(--text-muted);font-weight:700">Ver</span></div>
         <div id="messages-list" class="messages"></div>
         <button type="button" id="scroll-bottom-btn" class="scroll-bottom-btn hidden" aria-label="Bajar al final" title="Bajar al final">↓</button>
         <div id="typing-bar" class="typing-bar hidden"></div>
@@ -456,7 +484,7 @@
             <input id="photo-input" type="file" accept="image/*" class="hidden" />
             <div id="mention-menu" class="mention-menu hidden" role="listbox" aria-label="Menciones"></div>
             <div id="slash-menu" class="slash-menu hidden" role="listbox" aria-label="Comandos de bots"></div>
-            <input id="msg-input" placeholder="Enviar mensaje a #general (prueba / para ver bots y comandos)" autocomplete="off" />
+            <textarea id="msg-input" rows="1" placeholder="Enviar mensaje a #general (Shift+Enter para párrafo)" autocomplete="off" style="flex:1;min-width:0;background:transparent;border:none;outline:none;font-size:14px;resize:none;max-height:140px;line-height:1.35;padding:4px 0"></textarea>
             <button type="submit" class="btn btn-primary" style="padding:7px 14px">Enviar</button>
           </form>
         </div>
@@ -473,8 +501,8 @@
       'use strict';
       const VERSION_INFO = {
         major: 8,
-        minor: 3,
-        label: '8.3',
+        minor: 4,
+        label: '8.4',
         rule: '7.1 -> 7.2 -> ... -> 7.10 (x10) -> 8.0',
         nextVersion(currentMajor, currentMinor, tenCountAtMinor10 = 0) {
           if (currentMinor < 10) return `${currentMajor}.${currentMinor + 1}`;
@@ -1100,6 +1128,219 @@
         return Array.isArray(srv.adminIds) && srv.adminIds.includes(userId);
       }
 
+      async function createServerInApp(rawName, rawEmoji, rawDesc) {
+        if (!state.me) return;
+        const cleanName = (rawName || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (!cleanName) return toast('Escribe un nombre para el servidor.');
+        const cleanEmoji = (rawEmoji || '').trim() || '🚀';
+        const cleanDesc = (rawDesc || '').trim().slice(0, 140);
+        const srvId = 'srv-' + Date.now().toString(36);
+        const newSrv = {
+          id: srvId,
+          name: cleanName,
+          description: cleanDesc,
+          iconEmoji: cleanEmoji,
+          iconColor: '#5865f2',
+          iconImage: '',
+          inviteCode: generateSuperCode(),
+          ownerId: state.me.id,
+          adminIds: [state.me.id],
+          memberIds: Array.from(new Set([state.me.id, 'bot-vibe', 'bot-mod'])),
+          channels: DEFAULT_CHANNELS.map((c, i) => ({
+            id: `${srvId}-${c.id}-${i}`,
+            name: c.name,
+            type: c.type,
+            topic: c.topic,
+            writePolicy: { mode: 'all', roles: [] }
+          }))
+        };
+        state.servers.push(newSrv);
+        state.activeServerId = newSrv.id;
+        state.activeChannelId = newSrv.channels[0]?.id || null;
+        const welcomeChId = newSrv.channels[0]?.id;
+        if (welcomeChId) {
+          state.messages.push({
+            id: 'w-srv-' + Date.now().toString(36),
+            channelId: welcomeChId,
+            authorId: 'bot-vibe',
+            isBot: true,
+            content: '',
+            embed: {
+              title: `🚀 Servidor "${cleanName}" listo`,
+              desc: 'Qué puedes hacer: chatear, crear canales, enviar fotos/reacciones y usar bots (/cordhelp, /trivia, /borrar).\nRol Dueño: eres el creador con control total del servidor, canales, roles y permisos de Admin.'
+            },
+            createdAt: Date.now()
+          });
+        }
+        if (getBackendMode() === 'firebase') {
+          try {
+            const M = await loadFb();
+            await M.setDoc(M.doc(fbDb, 'vibechat_servers', srvId), newSrv);
+          } catch {
+            saveLocal();
+            toast('Servidor creado en local; se reintentará sincronizar.');
+          }
+        } else {
+          saveLocal();
+        }
+        render();
+        toast(`Servidor "${cleanName}" creado`);
+      }
+
+      
+      function generateSuperCode() {
+        const digits = '0123456789';
+        let code = '';
+        for (let i = 0; i < 6; i++) code += digits[Math.floor(Math.random() * digits.length)];
+        return `super-${code}`;
+      }
+      function normalizeSuperCode(raw) {
+        const cleaned = String(raw || '').trim().toLowerCase().replace(/\s+/g, '');
+        if (/^super-\d{6}$/.test(cleaned)) return cleaned;
+        const onlyDigits = cleaned.replace(/^super-?/, '').replace(/\D+/g, '');
+        return onlyDigits ? `super-${onlyDigits}` : cleaned;
+      }
+      function ensureServerInviteCode(srv) {
+        if (!srv) return '';
+        const current = normalizeSuperCode(srv.inviteCode);
+        if (/^super-\d{6}$/.test(current)) return current;
+        const code = generateSuperCode();
+        srv.inviteCode = code;
+        persistServerUpdate(srv, { inviteCode: code });
+        return code;
+      }
+      function openJoinServerModal() {
+        if (!state.me) return;
+        openModal(`
+          <div class="modal-head"><h3>Unirse a un servidor</h3><button data-close>✕</button></div>
+          <form id="f-join-srv">
+            <div class="field">
+              <label>Código de invitación</label>
+              <input id="srv-join-code" placeholder="Ej. super-482910" maxlength="20" required />
+              <small style="color:var(--text-muted);display:block;margin-top:6px">
+                Usa el formato <strong>super-</strong> seguido de <strong>6 números</strong> (ej. <code>super-482910</code>).
+              </small>
+            </div>
+            <div id="srv-join-err" class="err hidden"></div>
+            <button type="submit" class="btn btn-primary btn-full">Entrar al servidor</button>
+          </form>
+        `);
+        $('f-join-srv').onsubmit = async (e) => {
+          e.preventDefault();
+          const errEl = $('srv-join-err');
+          errEl.classList.add('hidden');
+          const code = normalizeSuperCode($('srv-join-code').value);
+          if (!/^super-\d{6}$/.test(code)) {
+            errEl.textContent = 'Escribe un código válido con el formato super- y 6 números (ej. super-482910).';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (getBackendMode() === 'firebase') {
+            try {
+              const M = await loadFb();
+              const q = M.query(M.collection(fbDb, 'vibechat_servers'), M.where('inviteCode', '==', code));
+              const snap = await M.getDocs(q);
+              if (snap.empty) {
+                errEl.textContent = 'No se encontró ningún servidor con ese código.';
+                errEl.classList.remove('hidden');
+                return;
+              }
+              const docSnap = snap.docs[0];
+              const srvId = docSnap.id;
+              await M.updateDoc(M.doc(fbDb, 'vibechat_servers', srvId), {
+                memberIds: M.arrayUnion(state.me.id)
+              });
+              const srvData = { id: srvId, ...docSnap.data() };
+              state.activeServerId = srvId;
+              state.activeChannelId = srvData.channels?.[0]?.id || null;
+              $('modal-overlay').classList.add('hidden');
+              render();
+              triggerServerWelcomeIfNeeded(srvData);
+              toast(`Te uniste a ${srvData.name || 'el servidor'}`);
+            } catch {
+              errEl.textContent = 'No se pudo unir al servidor. Revisa tu conexión.';
+              errEl.classList.remove('hidden');
+            }
+          } else {
+            const target = state.servers.find((s) => normalizeSuperCode(s.inviteCode) === code);
+            if (!target) {
+              errEl.textContent = 'No se encontró ningún servidor con ese código en este dispositivo.';
+              errEl.classList.remove('hidden');
+              return;
+            }
+            target.memberIds = Array.from(new Set([...(target.memberIds || []), state.me.id]));
+            state.activeServerId = target.id;
+            state.activeChannelId = target.channels?.[0]?.id || null;
+            saveLocal();
+            $('modal-overlay').classList.add('hidden');
+            render();
+            triggerServerWelcomeIfNeeded(target);
+            toast(`Te uniste a ${target.name}`);
+          }
+        };
+      }
+
+      function openCreateServerModal() {
+        if (!state.me) return;
+        const presets = ['🚀', '⚡', '🎮', '🦊', '💎', '👑', '🌙', '🔥', '🎧', '💜'];
+        openModal(`
+          <div class="modal-head"><h3>Crear servidor</h3><button data-close>✕</button></div>
+          <form id="f-create-srv">
+            <div class="field">
+              <label>Nombre del servidor</label>
+              <input id="srv-new-name" placeholder="Ej. Mi Clan, Amigos..." maxlength="40" required />
+            </div>
+            <div class="field">
+              <label>Emoji</label>
+              <input id="srv-new-emoji" value="🚀" maxlength="6" />
+              <div class="cmd-chips">${presets.map((em) => `<button type="button" class="cmd-chip" data-srv-preset="${esc(em)}">${esc(em)}</button>`).join('')}</div>
+            </div>
+            <div class="field">
+              <label>Descripción (opcional)</label>
+              <input id="srv-new-desc" placeholder="¿De qué trata el servidor?" maxlength="140" />
+            </div>
+            <div class="srv-card" style="margin-bottom:12px">
+              <div class="srv-card-title"><span>¿Qué puedes hacer en un servidor?</span></div>
+              <p style="margin:0 0 8px;font-size:12.5px;color:var(--text-sec);line-height:1.5">
+                Un servidor es tu espacio privado o comunitario. Ahí puedes:
+              </p>
+              <ul style="margin:0 0 12px 18px;font-size:12.5px;color:var(--text-sec);line-height:1.5">
+                <li><strong>Hablar y organizarte:</strong> escribir en canales como <strong>#general</strong> y <strong>#comandos-bots</strong>, o crear canales nuevos.</li>
+                <li><strong>Jugar y usar bots:</strong> escribir comandos como <strong>/cordhelp</strong>, <strong>/trivia</strong>, <strong>/chiste</strong>, <strong>/dato</strong>, <strong>/moneda</strong> y <strong>/borrar</strong>.</li>
+                <li><strong>Interactuar y cuidar el chat:</strong> mandar fotos, responder con citas, reaccionar, mencionar con <strong>@usuario</strong> o <strong>@todos</strong> y borrar mensajes.</li>
+              </ul>
+              <div class="srv-card-title" style="margin-bottom:6px"><span>¿Qué se hace con el rol Dueño?</span></div>
+              <p style="margin:0 0 8px;font-size:12.5px;color:var(--text-sec);line-height:1.5">
+                Al crear el servidor, tú recibes automáticamente el rol <strong>Dueño</strong>. Sirve para administrar todo:
+              </p>
+              <ul style="margin:0;font-size:12.5px;color:var(--text-sec);line-height:1.5">
+                <li><strong>Identidad del servidor:</strong> cambiar su nombre y su emoji en cualquier momento.</li>
+                <li><strong>Canales y acceso:</strong> crear, editar o borrar canales y decidir quién puede escribir.</li>
+                <li><strong>Roles y moderación:</strong> dar o quitar <strong>Admin</strong>, crear roles personalizados y moderar cuentas.</li>
+              </ul>
+            </div>
+              <ul style="margin:0 0 0 18px;font-size:12.5px;color:var(--text-sec);line-height:1.45">
+                <li>Se asigna automáticamente al creador del servidor (<strong>ownerId</strong>).</li>
+                <li>Control total: editar nombre y emoji del servidor, crear/editar/borrar canales y permisos.</li>
+                <li>Dar o quitar el rol de <strong>Admin</strong>, gestionar roles personalizados y moderar cuentas.</li>
+              </ul>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Crear servidor</button>
+          </form>
+        `);
+        $('modal-overlay').querySelectorAll('[data-srv-preset]').forEach((b) => {
+          b.onclick = () => { $('srv-new-emoji').value = b.dataset.srvPreset; };
+        });
+        $('f-create-srv').onsubmit = async (e) => {
+          e.preventDefault();
+          const name = $('srv-new-name').value;
+          const emoji = $('srv-new-emoji').value;
+          const desc = $('srv-new-desc').value;
+          $('modal-overlay').classList.add('hidden');
+          await createServerInApp(name, emoji, desc);
+        };
+      }
+
       async function persistServerUpdate(srv, patch) {
         Object.assign(srv, patch);
         if (getBackendMode() === 'firebase') {
@@ -1333,7 +1574,22 @@
           <button class="pill ${srv && s.id === srv.id ? 'active' : ''}" data-srv="${esc(s.id)}" title="${esc(s.name)}" style="background:${srv && s.id === srv.id ? esc(s.iconColor || '#5865f2') : ''}">
             ${s.iconImage ? `<img src="${esc(s.iconImage)}" alt="${esc(s.name)}" />` : esc(s.iconEmoji || '🚀')}
           </button>
-        `).join('');
+        `).join('') + `
+          <button type="button" id="add-server-btn" class="pill pill-add" title="Crear servidor" aria-label="Crear servidor">+</button>
+        `;
+        const addBtn = $('add-server-btn');
+        if (addBtn && !document.getElementById('join-server-btn')) {
+          const joinBtn = document.createElement('button');
+          joinBtn.type = 'button';
+          joinBtn.id = 'join-server-btn';
+          joinBtn.className = 'pill pill-join';
+          joinBtn.title = 'Unirse con código';
+          joinBtn.setAttribute('aria-label', 'Unirse a un servidor con código');
+          joinBtn.textContent = '🔗';
+          addBtn.insertAdjacentElement('afterend', joinBtn);
+        }
+        if ($('add-server-btn')) $('add-server-btn').onclick = openCreateServerModal;
+        if ($('join-server-btn')) $('join-server-btn').onclick = openJoinServerModal;
         $('server-list').querySelectorAll('[data-srv]').forEach((b) => b.onclick = () => {
           state.activeServerId = b.dataset.srv;
           const ns = getActiveServer();
@@ -1520,6 +1776,96 @@
         } else { saveLocal(); }
       }
 
+      function isMessagePinned(msg, ch) {
+        if (!msg) return false;
+        if (msg.pinned === true) return true;
+        return !!(ch && Array.isArray(ch.pinnedMessageIds) && ch.pinnedMessageIds.includes(msg.id));
+      }
+
+      async function togglePinMessage(msgId) {
+        const srv = getActiveServer();
+        const ch = getActiveChannel();
+        if (!srv || !ch || !msgId) return;
+        if (!isServerAdmin(srv)) {
+          return toast('Solo un Admin o Dueño puede fijar o desfijar mensajes.');
+        }
+        const target = state.messages.find((m) => m.id === msgId);
+        if (!target) return;
+        const currentlyPinned = isMessagePinned(target, ch);
+        const nextPinned = !currentlyPinned;
+        target.pinned = nextPinned;
+        target.pinnedAt = nextPinned ? Date.now() : 0;
+        target.pinnedBy = nextPinned ? (state.me?.id || '') : '';
+
+        const currentIds = Array.isArray(ch.pinnedMessageIds) ? [...ch.pinnedMessageIds] : [];
+        const nextIds = nextPinned
+          ? Array.from(new Set([...currentIds, msgId]))
+          : currentIds.filter((id) => id !== msgId);
+        ch.pinnedMessageIds = nextIds;
+
+        saveMessageCache(state.messages);
+        renderMessages();
+
+        if (getBackendMode() === 'firebase') {
+          try {
+            const M = await loadFb();
+            await M.setDoc(M.doc(fbDb, 'vibechat_messages', msgId), {
+              pinned: nextPinned,
+              pinnedAt: target.pinnedAt,
+              pinnedBy: target.pinnedBy
+            }, { merge: true });
+            const channels = (srv.channels || []).map((c) => c.id === ch.id ? { ...c, pinnedMessageIds: nextIds } : c);
+            await persistServerUpdate(srv, { channels });
+          } catch {
+            saveLocal();
+          }
+        } else {
+          saveLocal();
+        }
+        toast(nextPinned ? 'Mensaje fijado en el canal' : 'Mensaje desfijado');
+      }
+
+      function openPinnedMessagesModal() {
+        const ch = getActiveChannel();
+        const srv = getActiveServer();
+        if (!ch) return;
+        const pinnedMsgs = state.messages
+          .filter((m) => m.channelId === ch.id && isMessagePinned(m, ch))
+          .sort((a, b) => (b.pinnedAt || b.createdAt || 0) - (a.pinnedAt || a.createdAt || 0));
+        const canPin = !!(srv && isServerAdmin(srv));
+
+        openModal(`
+          <div class="modal-head"><h3>📌 Mensajes fijados en #${esc(ch.name)}</h3><button data-close>✕</button></div>
+          ${pinnedMsgs.length ? `<div style="display:flex;flex-direction:column;gap:8px">` + pinnedMsgs.map((m) => {
+            const u = findUser(m.authorId);
+            const snippet = (m.content || m.embed?.title || (m.image ? '[Foto]' : 'Mensaje')).trim();
+            return `<div style="padding:10px 12px;border-radius:10px;background:var(--bg-input);border:1px solid var(--border);display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <strong style="font-size:13px">${esc(u.username)}</strong>
+                <div style="display:flex;gap:6px">
+                  <button type="button" class="btn btn-sec" data-pin-jump="${esc(m.id)}" style="padding:4px 9px;font-size:11.5px">Ir</button>
+                  ${canPin ? `<button type="button" class="btn btn-danger" data-pin-unpin="${esc(m.id)}" style="padding:4px 9px;font-size:11.5px">Desfijar</button>` : ''}
+                </div>
+              </div>
+              <div style="font-size:13px;color:var(--text-sec);white-space:pre-line;word-break:break-word">${esc(snippet)}</div>
+            </div>`;
+          }).join('') + `</div>` : `<div style="color:var(--text-muted);font-size:13px">No hay mensajes fijados en este canal.</div>`}
+        `);
+
+        $('modal-overlay').querySelectorAll('[data-pin-jump]').forEach((b) => {
+          b.onclick = () => {
+            $('modal-overlay').classList.add('hidden');
+            jumpToMessage(b.dataset.pinJump);
+          };
+        });
+        $('modal-overlay').querySelectorAll('[data-pin-unpin]').forEach((b) => {
+          b.onclick = async () => {
+            await togglePinMessage(b.dataset.pinUnpin);
+            openPinnedMessagesModal();
+          };
+        });
+      }
+
       async function deleteMessageById(msgId) {
         state._deletedMsgIds.add(msgId);
         writeJson('supercord_deleted_msg_ids_v1', Array.from(state._deletedMsgIds).slice(-300));
@@ -1623,6 +1969,8 @@
         if (!inp) return;
         const drafts = loadDrafts();
         inp.value = channelId && drafts[channelId] ? drafts[channelId] : '';
+        inp.style.height = 'auto';
+        inp.style.height = Math.min(inp.scrollHeight, 140) + 'px';
       }
       function extractFirstUrl(text) {
         if (!text) return '';
@@ -1710,13 +2058,13 @@
             : '';
           const bodyHtml = isEditing
             ? `<div class="msg-edit-box">
-                <input type="text" class="msg-edit-input" data-edit-input="${esc(m.id)}" value="${esc(m.content || '')}" />
+                <textarea rows="3" class="msg-edit-input" data-edit-input="${esc(m.id)}" style="resize:vertical;min-height:64px">${esc(m.content || '')}</textarea>
                 <div class="msg-edit-hint">
                   <span>Enter para guardar · Esc para cancelar</span>
                   <span><button type="button" data-edit-cancel="${esc(m.id)}">Cancelar</button> · <button type="button" data-edit-save="${esc(m.id)}">Guardar</button></span>
                 </div>
               </div>`
-            : `${m.content ? `<div>${formatMentionsHtml(m.content)}${editedTag}</div>` : ''}`;
+            : `${m.content ? `<div style="white-space:pre-line;word-break:break-word">${formatMentionsHtml(m.content)}${editedTag}</div>` : ''}`;
 
           const moreBtnHtml = !isEditing ? `
             <div class="msg-more-wrap ${isMenuOpen ? 'open' : ''}">
@@ -1731,6 +2079,7 @@
                 <button type="button" class="msg-popover-item" data-reply-msg="${esc(m.id)}">↩️ Responder</button>
                 <button type="button" class="msg-popover-item" data-copy-msg="${esc(m.id)}">📋 Copiar texto</button>
                 ${canEdit ? `<button type="button" class="msg-popover-item" data-edit-msg="${esc(m.id)}">✏️ Editar mensaje</button>` : ''}
+                ${isServerAdmin(srv) ? `<button type="button" class="msg-popover-item" data-pin-msg="${esc(m.id)}">📌 ${isMessagePinned(m, ch) ? 'Desfijar mensaje' : 'Fijar mensaje'}</button>` : ''}
                 ${canDelete ? `<button type="button" class="msg-popover-item danger" data-del-msg="${esc(m.id)}">🗑️ Borrar mensaje</button>` : ''}
               </div>` : ''}
             </div>` : '';
@@ -1744,7 +2093,7 @@
             : `<div class="msg-head">
                 <button type="button" class="msg-author-btn" data-user-card="${esc(u.id)}">${esc(u.username)}</button>
 
-                <span class="msg-time" title="${esc(new Date(ts).toLocaleString('es-ES'))}">${time}</span>
+                <span class="msg-time" title="${esc(new Date(ts).toLocaleString('es-ES'))}">${time}</span>${isMessagePinned(m, ch) ? '<span class="msg-pinned-tag">📌 Fijado</span>' : ''}
               </div>`;
 
           return `<div class="msg-wrap ${canGrouped ? 'grouped' : ''}">
@@ -1782,6 +2131,22 @@
           </div>`;
         }).join('') || '<div style="color:var(--text-muted);padding:12px">Aún no hay mensajes. ¡Escribe el primero!</div>';
 
+        const pinnedBar = $('pinned-bar');
+        if (pinnedBar) {
+          const pinnedInCh = list.filter((pm) => isMessagePinned(pm, ch)).sort((a, b) => (b.pinnedAt || b.createdAt || 0) - (a.pinnedAt || a.createdAt || 0));
+          if (pinnedInCh.length) {
+            const topP = pinnedInCh[0];
+            const topAuthor = findUser(topP.authorId)?.username || 'Usuario';
+            const topText = (topP.content || topP.embed?.title || (topP.image ? '[Foto]' : 'Mensaje')).trim();
+            if ($('pinned-bar-label')) $('pinned-bar-label').textContent = pinnedInCh.length > 1 ? `Mensajes fijados (${pinnedInCh.length})` : 'Mensaje fijado';
+            if ($('pinned-bar-snippet')) $('pinned-bar-snippet').textContent = `${topAuthor}: ${topText}`;
+            pinnedBar.onclick = openPinnedMessagesModal;
+            pinnedBar.classList.remove('hidden');
+          } else {
+            pinnedBar.classList.add('hidden');
+            pinnedBar.onclick = null;
+          }
+        }
         listEl.querySelectorAll('[data-user-card]').forEach((el) => { el.onclick = () => openUserCardModal(el.dataset.userCard); });
         listEl.querySelectorAll('[data-img-src]').forEach((img) => {
           img.onclick = (ev) => {
@@ -1823,6 +2188,9 @@
         });
         listEl.querySelectorAll('[data-edit-msg]').forEach((btn) => {
           btn.onclick = () => { state.openMsgMenuId = null; state.editingMessageId = btn.dataset.editMsg; renderMessages(); };
+        });
+        listEl.querySelectorAll('[data-pin-msg]').forEach((btn) => {
+          btn.onclick = () => { state.openMsgMenuId = null; togglePinMessage(btn.dataset.pinMsg); };
         });
         listEl.querySelectorAll('[data-del-msg]').forEach((btn) => {
           btn.onclick = () => { state.openMsgMenuId = null; deleteMessageById(btn.dataset.delMsg); };
@@ -2545,6 +2913,13 @@
                 <label>Nombre</label>
                 <input id="srv-meta-name" value="${esc(srv.name || '')}" maxlength="40" required style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:9px;padding:10px 12px" placeholder="Nombre del servidor" />
               </div>
+              <div class="field" style="margin-bottom:10px">
+                <label>Código de invitación</label>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input id="srv-invite-code" value="${esc(ensureServerInviteCode(srv))}" readonly style="flex:1;background:var(--bg-elevated);border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-weight:700;letter-spacing:0.04em" />
+                  <button type="button" id="srv-copy-code-btn" class="btn btn-sec" style="padding:10px 12px;font-size:12.5px;white-space:nowrap">Copiar</button>
+                </div>
+              </div>
               <div class="srv-meta-actions" style="align-items:center">
                 <button type="button" id="srv-open-emoji-modal" class="btn btn-sec" style="padding:8px 12px;font-size:12.5px">Emoji</button>
                 <button type="submit" class="btn btn-primary" style="padding:8px 14px;font-size:12.5px">Guardar cambios</button>
@@ -2582,6 +2957,17 @@
         `);
 
         if ($('srv-open-emoji-modal')) $('srv-open-emoji-modal').onclick = openServerIconModal;
+        if ($('srv-copy-code-btn')) {
+          $('srv-copy-code-btn').onclick = () => {
+            const code = $('srv-invite-code')?.value || '';
+            if (!code) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(code).then(() => toast('Código copiado')).catch(() => fallbackCopy(code));
+            } else {
+              fallbackCopy(code);
+            }
+          };
+        }
         if ($('f-srv-meta')) {
           $('f-srv-meta').onsubmit = async (e) => {
             e.preventDefault();
@@ -3419,13 +3805,26 @@
       if ($('msg-input')) {
         $('msg-input').addEventListener('input', () => { slashIndex = -1; mentionIndex = 0; saveChannelDraft(state.activeChannelId, $('msg-input').value); triggerLocalTyping(); renderSlashMenu(); renderMentionMenu(); });
         $('msg-input').addEventListener('blur', () => setTimeout(hideSlashMenu, 120));
+        const autoResizeComposer = () => {
+          const inp = $('msg-input');
+          if (!inp) return;
+          inp.style.height = 'auto';
+          inp.style.height = Math.min(inp.scrollHeight, 140) + 'px';
+        };
+        $('msg-input').addEventListener('input', autoResizeComposer);
         $('msg-input').addEventListener('keydown', (e) => {
           const menu = $('slash-menu');
-          if (!menu || menu.classList.contains('hidden') || !slashFiltered.length) return;
-          if (e.key === 'ArrowDown') { e.preventDefault(); slashIndex = slashIndex < 0 ? 0 : (slashIndex + 1) % slashFiltered.length; renderSlashMenu(); }
-          else if (e.key === 'ArrowUp') { e.preventDefault(); slashIndex = slashIndex <= 0 ? slashFiltered.length - 1 : slashIndex - 1; renderSlashMenu(); }
-          else if (e.key === 'Tab') { e.preventDefault(); applySlashCommand(slashFiltered[slashIndex >= 0 ? slashIndex : 0]); }
-          else if (e.key === 'Escape') { e.preventDefault(); hideSlashMenu(); }
+          const menuOpen = menu && !menu.classList.contains('hidden') && slashFiltered.length;
+          if (menuOpen) {
+            if (e.key === 'ArrowDown') { e.preventDefault(); slashIndex = slashIndex < 0 ? 0 : (slashIndex + 1) % slashFiltered.length; renderSlashMenu(); return; }
+            if (e.key === 'ArrowUp') { e.preventDefault(); slashIndex = slashIndex <= 0 ? slashFiltered.length - 1 : slashIndex - 1; renderSlashMenu(); return; }
+            if (e.key === 'Tab') { e.preventDefault(); applySlashCommand(slashFiltered[slashIndex >= 0 ? slashIndex : 0]); autoResizeComposer(); return; }
+            if (e.key === 'Escape') { e.preventDefault(); hideSlashMenu(); return; }
+          }
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            $('composer-form')?.requestSubmit();
+          }
         });
       }
 
@@ -3433,7 +3832,7 @@
         e.preventDefault();
         const val = $('msg-input').value;
         hideSlashMenu();
-        $('msg-input').value = '';
+        $('msg-input').value = ''; $('msg-input').style.height = 'auto';
         saveChannelDraft(state.activeChannelId, '');
         clearTimeout(typingTimer);
         sendTypingStatus(false);
@@ -3458,6 +3857,304 @@
       restoreSession();
       setTimeout(() => restoreChannelDraft(state.activeChannelId), 120);
     })();
-  </script>
+  
+      // === SuperCord v8.4 Upgrade: Two-column Server Settings, Categories, Reorder & Role Permissions ===
+      const ROLE_PERMS_DEF = [
+        { key: 'delete_others_messages', label: 'Borrar mensajes de otros', group: 'Mensajes' },
+        { key: 'pin_messages', label: 'Fijar mensajes', group: 'Mensajes' },
+        { key: 'create_channels', label: 'Crear canales', group: 'Canales' },
+        { key: 'edit_channels', label: 'Editar canales', group: 'Canales' },
+        { key: 'delete_channels', label: 'Borrar canales', group: 'Canales' },
+        { key: 'create_categories', label: 'Crear categorías', group: 'Canales' },
+        { key: 'reorder_channels', label: 'Reordenar canales', group: 'Canales' },
+        { key: 'create_roles', label: 'Crear roles', group: 'Roles' },
+        { key: 'remove_roles', label: 'Quitar roles', group: 'Roles' }
+      ];
+
+      function ensureServerCategories(srv) {
+        if (!srv) return [];
+        if (!Array.isArray(srv.categories) || !srv.categories.length) {
+          srv.categories = [
+            { id: 'cat-general', name: 'General', order: 0 },
+            { id: 'cat-comunidad', name: 'Comunidad', order: 1 }
+          ];
+        }
+        const defaultCatId = srv.categories[0].id;
+        ensureServerChannels(srv).forEach((ch, idx) => {
+          if (!ch.categoryId || !srv.categories.some((c) => c.id === ch.categoryId)) {
+            ch.categoryId = defaultCatId;
+          }
+          if (typeof ch.position !== 'number') ch.position = idx;
+        });
+        return srv.categories;
+      }
+
+      function hasRolePerm(srv, permKey, userId = state.me?.id) {
+        if (!srv || !userId) return false;
+        if (isServerOwner(srv, userId)) return true;
+        if (Array.isArray(srv.adminIds) && srv.adminIds.includes(userId)) return true;
+        const userRoles = srv.userRoles && typeof srv.userRoles === 'object' ? srv.userRoles[userId] : null;
+        if (!Array.isArray(userRoles)) return false;
+        const catalog = getServerRoleCatalog(srv);
+        return userRoles.some((ur) => {
+          const name = String(ur?.name || '').toLowerCase();
+          const catRole = catalog.find((r) => r.name.toLowerCase() === name);
+          const perms = (catRole && catRole.permissions) || ur?.permissions || {};
+          return !!perms[permKey];
+        });
+      }
+
+      const _origIsServerAdmin = isServerAdmin;
+      isServerAdmin = function(srv, userId = state.me?.id) {
+        if (_origIsServerAdmin(srv, userId)) return true;
+        return hasRolePerm(srv, 'delete_others_messages', userId) ||
+               hasRolePerm(srv, 'create_channels', userId) ||
+               hasRolePerm(srv, 'edit_channels', userId) ||
+               hasRolePerm(srv, 'create_categories', userId) ||
+               hasRolePerm(srv, 'reorder_channels', userId) ||
+               hasRolePerm(srv, 'create_roles', userId) ||
+               hasRolePerm(srv, 'remove_roles', userId) ||
+               hasRolePerm(srv, 'pin_messages', userId);
+      };
+
+      const _origRender = render;
+      render = function() {
+        const srv = getActiveServer();
+        if (srv) ensureServerCategories(srv);
+        _origRender();
+        if (!srv) return;
+        const ch = getActiveChannel();
+        const cats = ensureServerCategories(srv).slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        const chs = ensureServerChannels(srv).filter((c) => c.type !== 'voice').slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+        const canManage = isServerAdmin(srv);
+        const scrollEl = $('channels-scroll');
+        if (!scrollEl) return;
+
+        let html = '';
+        cats.forEach((cat) => {
+          const catChs = chs.filter((c) => c.categoryId === cat.id);
+          html += `<div class="cat-group-box">
+            <div class="cat-group-head">
+              <span>▾ ${esc(cat.name)}</span>
+              <span>${catChs.length}</span>
+            </div>
+            ${catChs.length ? catChs.map((c) => `
+              <div class="ch-row">
+                <button class="ch-item ${ch && c.id === ch.id ? 'active' : ''}" data-ch="${esc(c.id)}" style="margin-bottom:0"><span>#</span><span>${esc(c.name)}</span></button>
+                ${canManage ? `<button type="button" class="ch-del-btn" data-edit-ch="${esc(c.id)}" title="Editar canal #${esc(c.name)}" style="opacity:1">✏️</button>` : ''}
+                ${canManage && chs.length > 2 ? `<button type="button" class="ch-del-btn" data-del-ch="${esc(c.id)}" title="Borrar canal #${esc(c.name)}">🗑️</button>` : ''}
+              </div>
+            `).join('') : `<div style="font-size:11.5px;color:var(--text-muted);padding:4px 6px">Sin canales en esta categoría</div>`}
+          </div>`;
+        });
+        scrollEl.innerHTML = html;
+        scrollEl.querySelectorAll('[data-ch]').forEach((b) => b.onclick = () => {
+          if (ch) saveChannelDraft(ch.id, $('msg-input')?.value || '');
+          state.activeChannelId = b.dataset.ch;
+          setDrawerOpen(false);
+          _origRender();
+          render();
+          restoreChannelDraft(state.activeChannelId);
+        });
+        scrollEl.querySelectorAll('[data-edit-ch]').forEach((b) => {
+          b.onclick = (ev) => { ev.stopPropagation(); openEditChannelModal(b.dataset.editCh); };
+        });
+        scrollEl.querySelectorAll('[data-del-ch]').forEach((b) => {
+          b.onclick = (ev) => { ev.stopPropagation(); deleteChannelInServer(b.dataset.delCh); };
+        });
+      };
+
+      let settingsTab = 'general';
+      let reorderMode = false;
+
+      openServerMenuModal = function(selectedRoleName = '') {
+        const srv = getActiveServer();
+        if (!srv) return;
+        const cats = ensureServerCategories(srv).slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        const chs = ensureServerChannels(srv).filter((c) => c.type !== 'voice').slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+        const catalog = getServerRoleCatalog(srv);
+        const owner = isServerOwner(srv);
+        const canCreateCh = owner || hasRolePerm(srv, 'create_channels');
+        const canCreateCat = owner || hasRolePerm(srv, 'create_categories');
+        const canReorder = owner || hasRolePerm(srv, 'reorder_channels');
+        const canCreateRole = owner || hasRolePerm(srv, 'create_roles');
+        const canRemoveRole = owner || hasRolePerm(srv, 'remove_roles');
+
+        openModal(`
+          <div class="srv-modal-head">
+            <div class="srv-modal-title-wrap">
+              <div class="srv-modal-badge">${esc(srv.iconEmoji || '⚡')}</div>
+              <div>
+                <h3>Configuración — ${esc(srv.name)}</h3>
+                <div style="font-size:11.5px;color:var(--text-muted)">v8.4 · Panel organizado</div>
+              </div>
+            </div>
+            <button data-close class="btn btn-sec" style="padding:6px 10px;font-size:12px">✕</button>
+          </div>
+          <div class="srv-settings-shell">
+            <div class="srv-nav">
+              <button type="button" class="srv-nav-btn ${settingsTab === 'general' ? 'active' : ''}" data-stab="general">General</button>
+              <button type="button" class="srv-nav-btn ${settingsTab === 'channels' ? 'active' : ''}" data-stab="channels">Canales y categorías</button>
+              <button type="button" class="srv-nav-btn ${settingsTab === 'roles' ? 'active' : ''}" data-stab="roles">Roles y permisos</button>
+            </div>
+            <div class="srv-pane" id="srv-pane-body"></div>
+          </div>
+        `);
+
+        $('modal-overlay').querySelectorAll('[data-stab]').forEach((b) => {
+          b.onclick = () => { settingsTab = b.dataset.stab; reorderMode = false; openServerMenuModal(selectedRoleName); };
+        });
+
+        const pane = $('srv-pane-body');
+        if (settingsTab === 'general') {
+          pane.innerHTML = `
+            <form id="f-srv-gen" class="srv-card">
+              <div class="srv-card-title"><span>Identidad del servidor</span></div>
+              <div class="field"><label>Nombre</label><input id="srv-gen-name" value="${esc(srv.name)}" maxlength="40" ${owner ? '' : 'disabled'} required /></div>
+              <div class="field"><label>Emoji</label><input id="srv-gen-emoji" value="${esc(srv.iconEmoji || '⚡')}" maxlength="6" ${owner ? '' : 'disabled'} /></div>
+              <div class="field"><label>Código de invitación</label><input value="${esc(ensureServerInviteCode(srv))}" readonly /></div>
+              ${owner ? '<button type="submit" class="btn btn-primary">Guardar cambios</button>' : '<div style="font-size:12px;color:var(--text-muted)">Solo el Dueño puede editar ajustes generales.</div>'}
+            </form>
+          `;
+          if ($('f-srv-gen')) $('f-srv-gen').onsubmit = async (e) => {
+            e.preventDefault();
+            await persistServerUpdate(srv, { name: ($('srv-gen-name').value || srv.name).trim().slice(0, 40), iconEmoji: ($('srv-gen-emoji').value || '⚡').trim() });
+            render();
+            toast('Ajustes guardados');
+          };
+        } else if (settingsTab === 'channels') {
+          pane.innerHTML = `
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              ${canReorder ? `<button type="button" id="btn-toggle-reorder" class="btn ${reorderMode ? 'btn-primary' : 'btn-sec'}" style="padding:7px 12px;font-size:12.5px">↕️ Reordenar canales</button>` : ''}
+            </div>
+            ${reorderMode && canReorder ? `
+              <div class="srv-card">
+                <div class="srv-card-title"><span>Modo reordenar canales</span></div>
+                ${chs.map((c, i) => `
+                  <div class="reorder-row">
+                    <span><strong>#${esc(c.name)}</strong> <span style="font-size:11px;color:var(--text-muted)">(${esc(cats.find((x) => x.id === c.categoryId)?.name || 'General')})</span></span>
+                    <div style="display:flex;gap:6px">
+                      <button type="button" class="btn btn-sec" data-move-ch="${esc(c.id)}" data-dir="-1" ${i === 0 ? 'disabled' : ''} style="padding:4px 8px">↑</button>
+                      <button type="button" class="btn btn-sec" data-move-ch="${esc(c.id)}" data-dir="1" ${i === chs.length - 1 ? 'disabled' : ''} style="padding:4px 8px">↓</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              ${canCreateCat ? `
+                <form id="f-new-cat" class="srv-card">
+                  <div class="srv-card-title"><span>Crear categoría</span></div>
+                  <div style="display:flex;gap:8px">
+                    <input id="new-cat-name" placeholder="Nombre de categoría..." maxlength="32" required style="flex:1;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:8px 10px" />
+                    <button type="submit" class="btn btn-primary" style="padding:8px 12px">+ Categoría</button>
+                  </div>
+                </form>
+              ` : ''}
+              ${canCreateCh ? `
+                <form id="f-new-ch" class="srv-card">
+                  <div class="srv-card-title"><span>Crear canal</span></div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <input id="new-ch-name" placeholder="nombre-del-canal" maxlength="36" required style="flex:1;min-width:140px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:8px 10px" />
+                    <select id="new-ch-cat" style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:8px 10px">
+                      ${cats.map((ct) => `<option value="${esc(ct.id)}">${esc(ct.name)}</option>`).join('')}
+                    </select>
+                    <button type="submit" class="btn btn-primary" style="padding:8px 12px">+ Canal</button>
+                  </div>
+                </form>
+              ` : ''}
+            `}
+          `;
+          if ($('btn-toggle-reorder')) $('btn-toggle-reorder').onclick = () => { reorderMode = !reorderMode; openServerMenuModal(selectedRoleName); };
+          pane.querySelectorAll('[data-move-ch]').forEach((b) => {
+            b.onclick = async () => {
+              const id = b.dataset.moveCh;
+              const dir = Number(b.dataset.dir || 0);
+              const idx = chs.findIndex((x) => x.id === id);
+              const targetIdx = idx + dir;
+              if (idx < 0 || targetIdx < 0 || targetIdx >= chs.length) return;
+              const copy = chs.slice();
+              const [item] = copy.splice(idx, 1);
+              copy.splice(targetIdx, 0, item);
+              copy.forEach((c, i) => { c.position = i; });
+              const channels = (srv.channels || []).map((c) => {
+                const found = copy.find((x) => x.id === c.id);
+                return found ? { ...c, position: found.position } : c;
+              });
+              await persistServerUpdate(srv, { channels });
+              render();
+              openServerMenuModal(selectedRoleName);
+            };
+          });
+          if ($('f-new-cat')) $('f-new-cat').onsubmit = async (e) => {
+            e.preventDefault();
+            const cname = ($('new-cat-name').value || '').trim().slice(0, 32);
+            if (!cname) return;
+            const nextCats = [...cats, { id: 'cat-' + Date.now().toString(36), name: cname, order: cats.length }];
+            await persistServerUpdate(srv, { categories: nextCats });
+            render();
+            openServerMenuModal(selectedRoleName);
+            toast(`Categoría "${cname}" creada`);
+          };
+          if ($('f-new-ch')) $('f-new-ch').onsubmit = async (e) => {
+            e.preventDefault();
+            const chName = ($('new-ch-name').value || '').trim().slice(0, 36);
+            const catId = $('new-ch-cat').value || cats[0]?.id;
+            if (!chName) return;
+            const newCh = { id: 'ch-' + Date.now().toString(36), name: chName, type: 'text', topic: `Canal #${chName}`, categoryId: catId, position: chs.length };
+            const channels = [...(srv.channels || []), newCh];
+            state.activeChannelId = newCh.id;
+            await persistServerUpdate(srv, { channels });
+            render();
+            openServerMenuModal(selectedRoleName);
+            toast(`Canal #${chName} creado`);
+          };
+        } else {
+          pane.innerHTML = `
+            ${canCreateRole ? `
+              <form id="f-role-perms" class="srv-card">
+                <div class="srv-card-title"><span>Crear rol con permisos</span></div>
+                <div style="display:flex;gap:8px;margin-bottom:10px">
+                  <input id="role-p-name" placeholder="Nombre del rol (ej. Moderador)" maxlength="24" required style="flex:1;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:8px 10px" />
+                  <input id="role-p-color" type="color" value="#a78bfa" style="width:44px;height:38px;border-radius:8px;border:1px solid var(--border);background:var(--bg-elevated)" />
+                </div>
+                <div class="perm-grid">
+                  ${ROLE_PERMS_DEF.map((p) => `<label class="perm-toggle"><input type="checkbox" data-perm="${esc(p.key)}" /><span>${esc(p.label)}</span></label>`).join('')}
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top:10px">Crear rol</button>
+              </form>
+            ` : ''}
+            <div class="srv-card">
+              <div class="srv-card-title"><span>Roles existentes</span><span>${catalog.length}</span></div>
+              ${catalog.length ? catalog.map((r) => `
+                <div class="reorder-row">
+                  <span><span class="role-dot" style="background:${esc(r.color)};margin-right:6px"></span><strong>${esc(r.name)}</strong></span>
+                  ${canRemoveRole ? `<button type="button" class="btn btn-danger" data-rm-role="${esc(r.name)}" style="padding:4px 8px;font-size:11.5px">Quitar</button>` : ''}
+                </div>
+              `).join('') : '<div style="font-size:12.5px;color:var(--text-muted)">No hay roles personalizados aún.</div>'}
+            </div>
+          `;
+          if ($('f-role-perms')) $('f-role-perms').onsubmit = async (e) => {
+            e.preventDefault();
+            const rName = ($('role-p-name').value || '').trim().slice(0, 24);
+            const rColor = $('role-p-color').value || '#a78bfa';
+            if (!rName) return;
+            const perms = {};
+            pane.querySelectorAll('[data-perm]').forEach((chk) => { perms[chk.dataset.perm] = !!chk.checked; });
+            const nextCatalog = getServerRoleCatalog(srv).filter((x) => x.name.toLowerCase() !== rName.toLowerCase());
+            nextCatalog.push({ name: rName, color: rColor, permissions: perms });
+            await persistServerUpdate(srv, { roleCatalog: nextCatalog });
+            openServerMenuModal(rName);
+            toast(`Rol "${rName}" creado con permisos`);
+          };
+          pane.querySelectorAll('[data-rm-role]').forEach((b) => {
+            b.onclick = async () => {
+              await deleteRoleFromServer(b.dataset.rmRole);
+              openServerMenuModal('');
+            };
+          });
+        }
+      };
+
+</script>
 </body>
 </html>
