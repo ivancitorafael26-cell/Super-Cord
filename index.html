@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SuperCord — v8.1</title>
-  <meta name="supercord-version" content="8.1" />
+  <title>SuperCord — v8.2</title>
+  <meta name="supercord-version" content="8.2" />
   <meta name="supercord-release-rule" content="7.1 -> 7.2 -> ... -> 7.10 (10 releases) -> 8.0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2322c55e'/%3E%3Cpath d='M12 19c0-3.8 3.1-7 7-7h26c3.9 0 7 3.2 7 7v16c0 3.9-3.1 7-7 7H31l-11 9v-9h-1c-3.9 0-7-3.1-7-7V19z' fill='%23ef4444' stroke='%2311121a' stroke-width='2.5'/%3E%3Ccircle cx='23' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='41' cy='27' r='3.4' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
@@ -104,7 +104,19 @@
     .avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; position: relative; }
     .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #1a1b1f; position: absolute; bottom: -1px; right: -1px; }
     .dot.online { background: var(--online); }
-    .dot.idle { background: var(--idle); }
+    .dot.idle { background: #80848e; }
+    .attach-btn { width: 34px; height: 34px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; color: var(--text-sec); background: rgba(255,255,255,0.06); flex-shrink: 0; }
+    .attach-btn:hover { background: var(--bg-hover); color: var(--text); }
+    .attach-menu { position: absolute; left: 0; bottom: calc(100% + 8px); min-width: 150px; background: #1e1f26; border: 1px solid var(--border); border-radius: 10px; padding: 4px; box-shadow: 0 12px 30px rgba(0,0,0,0.55); z-index: 42; }
+    .attach-menu-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border-radius: 7px; font-size: 13px; font-weight: 700; text-align: left; }
+    .attach-menu-item:hover { background: var(--bg-hover); }
+    .attach-preview-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #232428; border: 1px solid var(--border); border-bottom: none; border-radius: 10px 10px 0 0; padding: 7px 12px; font-size: 12px; color: var(--text-sec); }
+    .attach-preview-thumb { width: 42px; height: 42px; border-radius: 7px; object-fit: cover; border: 1px solid var(--border); }
+    .msg-image { margin-top: 6px; max-width: min(360px, 100%); max-height: 320px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); display: block; cursor: pointer; }
+    .ch-title-wrap { position: relative; display: inline-flex; align-items: center; }
+    .ch-title-btn { font-weight: 800; font-size: 15px; padding: 4px 8px; border-radius: 7px; white-space: nowrap; }
+    .ch-title-btn:hover { background: rgba(255,255,255,0.08); }
+    .ch-members-popover { position: absolute; left: 0; top: calc(100% + 6px); width: min(270px, 84vw); max-height: 320px; overflow-y: auto; background: #1e1f26; border: 1px solid var(--border); border-radius: 12px; padding: 8px; box-shadow: 0 14px 36px rgba(0,0,0,0.58); z-index: 48; }
     .dot.dnd { background: var(--dnd); }
     .dot.offline { background: var(--offline); }
 
@@ -362,7 +374,7 @@
           </div>
           <div class="field">
             <label>Nombre</label>
-            <input id="auth-name" placeholder="Ej. AlexVibe" autocomplete="username" required />
+            <input id="auth-name" placeholder="Ej. AlexVibe" autocomplete="username" minlength="3" maxlength="18" required />
           </div>
           <div class="field">
             <label>Contraseña</label>
@@ -410,7 +422,10 @@
         <header class="stage-header">
           <div style="display:flex;align-items:center;gap:8px;min-width:0">
             <button type="button" id="drawer-toggle-btn" class="drawer-btn" aria-label="Abrir canales">☰</button>
-            <strong id="ch-title"># general</strong> <span style="font-size:11px;font-weight:800;color:#93c5fd;background:rgba(59,130,246,0.16);border:1px solid rgba(59,130,246,0.35);padding:2px 7px;border-radius:999px">v8.1</span>
+            <div class="ch-title-wrap">
+              <button type="button" id="ch-title" class="ch-title-btn" aria-expanded="false" title="Ver miembros del servidor"># general</button>
+              <div id="ch-members-popover" class="ch-members-popover hidden" role="menu" aria-label="Miembros"></div>
+            </div> 
             <span id="ch-topic" style="color:var(--text-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
@@ -425,7 +440,19 @@
             <span id="reply-bar-text">Respondiendo a un mensaje</span>
             <button type="button" id="reply-cancel-btn" aria-label="Cancelar respuesta" style="font-weight:800;padding:2px 6px">✕</button>
           </div>
+          <div id="attach-preview-bar" class="attach-preview-bar hidden">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0">
+              <img id="attach-preview-thumb" class="attach-preview-thumb" alt="Vista previa" />
+              <span id="attach-preview-label" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Foto lista para enviar</span>
+            </div>
+            <button type="button" id="attach-cancel-btn" aria-label="Quitar foto" style="font-weight:800;padding:2px 6px">✕</button>
+          </div>
           <form id="composer-form" class="composer" style="position:relative">
+            <button type="button" id="attach-btn" class="attach-btn" aria-label="Adjuntar" title="Adjuntar">+</button>
+            <div id="attach-menu" class="attach-menu hidden" role="menu" aria-label="Adjuntar">
+              <button type="button" id="attach-photo-btn" class="attach-menu-item" role="menuitem"><span>🖼️</span><span>Fotos</span></button>
+            </div>
+            <input id="photo-input" type="file" accept="image/*" class="hidden" />
             <div id="mention-menu" class="mention-menu hidden" role="listbox" aria-label="Menciones"></div>
             <div id="slash-menu" class="slash-menu hidden" role="listbox" aria-label="Comandos de bots"></div>
             <input id="msg-input" placeholder="Enviar mensaje a #general (prueba / para ver bots y comandos)" autocomplete="off" />
@@ -445,8 +472,8 @@
       'use strict';
       const VERSION_INFO = {
         major: 8,
-        minor: 1,
-        label: '8.1',
+        minor: 2,
+        label: '8.2',
         rule: '7.1 -> 7.2 -> ... -> 7.10 (x10) -> 8.0',
         nextVersion(currentMajor, currentMinor, tenCountAtMinor10 = 0) {
           if (currentMinor < 10) return `${currentMajor}.${currentMinor + 1}`;
@@ -456,6 +483,17 @@
       };
       window.SuperCordVersion = VERSION_INFO;
       const FB_KEY = 'supercord_fb_cfg_v1';
+      const PURGE_KEY = 'supercord_channel_purges_v1';
+      function getChannelPurges() {
+        const p = readJson(PURGE_KEY, {});
+        return (p && typeof p === 'object') ? p : {};
+      }
+      function markChannelPurged(channelId, ts = Date.now()) {
+        if (!channelId) return;
+        const p = getChannelPurges();
+        p[channelId] = Math.max(Number(p[channelId] || 0), Number(ts || Date.now()));
+        writeJson(PURGE_KEY, p);
+      }
       const LOCAL_KEY = 'supercord_local_v1';
       const SESSION_KEY = 'supercord_session_v1';
       const MSG_CACHE_KEY = 'supercord_msg_cache_v1';
@@ -549,7 +587,15 @@
       }
 
       function saveMessageCache(messages) {
-        const trimmed = (Array.isArray(messages) ? messages : []).slice(-300);
+        const purges = getChannelPurges();
+        const deletedIds = state._deletedMsgIds || new Set();
+        const filtered = (Array.isArray(messages) ? messages : []).filter((m) => {
+          if (!m || !m.id || deletedIds.has(m.id)) return false;
+          const purgedAt = Number(purges[m.channelId] || 0);
+          if (purgedAt && (m.createdAt || 0) <= purgedAt && !m.isBot) return false;
+          return true;
+        });
+        const trimmed = filtered.slice(-300);
         writeJson(MSG_CACHE_KEY, trimmed);
       }
 
@@ -926,8 +972,11 @@
         (Array.isArray(state.messages) ? state.messages : []).forEach((m) => {
           if (m && m.id && !deletedIds.has(m.id)) byId.set(m.id, m);
         });
+        const purges = getChannelPurges();
         (Array.isArray(remoteList) ? remoteList : []).forEach((m) => {
-          if (!m || !m.id || deletedIds.has(m.id)) return;
+          if (!m || !m.id || deletedIds.has(m.id) || m.deleted === true) return;
+          const purgedAt = Number(purges[m.channelId] || 0);
+          if (purgedAt && (m.createdAt || 0) <= purgedAt && !m.isBot) return;
           const prev = byId.get(m.id);
           if (prev && (prev.editedAt || 0) > (m.editedAt || 0)) {
             byId.set(m.id, prev);
@@ -970,7 +1019,7 @@
         unsubs.push(M.onSnapshot(
           M.query(M.collection(fbDb, 'vibechat_messages'), M.orderBy('createdAt', 'asc'), M.limitToLast(250)),
           (snap) => {
-            const remote = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            const remote = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => !m.deleted);
             remote.forEach((m) => dequeuePendingMessage(m.id));
             state.messages = mergeMessages(remote);
             if (!initialMsgLoad && state.me) {
@@ -1258,7 +1307,39 @@
         $('user-panel').innerHTML = `<button id="logout-btn" class="btn btn-sec btn-full" style="padding:6px 10px;font-size:12px">Cerrar Sesión</button>`;
         $('logout-btn').onclick = handleLogout;
 
-        $('ch-title').textContent = ch ? `# ${ch.name}` : 'Sin canal';
+        const chTitleBtn = $('ch-title');
+        const chPop = $('ch-members-popover');
+        if (chTitleBtn) chTitleBtn.textContent = ch ? `# ${ch.name}` : 'Sin canal';
+        if (chTitleBtn && chPop) {
+          chTitleBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            const willOpen = chPop.classList.contains('hidden');
+            if (willOpen) {
+              const mIdsPop = srv ? Array.from(new Set([...(srv.memberIds || []), 'bot-vibe', 'bot-mod'])) : [];
+              chPop.innerHTML = `<div class="cat-title" style="padding:2px 6px 6px"><span>Miembros — ${mIdsPop.length}</span></div>` +
+                mIdsPop.map((id) => {
+                  const u = findUser(id);
+                  const stClass = getStatusClass(u.status);
+                  return `<div class="member-row" data-ch-member="${esc(u.id)}">
+                    <div class="avatar" style="width:28px;height:28px;font-size:13px;background:${esc(u.avatarColor || '#5865f2')}">${renderAvatarHtml(u)}<span class="dot ${stClass}"></span></div>
+                    <div style="min-width:0">
+                      <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.username)}</div>
+                      ${u.bio ? `<div class="member-bio">${esc(u.bio)}</div>` : ''}
+                    </div>
+                  </div>`;
+                }).join('');
+              chPop.querySelectorAll('[data-ch-member]').forEach((row) => {
+                row.onclick = () => {
+                  chPop.classList.add('hidden');
+                  chTitleBtn.setAttribute('aria-expanded', 'false');
+                  openUserCardModal(row.dataset.chMember);
+                };
+              });
+            }
+            chPop.classList.toggle('hidden', !willOpen);
+            chTitleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          };
+        }
         $('ch-topic').textContent = ch?.topic || '';
         $('msg-input').placeholder = ch ? `Enviar mensaje a #${ch.name} (prueba /cordhelp, /dato, /chiste, /trivia)` : 'Crea un canal para chatear';
 
@@ -1515,6 +1596,9 @@
               })()
             : replyHtml;
 
+          const photoHtml = !isEditing && m.image
+            ? `<img class="msg-image" src="${esc(m.image)}" alt="Foto enviada" data-img-src="${esc(m.image)}" />`
+            : '';
           const bodyHtml = isEditing
             ? `<div class="msg-edit-box">
                 <input type="text" class="msg-edit-input" data-edit-input="${esc(m.id)}" value="${esc(m.content || '')}" />
@@ -1562,6 +1646,7 @@
               <div style="flex:1;min-width:0">
                 ${headHtml}
                 ${bodyHtml}
+                ${photoHtml}
                 ${linkPreviewHtml}
                 ${(() => {
                   const rx = m.reactions && typeof m.reactions === 'object' ? m.reactions : {};
@@ -1589,6 +1674,12 @@
         }).join('') || '<div style="color:var(--text-muted);padding:12px">Aún no hay mensajes. ¡Escribe el primero!</div>';
 
         listEl.querySelectorAll('[data-user-card]').forEach((el) => { el.onclick = () => openUserCardModal(el.dataset.userCard); });
+        listEl.querySelectorAll('[data-img-src]').forEach((img) => {
+          img.onclick = (ev) => {
+            ev.stopPropagation();
+            openModal(`<div class="modal-head"><h3>Foto</h3><button data-close>✕</button></div><img src="${esc(img.dataset.imgSrc)}" alt="Foto ampliada" style="width:100%;max-height:75vh;object-fit:contain;border-radius:10px;display:block" />`);
+          };
+        });
         listEl.querySelectorAll('.msg[data-msg-id]').forEach((row) => {
           row.addEventListener('click', (ev) => {
             if (ev.target.closest('[data-more-msg], .msg-popover, [data-user-card], a, button, input')) return;
@@ -1680,10 +1771,65 @@
         }
       }
 
+      let pendingPhotoData = '';
+      let pendingPhotoName = '';
+      function setPendingPhoto(dataUrl, label = 'Foto lista para enviar') {
+        pendingPhotoData = dataUrl || '';
+        pendingPhotoName = label;
+        const bar = $('attach-preview-bar');
+        const thumb = $('attach-preview-thumb');
+        const lbl = $('attach-preview-label');
+        if (!bar || !thumb || !lbl) return;
+        if (!pendingPhotoData) { bar.classList.add('hidden'); thumb.src = ''; return; }
+        thumb.src = pendingPhotoData;
+        lbl.textContent = pendingPhotoName;
+        bar.classList.remove('hidden');
+      }
+      function clearPendingPhoto() {
+        setPendingPhoto('');
+        if ($('photo-input')) $('photo-input').value = '';
+      }
+      if ($('attach-btn')) $('attach-btn').onclick = (ev) => {
+        ev.stopPropagation();
+        hideMentionMenu();
+        hideSlashMenu();
+        $('attach-menu')?.classList.toggle('hidden');
+      };
+      if ($('attach-photo-btn')) $('attach-photo-btn').onclick = (ev) => {
+        ev.stopPropagation();
+        $('attach-menu')?.classList.add('hidden');
+        $('photo-input')?.click();
+      };
+      if ($('attach-cancel-btn')) $('attach-cancel-btn').onclick = clearPendingPhoto;
+      if ($('photo-input')) $('photo-input').onchange = (ev) => {
+        const file = ev.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxSide = 1280;
+            let w = img.width, h = img.height;
+            if (w > maxSide || h > maxSide) {
+              const r = Math.min(maxSide / w, maxSide / h);
+              w = Math.round(w * r);
+              h = Math.round(h * r);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            setPendingPhoto(canvas.toDataURL('image/jpeg', 0.84), file.name || 'Foto lista para enviar');
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      };
+
       async function sendMessage(text) {
         const ch = getActiveChannel();
         const clean = text.trim();
-        if (!ch || !clean || !state.me) return;
+        if (!ch || (!clean && !pendingPhotoData) || !state.me) return;
 
         if (clean.trim().toLowerCase().startsWith('/borrar')) {
           buildBotReply(clean, ch.id);
@@ -1707,9 +1853,11 @@
           channelId: ch.id,
           authorId: state.me.id,
           content: clean,
+          image: pendingPhotoData || '',
           replyTo: state.replyingTo ? { ...state.replyingTo } : null,
           createdAt: Date.now()
         };
+        clearPendingPhoto();
         state.replyingTo = null;
         renderReplyBar();
         state.messages.push(msg);
@@ -1767,21 +1915,65 @@
       async function clearChannelMessages(channelId) {
         if (!channelId) return;
         const targets = state.messages.filter((m) => m.channelId === channelId);
+        const nowDel = Date.now();
+        markChannelPurged(channelId, nowDel);
         targets.forEach((m) => {
           state._deletedMsgIds.add(m.id);
           dequeuePendingMessage(m.id);
         });
-        writeJson('supercord_deleted_msg_ids_v1', Array.from(state._deletedMsgIds).slice(-300));
+        writeJson('supercord_deleted_msg_ids_v1', Array.from(state._deletedMsgIds).slice(-500));
         state.messages = state.messages.filter((m) => m.channelId !== channelId);
+        if (state.activeTrivia && state.activeTrivia[channelId]) delete state.activeTrivia[channelId];
         saveMessageCache(state.messages);
+        // Limpia también colas/borradores asociados al canal borrado
+        try {
+          const q = getPendingMessages().filter((m) => m.channelId !== channelId);
+          writeJson(MSG_QUEUE_KEY, q);
+          const drafts = loadDrafts();
+          if (drafts && drafts[channelId]) {
+            delete drafts[channelId];
+            writeJson(DRAFTS_KEY, drafts);
+          }
+        } catch {}
         renderMessages();
+
         if (getBackendMode() === 'firebase') {
           try {
             const M = await loadFb();
-            for (const m of targets) {
-              try { await M.deleteDoc(M.doc(fbDb, 'vibechat_messages', m.id)); } catch {}
+            const idsToDelete = new Set(targets.map((m) => m.id));
+            try {
+              const qSnap = await M.getDocs(
+                M.query(M.collection(fbDb, 'vibechat_messages'), M.where('channelId', '==', channelId))
+              );
+              qSnap.forEach((d) => {
+                idsToDelete.add(d.id);
+                state._deletedMsgIds.add(d.id);
+              });
+              writeJson('supercord_deleted_msg_ids_v1', Array.from(state._deletedMsgIds).slice(-500));
+            } catch {}
+
+            const allIds = Array.from(idsToDelete);
+            for (let i = 0; i < allIds.length; i += 400) {
+              const chunk = allIds.slice(i, i + 400);
+              try {
+                const batch = M.writeBatch(fbDb);
+                chunk.forEach((id) => batch.delete(M.doc(fbDb, 'vibechat_messages', id)));
+                await batch.commit();
+              } catch {
+                for (const id of chunk) {
+                  try {
+                    await M.deleteDoc(M.doc(fbDb, 'vibechat_messages', id));
+                  } catch {
+                    try {
+                      await M.setDoc(M.doc(fbDb, 'vibechat_messages', id), { deleted: true, deletedAt: nowDel }, { merge: true });
+                    } catch {}
+                  }
+                }
+              }
             }
-          } catch { saveLocal(); }
+          } catch {
+            saveLocal();
+          }
         } else {
           saveLocal();
         }
@@ -2202,30 +2394,7 @@
             </div>
           </div>
 
-          ${activeRole ? `
-            <div class="srv-card">
-              <div class="srv-card-title"><span>Editar rol y miembros</span><span>${esc(activeRole.name)}</span></div>
-              ${admin ? `
-                <form id="f-edit-role" class="role-manage-row" style="margin-top:0;margin-bottom:10px">
-                  <input id="edit-role-name" value="${esc(activeRole.name)}" maxlength="24" required style="flex:1;min-width:140px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:7px 10px" />
-                  <input id="edit-role-color" type="color" value="${esc(activeRole.color)}" style="width:40px;height:34px;padding:2px;border-radius:8px;border:1px solid var(--border);background:var(--bg-elevated)" />
-                  <button type="submit" class="btn btn-sec" style="padding:7px 12px;font-size:12.5px">Guardar rol</button>
-                </form>
-              ` : ''}
-              <div style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto">
-                ${members.map((m) => {
-                  const hasRole = Array.isArray(srv.userRoles?.[m.id]) && srv.userRoles[m.id].some((ur) => String(ur.name || '').toLowerCase() === activeRole.name.toLowerCase());
-                  return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:var(--bg-elevated)">
-                    <div style="display:flex;align-items:center;gap:8px;min-width:0">
-                      <div class="avatar" style="width:26px;height:26px;font-size:12px;background:${esc(m.avatarColor || '#5865f2')}">${renderAvatarHtml(m)}</div>
-                      <span style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.username)}</span>
-                    </div>
-                    ${admin ? `<button type="button" class="btn ${hasRole ? 'btn-primary' : 'btn-sec'}" data-toggle-member="${esc(m.id)}" style="padding:5px 10px;font-size:12px">${hasRole ? '✓ Tiene el rol' : '+ Dar rol'}</button>` : `<span style="font-size:12px;color:var(--text-muted)">${hasRole ? 'Tiene el rol' : '—'}</span>`}
-                  </div>`;
-                }).join('')}
-              </div>
-            </div>
-          ` : ''}
+
         `);
 
         if ($('srv-open-emoji-modal')) $('srv-open-emoji-modal').onclick = openServerIconModal;
@@ -2260,7 +2429,13 @@
         }
 
         $('modal-overlay').querySelectorAll('[data-pick-role]').forEach((btn) => {
-          btn.onclick = () => openServerMenuModal(btn.dataset.pickRole);
+          btn.onclick = () => {
+            const picked = btn.dataset.pickRole;
+            $('modal-overlay').querySelectorAll('[data-pick-role]').forEach((b) => {
+              const row = b.closest('div[style*="display:flex"]');
+              if (row) row.style.background = (b.dataset.pickRole === picked) ? 'rgba(88,101,242,0.22)' : 'var(--bg-elevated)';
+            });
+          };
         });
 
         function openEditRoleModal(roleName) {
@@ -2342,24 +2517,7 @@
           };
         });
 
-        if ($('f-edit-role') && activeRole) {
-          $('f-edit-role').onsubmit = async (e) => {
-            e.preventDefault();
-            const newName = ($('edit-role-name').value || '').trim().slice(0, 24);
-            const newColor = $('edit-role-color').value || '#a78bfa';
-            await renameRoleInServer(activeRole.name, newName, newColor);
-            openServerMenuModal(newName);
-          };
-        }
 
-        if (activeRole) {
-          $('modal-overlay').querySelectorAll('[data-toggle-member]').forEach((btn) => {
-            btn.onclick = async () => {
-              await toggleRoleForMember(btn.dataset.toggleMember, activeRole.name, activeRole.color);
-              openServerMenuModal(activeRole.name);
-            };
-          });
-        }
       }
 
       function openServerIconModal() {
@@ -2713,7 +2871,7 @@
             </div>
           </div>
           <form id="f-profile">
-            <div class="field"><label>Nombre de usuario</label><input id="pf-name" value="${esc(state.me.username || '')}" required maxlength="24" /></div>
+            <div class="field"><label>Nombre de usuario</label><input id="pf-name" value="${esc(state.me.username || '')}" required minlength="3" maxlength="18" /></div>
             <div class="field">
               <label>Estado (Ausente se activa solo al salir)</label>
               <select id="pf-status">
@@ -2942,7 +3100,7 @@
         $('auth-err').classList.add('hidden');
         const name = $('auth-name').value.trim();
         const pass = $('auth-pass').value;
-        if (!name) { $('auth-err').textContent = 'Escribe tu nombre de usuario.'; return $('auth-err').classList.remove('hidden'); }
+        if (name.length < 3 || name.length > 18) { $('auth-err').textContent = 'El nombre debe tener entre 3 y 18 letras.'; return $('auth-err').classList.remove('hidden'); }
         if (pass.length < 6) { $('auth-err').textContent = 'La contraseña debe tener al menos 6 caracteres.'; return $('auth-err').classList.remove('hidden'); }
         try {
           const prefStatus = getPreferredStatus();
@@ -3067,6 +3225,13 @@
       };
 
       document.addEventListener('click', (ev) => {
+        if (!ev.target.closest('#attach-menu, #attach-btn')) {
+          $('attach-menu')?.classList.add('hidden');
+        }
+        if (!ev.target.closest('#ch-title, #ch-members-popover')) {
+          $('ch-members-popover')?.classList.add('hidden');
+          $('ch-title')?.setAttribute('aria-expanded', 'false');
+        }
         if (!state.openMsgMenuId) return;
         if (ev.target.closest('.msg-more-wrap')) return;
         state.openMsgMenuId = null;
