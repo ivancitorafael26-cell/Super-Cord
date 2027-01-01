@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SuperCord — v8.2</title>
-  <meta name="supercord-version" content="8.2" />
+  <title>SuperCord — v8.3</title>
+  <meta name="supercord-version" content="8.3" />
   <meta name="supercord-release-rule" content="7.1 -> 7.2 -> ... -> 7.10 (10 releases) -> 8.0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2322c55e'/%3E%3Cpath d='M12 19c0-3.8 3.1-7 7-7h26c3.9 0 7 3.2 7 7v16c0 3.9-3.1 7-7 7H31l-11 9v-9h-1c-3.9 0-7-3.1-7-7V19z' fill='%23ef4444' stroke='%2311121a' stroke-width='2.5'/%3E%3Ccircle cx='23' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='27' r='3.4' fill='%23ffffff'/%3E%3Ccircle cx='41' cy='27' r='3.4' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
@@ -283,7 +283,8 @@
     }
     .mention-pill { display: inline-block; padding: 1px 6px; border-radius: 5px; background: rgba(88,101,242,0.28); color: #c9d2ff; font-weight: 700; cursor: pointer; border: none; font-family: inherit; font-size: inherit; line-height: inherit; transition: background 0.12s, box-shadow 0.12s; }
     .mention-pill:hover { background: rgba(88,101,242,0.5); text-decoration: underline; }
-    .mention-pill.me { background: rgba(240,178,50,0.24); color: #fde68a; }
+    .mention-pill.me { background: rgba(240,178,50,0.30); color: #fef08a; border: 1px solid rgba(250,204,21,0.85); box-shadow: 0 0 12px rgba(250,204,21,0.75), 0 0 24px rgba(240,178,50,0.45); }
+    .mention-pill.me:hover { background: rgba(240,178,50,0.48); box-shadow: 0 0 16px rgba(250,204,21,0.95), 0 0 28px rgba(240,178,50,0.62); }
     .mention-pill.mention-blue { background: rgba(56,189,248,0.28); color: #e0f2fe; border: 1px solid rgba(56,189,248,0.75); box-shadow: 0 0 12px rgba(56,189,248,0.75), 0 0 24px rgba(59,130,246,0.42); }
     .mention-pill.mention-blue:hover { background: rgba(56,189,248,0.45); box-shadow: 0 0 16px rgba(56,189,248,0.95), 0 0 28px rgba(59,130,246,0.58); }
     .msg-reactions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
@@ -472,8 +473,8 @@
       'use strict';
       const VERSION_INFO = {
         major: 8,
-        minor: 2,
-        label: '8.2',
+        minor: 3,
+        label: '8.3',
         rule: '7.1 -> 7.2 -> ... -> 7.10 (x10) -> 8.0',
         nextVersion(currentMajor, currentMinor, tenCountAtMinor10 = 0) {
           if (currentMinor < 10) return `${currentMajor}.${currentMinor + 1}`;
@@ -1022,6 +1023,20 @@
             const remote = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => !m.deleted);
             remote.forEach((m) => dequeuePendingMessage(m.id));
             state.messages = mergeMessages(remote);
+            remote.forEach((rm) => {
+              if (rm && rm.channelId && rm.trivia && rm.trivia.id) {
+                if (rm.trivia.solved || Date.now() > (rm.trivia.expiresAt || 0)) {
+                  if (state.activeTrivia[rm.channelId]?.id === rm.trivia.id) {
+                    delete state.activeTrivia[rm.channelId];
+                  }
+                } else {
+                  const cur = state.activeTrivia[rm.channelId];
+                  if (!cur || cur.id === rm.trivia.id || (rm.trivia.expiresAt || 0) > (cur.expiresAt || 0)) {
+                    state.activeTrivia[rm.channelId] = { ...rm.trivia };
+                  }
+                }
+              }
+            });
             if (!initialMsgLoad && state.me) {
               snap.docChanges().forEach((chg) => {
                 if (chg.type !== 'added') return;
@@ -1100,16 +1115,92 @@
         }
       }
 
-      async function createChannelInServer(rawName, rawTopic) {
+
+      function getChannelWritePolicy(ch) {
+        if (!ch || !ch.writePolicy || ch.writePolicy.mode === 'all') {
+          return { mode: 'all', roles: [] };
+        }
+        const roles = Array.isArray(ch.writePolicy.roles)
+          ? ch.writePolicy.roles.map((r) => String(r).trim()).filter(Boolean)
+          : [];
+        return { mode: 'roles', roles };
+      }
+
+      function getUserEffectiveRoleNames(u, srv) {
+        const names = new Set();
+        if (u && srv && isServerOwner(srv, u.id)) names.add('Dueño');
+        if (u && srv && Array.isArray(srv.adminIds) && srv.adminIds.includes(u.id)) names.add('Admin');
+        if (srv && srv.userRoles && typeof srv.userRoles === 'object' && u && Array.isArray(srv.userRoles[u.id])) {
+          srv.userRoles[u.id].forEach((r) => { if (r && r.name) names.add(String(r.name).trim()); });
+        }
+        if (Array.isArray(u?.customRoles)) {
+          u.customRoles.forEach((r) => { if (r && r.name) names.add(String(r.name).trim()); });
+        }
+        return Array.from(names);
+      }
+
+      function canUserWriteInChannel(ch, srv, user = state.me) {
+        if (!ch || !user) return false;
+        const policy = getChannelWritePolicy(ch);
+        if (policy.mode === 'all') return true;
+        if (srv && isServerAdmin(srv, user.id)) return true;
+        const allowed = policy.roles.map((r) => r.toLowerCase());
+        if (!allowed.length) return false;
+        const userRoles = getUserEffectiveRoleNames(user, srv).map((r) => r.toLowerCase());
+        return userRoles.some((r) => allowed.includes(r));
+      }
+
+      function formatAllowedRolesNotice(ch, srv) {
+        const policy = getChannelWritePolicy(ch);
+        const list = [];
+        if (srv && srv.ownerId) {
+          const ownerRole = 'Dueño';
+          list.push(ownerRole);
+        }
+        policy.roles.forEach((r) => {
+          if (!list.some((x) => x.toLowerCase() === r.toLowerCase())) list.push(r);
+        });
+        if (!list.length) list.push('Dueño', 'Admin');
+        if (list.length === 1) return list[0];
+        if (list.length === 2) return `${list[0]} y ${list[1]}`;
+        return `${list.slice(0, -1).join(', ')} y ${list[list.length - 1]}`;
+      }
+
+      function buildRoleSelectorHtml(srv, selectedRoles = [], prefix = 'ch-role') {
+        const catalog = getServerRoleCatalog(srv);
+        const baseRoles = [
+          { name: 'Dueño', color: '#23a55a' },
+          { name: 'Admin', color: '#f0b232' }
+        ];
+        const merged = [...baseRoles];
+        catalog.forEach((r) => {
+          if (!merged.some((x) => x.name.toLowerCase() === r.name.toLowerCase())) merged.push(r);
+        });
+        const selLower = (Array.isArray(selectedRoles) ? selectedRoles : []).map((r) => String(r).toLowerCase());
+        return merged.map((r) => {
+          const checked = selLower.includes(r.name.toLowerCase()) ? 'checked' : '';
+          return `<label style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;background:var(--bg-elevated);border:1px solid var(--border);font-size:12.5px;font-weight:700;cursor:pointer;text-transform:none">
+            <input type="checkbox" class="${prefix}-chk" value="${esc(r.name)}" ${checked} />
+            <span class="role-dot" style="background:${esc(r.color)}"></span>
+            <span>${esc(r.name)}</span>
+          </label>`;
+        }).join('');
+      }
+
+      async function createChannelInServer(rawName, rawTopic, writePolicy = null) {
         const srv = getActiveServer();
         if (!srv || !isServerAdmin(srv)) return toast('Solo un Admin o Dueño puede crear canales.');
-        const clean = (rawName || '').trim().replace(/\s+/g, '-').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '').slice(0, 36);
+        const clean = (rawName || '').replace(/\s+/g, ' ').trim().replace(/ {2,}/g, ' ').slice(0, 36);
         if (!clean) return toast('Escribe un nombre válido para el canal.');
+        const normPolicy = (writePolicy && writePolicy.mode === 'roles')
+          ? { mode: 'roles', roles: Array.from(new Set((writePolicy.roles || []).map((r) => String(r).trim()).filter(Boolean))) }
+          : { mode: 'all', roles: [] };
         const newCh = {
           id: 'ch-' + Date.now().toString(36),
           name: clean,
           type: 'text',
-          topic: (rawTopic || '').trim().slice(0, 120) || `Canal #${clean}`
+          topic: (rawTopic || '').trim().slice(0, 120) || `Canal #${clean}`,
+          writePolicy: normPolicy
         };
         const channels = [...(srv.channels || []), newCh];
         state.activeChannelId = newCh.id;
@@ -1341,7 +1432,27 @@
           };
         }
         $('ch-topic').textContent = ch?.topic || '';
-        $('msg-input').placeholder = ch ? `Enviar mensaje a #${ch.name} (prueba /cordhelp, /dato, /chiste, /trivia)` : 'Crea un canal para chatear';
+        const canWrite = ch ? canUserWriteInChannel(ch, srv, state.me) : false;
+        const msgInputEl = $('msg-input');
+        const sendBtnEl = $('composer-form')?.querySelector('button[type="submit"]');
+        const attachBtnEl = $('attach-btn');
+        if (ch && !canWrite) {
+          const allowedText = formatAllowedRolesNotice(ch, srv);
+          const lockedMsg = `No puedes escribir en este chat, solo ${allowedText}`;
+          msgInputEl.disabled = true;
+          msgInputEl.value = '';
+          msgInputEl.placeholder = lockedMsg;
+          if (sendBtnEl) { sendBtnEl.disabled = true; sendBtnEl.style.opacity = '0.5'; }
+          if (attachBtnEl) { attachBtnEl.disabled = true; attachBtnEl.style.opacity = '0.45'; }
+          hideSlashMenu();
+          hideMentionMenu();
+          $('attach-menu')?.classList.add('hidden');
+        } else {
+          msgInputEl.disabled = false;
+          if (sendBtnEl) { sendBtnEl.disabled = false; sendBtnEl.style.opacity = ''; }
+          if (attachBtnEl) { attachBtnEl.disabled = false; attachBtnEl.style.opacity = ''; }
+          msgInputEl.placeholder = ch ? `Enviar mensaje a #${ch.name} (prueba /cordhelp, /dato, /chiste, /trivia)` : 'Crea un canal para chatear';
+        }
 
         const mIds = srv ? Array.from(new Set([...(srv.memberIds || []), 'bot-vibe', 'bot-mod'])) : [];
         $('members-panel').innerHTML = `
@@ -1354,8 +1465,6 @@
               <div style="min-width:0">
                 <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
                   ${esc(u.username)}
-                  ${u.isBot ? '<span class="bot-tag">BOT</span>' : ''}
-                  ${srv && isServerOwner(srv, u.id) ? '<span class="owner-tag">DUEÑO</span>' : (srv && (srv.adminIds || []).includes(u.id) ? '<span class="admin-tag">ADMIN</span>' : '')}
                 </div>
                 ${u.bio ? `<div class="member-bio">${esc(u.bio)}</div>` : ''}
               </div>
@@ -1634,7 +1743,7 @@
             ? ''
             : `<div class="msg-head">
                 <button type="button" class="msg-author-btn" data-user-card="${esc(u.id)}">${esc(u.username)}</button>
-                ${u.isBot || m.isBot ? '<span class="bot-tag">BOT</span>' : ''}
+
                 <span class="msg-time" title="${esc(new Date(ts).toLocaleString('es-ES'))}">${time}</span>
               </div>`;
 
@@ -1829,7 +1938,12 @@
       async function sendMessage(text) {
         const ch = getActiveChannel();
         const clean = text.trim();
+        const srvNow = getActiveServer();
         if (!ch || (!clean && !pendingPhotoData) || !state.me) return;
+        if (!canUserWriteInChannel(ch, srvNow, state.me)) {
+          toast(`No puedes escribir en este chat, solo ${formatAllowedRolesNotice(ch, srvNow)}`);
+          return;
+        }
 
         if (clean.trim().toLowerCase().startsWith('/borrar')) {
           buildBotReply(clean, ch.id);
@@ -1864,26 +1978,82 @@
         renderMessages();
         await persistMessageWithRetry(msg);
 
-        const activeT = state.activeTrivia[ch.id];
-        if (activeT && Date.now() <= activeT.expiresAt && !clean.startsWith('/')) {
-          delete state.activeTrivia[ch.id];
+        let activeT = state.activeTrivia[ch.id];
+        let triviaMsg = null;
+        if (!activeT || activeT.solved || Date.now() > activeT.expiresAt) {
+          for (let i = state.messages.length - 1; i >= 0; i--) {
+            const candidate = state.messages[i];
+            if (candidate && candidate.channelId === ch.id && candidate.trivia && !candidate.trivia.solved && Date.now() <= (candidate.trivia.expiresAt || 0)) {
+              triviaMsg = candidate;
+              activeT = { ...candidate.trivia };
+              state.activeTrivia[ch.id] = activeT;
+              break;
+            }
+          }
+        } else {
+          for (let i = state.messages.length - 1; i >= 0; i--) {
+            const candidate = state.messages[i];
+            if (candidate && candidate.channelId === ch.id && candidate.trivia && candidate.trivia.id === activeT.id) {
+              triviaMsg = candidate;
+              break;
+            }
+          }
+        }
+        if (activeT && !activeT.solved && Date.now() <= activeT.expiresAt && !clean.startsWith('/')) {
           const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, '').trim();
           const userAns = norm(clean);
-          const isCorrect = activeT.answers.some((ans) => norm(ans) === userAns);
-          const triviaResult = {
-            id: 'b-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-            channelId: ch.id,
-            authorId: 'bot-vibe',
-            isBot: true,
-            content: '',
-            embed: isCorrect
-              ? { title: '🎉 ¡Lo acertaste!', desc: `Muy bien, ${state.me.username || 'tú'}. "${clean}" es correcto.` }
-              : { title: '❌ Perdiste', desc: `No era "${clean}". Respuesta correcta: ${activeT.answers[0]}.` },
-            createdAt: Date.now() + 1
-          };
-          state.messages.push(triviaResult);
-          renderMessages();
-          await persistMessageWithRetry(triviaResult);
+          const isCorrect = (activeT.answers || []).some((ans) => norm(ans) === userAns);
+          const responderName = state.me.username || 'alguien';
+          const responderId = state.me.id;
+          if (isCorrect) {
+            activeT.solved = true;
+            activeT.winnerId = responderId;
+            activeT.winnerName = responderName;
+            delete state.activeTrivia[ch.id];
+            if (triviaMsg) {
+              triviaMsg.trivia = { ...activeT };
+              triviaMsg.embed = {
+                title: '🧠 Trivia resuelta',
+                desc: `${activeT.question}\n\n🏆 Ganó **${responderName}** con "${clean}".`
+              };
+              await persistMessageWithRetry(triviaMsg);
+            }
+            const triviaResult = {
+              id: 'b-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+              channelId: ch.id,
+              authorId: 'bot-vibe',
+              isBot: true,
+              content: '',
+              replyTo: { id: msg.id, authorId: responderId, username: responderName, snippet: clean.slice(0, 70) },
+              embed: { title: '🎉 ¡Respuesta correcta!', desc: `**${responderName}** acertó la trivia con "${clean}".` },
+              createdAt: Date.now() + 1
+            };
+            state.messages.push(triviaResult);
+            renderMessages();
+            await persistMessageWithRetry(triviaResult);
+          } else {
+            const wrongList = Array.isArray(activeT.wrongUsers) ? [...activeT.wrongUsers] : [];
+            if (!wrongList.includes(responderId)) wrongList.push(responderId);
+            activeT.wrongUsers = wrongList;
+            state.activeTrivia[ch.id] = activeT;
+            if (triviaMsg) {
+              triviaMsg.trivia = { ...activeT };
+              await persistMessageWithRetry(triviaMsg);
+            }
+            const triviaWrong = {
+              id: 'b-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+              channelId: ch.id,
+              authorId: 'bot-vibe',
+              isBot: true,
+              content: '',
+              replyTo: { id: msg.id, authorId: responderId, username: responderName, snippet: clean.slice(0, 70) },
+              embed: { title: '❌ No es esa', desc: `**${responderName}** intentó "${clean}". ¡Los demás aún pueden responder!` },
+              createdAt: Date.now() + 1
+            };
+            state.messages.push(triviaWrong);
+            renderMessages();
+            await persistMessageWithRetry(triviaWrong);
+          }
         }
       }
 
@@ -2111,11 +2281,16 @@
             { q: '¿Qué fruta es amarilla y alargada (como la de los monos)?', a: ['banana', 'platano', 'plátano', 'cambur', 'banano'] }
           ];
           const picked = easyTrivia[Math.floor(Math.random() * easyTrivia.length)];
+          const triviaId = 'tr-' + now + '-' + Math.random().toString(36).slice(2, 6);
           state.activeTrivia[channelId] = {
+            id: triviaId,
             question: picked.q,
             answers: picked.a,
             authorId: state.me?.id || null,
-            expiresAt: Date.now() + 120000
+            createdAt: now,
+            expiresAt: Date.now() + 120000,
+            solved: false,
+            wrongUsers: []
           };
           return {
             id: bid(),
@@ -2123,9 +2298,18 @@
             authorId: 'bot-vibe',
             isBot: true,
             content: '',
+            trivia: {
+              id: triviaId,
+              question: picked.q,
+              answers: picked.a,
+              authorId: state.me?.id || null,
+              expiresAt: Date.now() + 120000,
+              solved: false,
+              wrongUsers: []
+            },
             embed: {
               title: '🧠 Trivia fácil',
-              desc: `${picked.q}\n\n✍️ Escribe tu respuesta aquí en el chat.`
+              desc: `${picked.q}\n\n✍️ Cualquiera puede responder aquí en el chat.`
             },
             createdAt: now
           };
@@ -2173,8 +2357,8 @@
           if (low === 'everyone') return match;
           const target = byName.get(low);
           if (!target && low !== 'todos') return match;
-          const isMe = low === meName || low === 'todos';
-          const pillClass = isMe ? 'me' : (target ? 'mention-blue' : '');
+          const isYellow = (meName && low === meName) || low === 'todos';
+          const pillClass = isYellow ? 'me' : 'mention-blue';
           if (target) return `${lead}<button type="button" class="mention-pill ${pillClass}" data-user-card="${esc(target.id)}">@${esc(rawName)}</button>`;
           return `${lead}<span class="mention-pill ${pillClass}">@${esc(rawName)}</span>`;
         });
@@ -2196,8 +2380,8 @@
         const ch = (getActiveServer()?.channels || []).find((c) => c.id === msg.channelId);
         const chLabel = ch ? `#${ch.name}` : 'el chat';
         const meName = (state.me.username || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        if (meName && new RegExp(`(^|\\s)@${meName}(\\b|\\s|$)`, 'i').test(msg.content)) showMentionBanner(`${author} te mencionó en ${chLabel}`);
-        else if (/(^|\s)@todos(\b|\s|$)/i.test(msg.content)) showMentionBanner(`${author} mencionó a @todos en ${chLabel}`);
+        if (meName && new RegExp(`(^|\\s)@${meName}(\\b|\\s|$)`, 'i').test(msg.content)) showMentionBanner(`te mencionaron en ${chLabel}`);
+        else if (/(^|\s)@todos(\b|\s|$)/i.test(msg.content)) showMentionBanner(`mencionaron a todos en ${chLabel}`);
       }
       async function sendTypingStatus(isTyping) {
         if (!state.me) return;
@@ -2266,7 +2450,7 @@
         menu.innerHTML = mentionFiltered.map((u, idx) => `
           <button type="button" class="mention-item ${idx === mentionIndex ? 'active' : ''}" data-m-idx="${idx}">
             <div class="avatar" style="width:26px;height:26px;font-size:13px;background:${esc(u.avatarColor || '#5865f2')}">${u.isTodos ? '📣' : renderAvatarHtml(u)}</div>
-            <div style="font-weight:700">${u.isTodos ? '@todos' : esc(u.username)} ${u.isBot ? '<span class="bot-tag">BOT</span>' : ''}</div>
+            <div style="font-weight:700">${u.isTodos ? '@todos' : esc(u.username)}</div>
           </button>
         `).join('');
         menu.classList.remove('hidden');
@@ -2356,7 +2540,7 @@
 
           ${owner ? `
             <form id="f-srv-meta" class="srv-card">
-              <div class="srv-card-title"><span>Ajustes del servidor</span><span class="owner-tag">DUEÑO</span></div>
+              <div class="srv-card-title"><span>Ajustes del servidor</span></div>
               <div class="field" style="margin-bottom:10px">
                 <label>Nombre</label>
                 <input id="srv-meta-name" value="${esc(srv.name || '')}" maxlength="40" required style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:9px;padding:10px 12px" placeholder="Nombre del servidor" />
@@ -2550,20 +2734,38 @@
         if (!srv || !isServerAdmin(srv)) return toast('Solo un Admin o Dueño puede editar canales.');
         const ch = (srv.channels || []).find((c) => c.id === channelId);
         if (!ch) return;
+        const pol = getChannelWritePolicy(ch);
         openModal(`
           <div class="modal-head"><h3>Editar canal #${esc(ch.name)}</h3><button data-close>✕</button></div>
           <form id="f-edit-ch">
             <div class="field"><label>Nombre del canal</label><input id="ch-edit-name" value="${esc(ch.name)}" maxlength="36" required /></div>
             <div class="field"><label>Descripción / Tema</label><input id="ch-edit-topic" value="${esc(ch.topic || '')}" maxlength="120" /></div>
+            <div class="field">
+              <label>¿Quiénes pueden escribir?</label>
+              <select id="ch-edit-mode">
+                <option value="all" ${pol.mode === 'all' ? 'selected' : ''}>Todos</option>
+                <option value="roles" ${pol.mode === 'roles' ? 'selected' : ''}>Solo roles seleccionados (tipo anuncios)</option>
+              </select>
+            </div>
+            <div id="ch-edit-roles-box" class="field ${pol.mode === 'roles' ? '' : 'hidden'}">
+              <label>Roles con permiso de escribir</label>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">${buildRoleSelectorHtml(srv, pol.roles, 'ch-edit-role')}</div>
+            </div>
             <button type="submit" class="btn btn-primary btn-full">Guardar cambios</button>
           </form>
         `);
+        $('ch-edit-mode').onchange = () => {
+          $('ch-edit-roles-box').classList.toggle('hidden', $('ch-edit-mode').value !== 'roles');
+        };
         $('f-edit-ch').onsubmit = async (e) => {
           e.preventDefault();
-          const clean = ($('ch-edit-name').value || '').trim().replace(/\s+/g, '-').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '').slice(0, 36);
+          const clean = ($('ch-edit-name').value || '').replace(/\s+/g, ' ').trim().replace(/ {2,}/g, ' ').slice(0, 36);
           if (!clean) return toast('Escribe un nombre válido.');
           const topic = ($('ch-edit-topic').value || '').trim().slice(0, 120);
-          const channels = (srv.channels || []).map((c) => c.id === channelId ? { ...c, name: clean, topic } : c);
+          const mode = $('ch-edit-mode').value === 'roles' ? 'roles' : 'all';
+          const roles = Array.from(document.querySelectorAll('.ch-edit-role-chk:checked')).map((el) => el.value);
+          const writePolicy = mode === 'roles' ? { mode: 'roles', roles } : { mode: 'all', roles: [] };
+          const channels = (srv.channels || []).map((c) => c.id === channelId ? { ...c, name: clean, topic, writePolicy } : c);
           $('modal-overlay').classList.add('hidden');
           await persistServerUpdate(srv, { channels });
           render();
@@ -2579,14 +2781,31 @@
           <form id="f-create-ch">
             <div class="field"><label>Nombre del canal</label><input id="ch-name-input" placeholder="ej. anuncios, clips" maxlength="36" required /></div>
             <div class="field"><label>Tema (opcional)</label><input id="ch-topic-input" placeholder="¿De qué trata?" maxlength="120" /></div>
+            <div class="field">
+              <label>¿Quiénes pueden escribir?</label>
+              <select id="ch-mode-input">
+                <option value="all">Todos</option>
+                <option value="roles">Solo roles seleccionados (tipo anuncios)</option>
+              </select>
+            </div>
+            <div id="ch-roles-box" class="field hidden">
+              <label>Roles con permiso de escribir</label>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">${buildRoleSelectorHtml(srv, ['Dueño', 'Admin'], 'ch-create-role')}</div>
+            </div>
             <button type="submit" class="btn btn-primary btn-full">Crear Canal</button>
           </form>
         `);
+        $('ch-mode-input').onchange = () => {
+          $('ch-roles-box').classList.toggle('hidden', $('ch-mode-input').value !== 'roles');
+        };
         $('f-create-ch').onsubmit = (e) => {
           e.preventDefault();
           const name = $('ch-name-input').value, topic = $('ch-topic-input').value;
+          const mode = $('ch-mode-input').value === 'roles' ? 'roles' : 'all';
+          const roles = Array.from(document.querySelectorAll('.ch-create-role-chk:checked')).map((el) => el.value);
+          const writePolicy = mode === 'roles' ? { mode: 'roles', roles } : { mode: 'all', roles: [] };
           $('modal-overlay').classList.add('hidden');
-          createChannelInServer(name, topic);
+          createChannelInServer(name, topic, writePolicy);
         };
       }
 
@@ -2721,9 +2940,7 @@
         if (u && srv && Array.isArray(srv.adminIds) && srv.adminIds.includes(u.id) && !isServerOwner(srv, u.id)) {
           roles.push({ name: 'Admin', color: '#f0b232' });
         }
-        if (u && u.isBot) {
-          roles.push({ name: 'Bot', color: '#5865f2' });
-        }
+
         if (!roles.length) {
           roles.push({ name: 'Miembro', color: '#949ba4' });
         }
@@ -2812,7 +3029,7 @@
             <div class="profile-body">
               <div class="profile-name-row">
                 <span class="profile-name">${esc(u.username)}</span>
-                ${u.isBot ? '<span class="bot-tag">BOT</span>' : ''}
+
               </div>
               <div class="profile-status-line">
                 <span class="dot ${stClass}" style="position:static;border:none"></span>
